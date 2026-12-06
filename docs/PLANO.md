@@ -32,8 +32,17 @@ A estrutura inicial e o Acervo foram publicados em PRs próprios. A próxima fas
 2. Motor de aprendizado, revisão espaçada, conteúdo tipado e sons gerados.
 3. Entrada de notas na tela e via MIDI USB como etapa 2.5.
 4. Etapa 3, trilha Fundamentos em grupos de duas ou três lições.
-5. Etapa 4, Voz em PRs pequenos. Afinador, sustentação, extensão e trilha guiada.
-6. Etapa 5, Início com sessão sugerida, boas-vindas e mapa de habilidades.
+5. Etapa 3.5, Tocar e Acordes no teclado, com detecção de pitch compartilhada como pré-requisito.
+6. Etapa 4, Voz em PRs pequenos. Afinador, sustentação, extensão e trilha guiada.
+7. Etapa 5, Início com sessão sugerida, boas-vindas e mapa de habilidades.
+
+## Etapa 3.5 — Tocar e Acordes no teclado
+
+- **Recuperação e produção com feedback.** Pauta SVG com cursor e modo espera inicial para avançar após cada nota certa. O modo com tempo acrescenta metrônomo, andamento ajustável e tolerância rítmica.
+- **Entrada MIDI e microfone.** MIDI verifica notas simultâneas. A detecção monofônica por microfone, compartilhada com Voz, verifica linhas individuais e arpejos. A detecção precisa entrar antes da tela Tocar. O afinador continua na etapa Voz.
+- **Repetição espaçada e prática variada.** Cada trecho é uma habilidade. Pratique mão direita, mão esquerda e juntas quando a entrada permitir validar a execução. Feedback qualitativo identifica notas e tempos a rever.
+- **Escuta e acompanhamento.** Web Audio gera acordes, baixo e percussão com volume ajustável. A trilha Acordes no teclado pratica tríades e as progressões I–IV–V–I e I–V–vi–IV com canções.
+- **Repertório e beta.** Arranjos próprios em níveis, a partir de melodias de domínio público com a fonte verificada e registrada aqui antes de incluir cada melodia. Todo recurso da etapa passa pelo catálogo beta. A comparação com a pauta, a tolerância e o avanço em espera ficam em funções puras com testes.
 
 ## Histórico de decisões
 
@@ -49,3 +58,4 @@ A estrutura inicial e o Acervo foram publicados em PRs próprios. A próxima fas
 - **Entrada comum de notas.** Tela e MIDI produzem os mesmos eventos de ataque e soltura, com fonte, intensidade e tempo. O teclado USB é opcional, depende da Web MIDI e só pede permissão após o comando em Ajustes. A conexão acompanha dispositivos adicionados ou removidos.
 - **Primeiro grupo de Fundamentos.** Som e notas, pauta em clave de sol e pulso e ritmo. As práticas alimentam as revisões com fontes e modalidades separadas nos registros. A execução rítmica admite variação de até um quarto de pulso, limitada entre 110 e 200 ms.
 - **Segundo grupo de Fundamentos.** Tons e semitons, intervalos e escala maior. Três intervalos iniciam o treino. Depois de duas recuperações espaçadas em cada um, a trilha amplia o repertório. A escala inclui exemplo mais lento para cantar junto e sequência tocável na tela ou via MIDI.
+- **Grupo final de Fundamentos.** Reconhecimento de tríades maiores e menores, montagem de acordes no teclado e escuta guiada com uma faixa do próprio Acervo. A sessão de Estudo fica disponível durante a troca de abas, e a autoavaliação da escuta registra o que o aluno conseguiu perceber.

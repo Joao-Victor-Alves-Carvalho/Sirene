@@ -1,4 +1,5 @@
 import { habilidadesIntervalos, licoesIntervalos } from './licoes-intervalos'
+import { licoesFinais } from './licoes-acordes'
 import { licoesIniciais } from './licoes-iniciais'
 import type { Habilidade, Licao } from './modelo'
 
@@ -14,4 +15,4 @@ export const habilidadesFundamentos: readonly Habilidade[] = [
   ...habilidadesIntervalos,
 ]
 
-export const licoesFundamentos: readonly Licao[] = [...licoesIniciais, ...licoesIntervalos]
+export const licoesFundamentos: readonly Licao[] = [...licoesIniciais, ...licoesIntervalos, ...licoesFinais]

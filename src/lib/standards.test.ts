@@ -55,9 +55,10 @@ describe('Padrões do Sirène', () => {
     ]))
   })
 
-  it('inclui as lições iniciais com exemplos sonoros e práticas', () => {
+  it('inclui as oito lições de Fundamentos com exemplos sonoros e práticas', () => {
     expect(licoesFundamentos.map(({ id }) => id)).toEqual(expect.arrayContaining([
       'som-e-notas', 'pauta-e-clave-de-sol', 'pulso-e-ritmo', 'tons-e-semitons', 'intervalos', 'escala-maior',
+      'acordes-maiores-e-menores', 'ouvir-como-musico',
     ]))
     for (const licao of licoesFundamentos) {
       expect(licao.paginas.some(({ exemplos }) => exemplos && exemplos.length > 0)).toBe(true)
