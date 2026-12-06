@@ -17,7 +17,7 @@ Atualize esta seção em cada PR.
 | `src/lib/aprendizado.ts` | Tentativas imutáveis, domínio calculado e revisões via Leitner |
 | `src/lib/entradaNotas.ts`, `src/lib/midi.ts`, `src/lib/usarEntradaNotas.ts` | Entrada comum de notas, interpretação MIDI e conexão USB |
 | `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
-| `src/lib/sintese.ts` | Síntese local de notas, intervalos, acordes e metrônomo |
+| `src/lib/sintese.ts`, `src/lib/timbrePiano.ts` | Síntese local de piano, agendamento de notas e clique do metrônomo |
 | `src/content/` | Dados, catálogo, pré-requisitos e seleção de revisões de Fundamentos |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx` | Trilha de Estudo, prática, revisões e pauta SVG |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
