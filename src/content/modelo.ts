@@ -47,6 +47,7 @@ export interface PraticaRitmo extends PraticaBase {
   tipo: 'ritmo'
   bpm: number
   pulso: readonly number[]
+  acompanhar: boolean
 }
 
 export interface PraticaEscuta extends PraticaBase {

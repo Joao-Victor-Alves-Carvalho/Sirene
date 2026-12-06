@@ -329,3 +329,18 @@ input[type='text'] {
   padding: .7rem 0 0;
   border: 0;
 }
+
+.lista-licoes {
+  list-style: none;
+  display: grid;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  gap: .65rem;
+}
+
+.lista-licoes button { width: 100%; text-align: left; }
+.estudo-voltar { justify-self: start; }
+.pauta { width: min(100%, 22rem); height: auto; }
+.toque-ritmo { width: 100%; min-height: 64px; touch-action: manipulation; }
+.toque-ritmo:active { background: var(--ouro); color: #0b0b0f; }

@@ -55,6 +55,15 @@ describe('Padrões do Sirène', () => {
     ]))
   })
 
+  it('inclui as lições iniciais com exemplos sonoros e práticas', () => {
+    expect(licoesFundamentos.map(({ id }) => id)).toEqual(expect.arrayContaining([
+      'som-e-notas', 'pauta-e-clave-de-sol', 'pulso-e-ritmo',
+    ]))
+    for (const licao of licoesFundamentos) {
+      expect(licao.paginas.some(({ exemplos }) => exemplos && exemplos.length > 0)).toBe(true)
+    }
+  })
+
   it('mantém o teclado USB como beta desligável', () => {
     expect(recursosBeta.find(({ id }) => id === 'teclado-midi')).toMatchObject({ ligadoPorPadrao: true })
   })

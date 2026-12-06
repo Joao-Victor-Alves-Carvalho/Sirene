@@ -1,3 +1,4 @@
+import { licoesIniciais } from './licoes-iniciais'
 import type { Habilidade, Licao } from './modelo'
 
 export const habilidadesFundamentos: readonly Habilidade[] = [
@@ -11,4 +12,4 @@ export const habilidadesFundamentos: readonly Habilidade[] = [
   { id: 'ouvido.escuta-guiada', nome: 'Escuta guiada' },
 ]
 
-export const licoesFundamentos: readonly Licao[] = []
+export const licoesFundamentos: readonly Licao[] = licoesIniciais
