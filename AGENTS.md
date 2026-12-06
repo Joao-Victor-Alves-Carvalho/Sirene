@@ -13,7 +13,10 @@ Atualize esta seção em cada PR.
 | `src/main.tsx`, `src/App.tsx` | Entrada, navegação, estado e tema |
 | `src/screens/`, `src/estilos.css` | Telas, layout, temas, foco e movimento reduzido |
 | `src/lib/usarAtualizacao.ts` | Instalação automática de versões sem interromper a sessão em uso |
-| `src/lib/progresso.ts` | Normalização, salvamento automático e backup |
+| `src/lib/progresso.ts`, `src/lib/aparelho.ts` | Salvamento, backup mesclável e UUID da instalação |
+| `src/lib/aprendizado.ts` | Tentativas imutáveis, domínio calculado e revisões via Leitner |
+| `src/lib/sintese.ts` | Síntese local de notas, intervalos, acordes e metrônomo |
+| `src/content/` | Modelo, catálogo e validação de lições e exercícios |
 | `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
 | `src/screens/FerramentasAcervo.tsx`, `src/lib/loop.ts` | Loop A–B e velocidades de estudo |
 | `src/lib/biblioteca.ts`, `src/lib/audio.ts` | IndexedDB, metadados e formatação de áudio |
@@ -63,7 +66,7 @@ Toda funcionalidade deve apoiar repetição espaçada, prática de recuperação
 
 ## Progresso e salvamentos
 
-A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Informe na tela que áudios do Acervo ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
+A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Use `mergeProgress` ao importar, unindo tentativas por UUID. Cada registro é imutável e inclui o instante, o UUID do aparelho, a habilidade, a modalidade e a fonte. Calcule domínio e próximas revisões a partir do histórico. Informe na tela que áudios do Acervo ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
 
 ## Recursos beta
 

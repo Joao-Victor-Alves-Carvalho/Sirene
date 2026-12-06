@@ -1,9 +1,13 @@
+import { unirTentativas, type Tentativa } from './aprendizado'
+
 export const CHAVE_PROGRESSO = 'sirene.progress'
+const VERSAO_PROGRESSO = 2
 export type Tema = 'sistema' | 'claro' | 'escuro'
 
 export interface Progresso extends Record<string, unknown> {
   versao: number
   habilidades: Record<string, unknown>
+  tentativas: readonly Tentativa[]
   ajustes: Record<string, unknown> & {
     tema: Tema
     betas: Record<string, unknown>
@@ -16,6 +20,12 @@ function registro(valor: unknown): Record<string, unknown> | undefined {
   }
 }
 
+function normalizarVersao(valor: unknown): number {
+  return typeof valor === 'number' && Number.isSafeInteger(valor)
+    ? Math.max(VERSAO_PROGRESSO, valor)
+    : VERSAO_PROGRESSO
+}
+
 export function normalizeProgress(valor: unknown): Progresso {
   const dados = registro(valor) ?? {}
   const ajustes = registro(dados.ajustes) ?? {}
@@ -23,10 +33,9 @@ export function normalizeProgress(valor: unknown): Progresso {
 
   return {
     ...dados,
-    versao: typeof dados.versao === 'number' && Number.isSafeInteger(dados.versao) && dados.versao >= 1
-      ? dados.versao
-      : 1,
+    versao: normalizarVersao(dados.versao),
     habilidades: registro(dados.habilidades) ?? {},
+    tentativas: unirTentativas(dados.tentativas),
     ajustes: {
       ...ajustes,
       tema: tema === 'claro' || tema === 'escuro' ? tema : 'sistema',
@@ -35,12 +44,44 @@ export function normalizeProgress(valor: unknown): Progresso {
   }
 }
 
-export function importarProgresso(texto: string): Progresso {
+function mesclarRegistros(
+  base: Record<string, unknown>, preferido: Record<string, unknown>,
+): Record<string, unknown> {
+  const uniao = { ...base, ...preferido }
+  for (const chave of Object.keys(preferido)) {
+    const anterior = registro(base[chave])
+    const recebido = registro(preferido[chave])
+    if (anterior && recebido) uniao[chave] = mesclarRegistros(anterior, recebido)
+  }
+  return uniao
+}
+
+export function mergeProgress(a: unknown, b: unknown): Progresso {
+  const atual = registro(a) ?? {}
+  const backup = registro(b) ?? {}
+  const habilidades = mesclarRegistros(registro(backup.habilidades) ?? {}, registro(atual.habilidades) ?? {})
+  const ajustes = mesclarRegistros(registro(atual.ajustes) ?? {}, registro(backup.ajustes) ?? {})
+  const uniao = mesclarRegistros(backup, atual)
+
+  return normalizeProgress({
+    ...uniao,
+    versao: Math.max(normalizarVersao(atual.versao), normalizarVersao(backup.versao)),
+    habilidades,
+    ajustes,
+    tentativas: unirTentativas(atual.tentativas, backup.tentativas),
+  })
+}
+
+export function registrarTentativa(progresso: Progresso, tentativa: Tentativa): Progresso {
+  return { ...progresso, tentativas: unirTentativas(progresso.tentativas, [tentativa]) }
+}
+
+export function importarProgresso(texto: string): Record<string, unknown> {
   const dados = registro(JSON.parse(texto))
-  if (!dados || (!registro(dados.habilidades) && !registro(dados.ajustes))) {
+  if (!dados || (!registro(dados.habilidades) && !registro(dados.ajustes) && !Array.isArray(dados.tentativas))) {
     throw new Error('Este arquivo não é um backup do Sirène.')
   }
-  return normalizeProgress(dados)
+  return dados
 }
 
 export function carregarProgresso(): { dados: Progresso; aviso: string } {

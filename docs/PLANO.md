@@ -21,7 +21,7 @@ Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perce
 | A | Acervo | Importação individual ou em lote, armazenamento no aparelho, player e Media Session. Depois, loop A–B e velocidade de 0,5× a 1,25× com tom preservado. | Input compreensível. Repetir um trecho também prepara a recuperação de memória. |
 | B | Voz | Afinador por microfone com nota, frequência e cents usando YIN ou MPM testado com senoides e ruído. Sustentar uma referência, registrar extremos confortáveis e usá-los nos exercícios. Aquecimento com sirene, vibração de lábios, escalas de cinco notas e orientações curtas. | Produção com feedback, recuperação e prática variada. |
 | C | Estudo | Intervalos e depois acordes maiores e menores com áudio gerado. Leitura em clave de sol em SVG original, reprodução de ritmos por toque e espaço local para letras ou cifras coladas pelo João. | Recuperação, input compreensível, produção com feedback e prática intercalada. |
-| D | Progresso | Tentativas por habilidade, domínio de 0 a 1 e revisão simples por Leitner ou SM-2, com testes. Mapa em “Minhas habilidades” no Início e sugestão de sessão curta com revisões pendentes misturadas. | Repetição espaçada e prática intercalada. |
+| D | Progresso | Tentativas por habilidade, domínio de 0 a 1 e revisão espaçada por Leitner, com testes. Mapa em “Minhas habilidades” no Início e sugestão de sessão curta com revisões pendentes misturadas. | Repetição espaçada e prática intercalada. |
 
 ## Roadmap
 
@@ -44,3 +44,5 @@ A estrutura inicial e o Acervo foram publicados em PRs próprios. A próxima fas
 - **Ferramentas de escuta.** O loop A–B repete um trecho da faixa atual. A velocidade varia de 0,5× a 1,25× e usa a preservação de tom do navegador. A marcação fica na sessão e é limpa ao trocar de faixa.
 - **Caminhos relativos no build do Pages.** A base configurada no Vite é `/sirene/`. O build usa URLs relativas para funcionar também quando o Pages usa a grafia `/Sirene/` do repositório.
 - **Publicação a cada merge.** O Deploy publica a `main` no GitHub Pages. O service worker instala o build automaticamente. Durante reprodução ou alterações em curso, a interface usa a nova versão na próxima abertura.
+- **Tentativas preparadas para mesclagem.** Cada tentativa guarda UUID, horário, instalação, habilidade, resultado, modalidade e fonte. A importação une por UUID, preserva dados legados e aplica os ajustes presentes no backup. Domínio e revisão são derivados do histórico. Uma tentativa com ajuda aproxima a revisão e mantém o domínio conquistado.
+- **Síntese local.** Web Audio gera notas e pulsos a partir de descrições tipadas. A trilha usa esse modelo para exemplos e exercícios, com tempo de início disponível para comparar batidas.

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
+import { validarConteudo } from '../content/validar'
 import { recursosBeta } from './beta'
 import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
 
@@ -42,6 +44,15 @@ describe('Padrões do Sirène', () => {
       expect(visao.split('\n')).toContain(`## ${secao}`)
     }
     expect(visao).toContain('](PLANO.md)')
+  })
+
+  it('liga cada lição a uma habilidade única, uma explicação e uma prática', () => {
+    expect(validarConteudo(habilidadesFundamentos, licoesFundamentos)).toEqual([])
+    const rascunho = { id: 'rascunho', titulo: 'Rascunho', habilidade: 'teoria.notas', paginas: [], praticas: [] } as const
+    expect(validarConteudo([], [rascunho, rascunho])).toEqual(expect.arrayContaining([
+      'Lição repetida: rascunho', 'Lição sem habilidade cadastrada: rascunho',
+      'Lição sem explicação: rascunho', 'Lição sem prática da habilidade principal: rascunho',
+    ]))
   })
 
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
