@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { usarEntradaNotas } from './lib/usarEntradaNotas'
 import { usarAtualizacao } from './lib/usarAtualizacao'
-import { carregarProgresso, salvarProgresso, type Progresso } from './lib/progresso'
+import { carregarProgresso, registrarTentativa, salvarProgresso, type Progresso } from './lib/progresso'
 import { betaAtivo } from './lib/beta'
 import { Acervo } from './screens/Acervo'
 import { Ajustes } from './screens/Ajustes'
+import { Estudo } from './screens/Estudo'
 import { EmPreparo } from './screens/EmPreparo'
 import { Inicio } from './screens/Inicio'
 
@@ -26,6 +27,7 @@ export function App() {
   const [espaco, definirEspaco] = useState<'pendente' | 'concedido' | 'negado'>('pendente')
   const dados = salvamento.dados
   const acervoAtivo = betaAtivo('acervo', dados.ajustes.betas)
+  const estudoAtivo = betaAtivo('estudo-fundamentos', dados.ajustes.betas)
   const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
   const entrada = usarEntradaNotas(midiAtivo)
   const versaoInstalada = usarAtualizacao()
@@ -86,13 +88,15 @@ export function App() {
           Sirène
         </a>
       </header>
-      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || undefined}>
+      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || (pagina === 'estudo' && estudoAtivo) || undefined}>
         <p role="status" className={versaoInstalada ? 'aviso-versao' : 'somente-leitor'}>
           {versaoInstalada ? 'Nova versão instalada' : ''}
         </p>
         {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
         {pagina === 'inicio' && <Inicio />}
-        {pagina === 'estudo' && <EmPreparo titulo="Estudo" texto="Em preparo. Aqui você vai praticar percepção, leitura e ritmo." />}
+        {pagina === 'estudo' && (estudoAtivo
+          ? <Estudo dados={dados} entrada={entrada} registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
+          : <EmPreparo titulo="Estudo" texto="Fundamentos está desligado. Você pode ligar a trilha em Ajustes." />)}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
         {acervoAtivo
           ? <Acervo ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
