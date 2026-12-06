@@ -1,5 +1,7 @@
 # Plano do Sirène
 
+A [visão fundadora](VISAO.md) descreve a direção de longo prazo. Este plano registra o que foi aprovado para a fase atual.
+
 ## Objetivo
 
 Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perceber o que já domina, no celular e no próprio ritmo.
@@ -23,10 +25,15 @@ Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perce
 
 ## Roadmap
 
-1. Estrutura do PWA, documentação e verificações.
-2. Acervo em dois PRs. Primeiro, biblioteca e reprodução. Depois, ferramentas de estudo.
-3. Validar a v1 parcial no celular e encerrar esta fase após o Acervo.
-4. Em fases posteriores, Voz, Estudo e mapa de habilidades, em PRs pequenos.
+A estrutura inicial e o Acervo foram publicados em PRs próprios. A próxima fase segue esta ordem:
+
+0. Publicação automática e atualizações do PWA.
+1. Visão fundadora consolidada.
+2. Motor de aprendizado, revisão espaçada, conteúdo tipado e sons gerados.
+3. Entrada de notas na tela e via MIDI USB como etapa 2.5.
+4. Etapa 3, trilha Fundamentos em grupos de duas ou três lições.
+5. Etapa 4, Voz em PRs pequenos. Afinador, sustentação, extensão e trilha guiada.
+6. Etapa 5, Início com sessão sugerida, boas-vindas e mapa de habilidades.
 
 ## Histórico de decisões
 

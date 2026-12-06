@@ -20,6 +20,7 @@ Atualize esta seção em cada PR.
 | `src/lib/beta.ts` | Catálogo e padrões dos recursos em teste |
 | `src/lib/standards.test.ts` | Contratos de versão, ícones e betas |
 | `vite.config.ts`, `public/icones/`, `src/fontes/` | Manifesto, cache offline, ícones e tipografia local |
+| `docs/VISAO.md`, `docs/PLANO.md` | Visão fundadora e escopo das entregas aprovadas |
 | `.github/` | CI, Deploy automático e modelo de PR |
 
 ## Comandos
