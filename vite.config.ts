@@ -8,12 +8,28 @@ export const iconesPwa = [
   { src: 'icones/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
 ]
 
+const base = '/sirene/'
+
 export default defineConfig({
-  base: '/sirene/',
+  base,
+  // O Pages pode usar a capitalização do nome do repositório na rota pública.
+  experimental: { renderBuiltUrl: () => ({ relative: true }) },
   plugins: [
     react(),
+    {
+      name: 'sirene-caminhos-relativos',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          return html.replaceAll(`src="${base}`, 'src="./').replaceAll(`href="${base}`, 'href="./')
+        },
+      },
+    },
     VitePWA({
       registerType: 'prompt',
+      buildBase: './',
+      scope: './',
       manifest: {
         id: './',
         name: 'Sirène',

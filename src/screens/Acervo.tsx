@@ -2,21 +2,23 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { formatarBytes, formatarTempo, lerDuracao } from '../lib/audio'
 import { excluirFaixa, guardarFaixa, listarFaixas, renomearFaixa, type Faixa } from '../lib/biblioteca'
 import { useReproducao } from '../lib/useReproducao'
+import { FerramentasAcervo } from './FerramentasAcervo'
 
 interface Propriedades {
   visivel: boolean
+  ferramentasAtivas: boolean
   pedirPersistencia: () => Promise<void>
   persistenciaNegada: boolean
 }
 
-export function Acervo({ visivel, pedirPersistencia, persistenciaNegada }: Propriedades) {
+export function Acervo({ visivel, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
   const [faixas, definirFaixas] = useState<Faixa[]>([])
   const [situacao, definirSituacao] = useState<'lendo' | 'pronto' | 'falhou'>('lendo')
   const [ocupado, definirOcupado] = useState(false)
   const [mensagem, definirMensagem] = useState('')
   const [edicao, definirEdicao] = useState<{ id: string; titulo: string }>()
   const [aExcluir, definirAExcluir] = useState<string>()
-  const player = useReproducao(faixas)
+  const player = useReproducao(faixas, ferramentasAtivas)
   const primeiraFaixa = faixas[0]
   const bytes = faixas.reduce((total, faixa) => total + faixa.bytes, 0)
 
@@ -119,10 +121,8 @@ export function Acervo({ visivel, pedirPersistencia, persistenciaNegada }: Propr
         onTimeUpdate={player.atualizarPosicao}
         onLoadedMetadata={player.atualizarPosicao}
         onSeeked={player.atualizarPosicao}
-        onEnded={() => {
-          player.definirTocando(false)
-          if (player.proxima) void player.tocar(player.proxima.id)
-        }}
+        onRateChange={player.atualizarPosicao}
+        onEnded={player.aoTerminar}
       />
       <h1>Acervo <small className="beta">beta</small></h1>
       <section className="painel" aria-labelledby="biblioteca-titulo">
@@ -161,6 +161,19 @@ export function Acervo({ visivel, pedirPersistencia, persistenciaNegada }: Propr
             <div className="tempos" aria-hidden="true"><span>{formatarTempo(player.posicao)}</span><span>{formatarTempo(duracao)}</span></div>
             {player.erro && <p role="status">{player.erro}</p>}
           </section>
+
+          {ferramentasAtivas && (
+            <FerramentasAcervo
+              key={player.atual?.id}
+              trecho={player.trecho}
+              velocidade={player.velocidade}
+              disponivel={Boolean(player.atual) && !player.carregando}
+              marcarA={player.marcarA}
+              marcarB={player.marcarB}
+              limpar={player.limparLoop}
+              definirVelocidade={player.definirVelocidade}
+            />
+          )}
 
           <section className="painel" aria-labelledby="faixas-titulo">
             <h2 id="faixas-titulo">Faixas</h2>

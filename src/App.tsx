@@ -82,7 +82,7 @@ export function App() {
       }}>Ir para o conteúdo</a>
       <header className="cabecalho">
         <a href="#inicio" aria-label="Sirène, início">
-          <img src={`${import.meta.env.BASE_URL}icones/lira.svg`} alt="" width="40" height="40" />
+          <img src="./icones/lira.svg" alt="" width="40" height="40" />
           Sirène
         </a>
       </header>
@@ -98,7 +98,7 @@ export function App() {
         {pagina === 'estudo' && <EmPreparo titulo="Estudo" texto="Em preparo. Aqui você vai praticar percepção, leitura e ritmo." />}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
         {acervoAtivo
-          ? <Acervo visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
+          ? <Acervo ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
           : pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="O Acervo está desligado. Você pode ligá-lo em Ajustes." />}
         {pagina === 'ajustes' && (
           <>
