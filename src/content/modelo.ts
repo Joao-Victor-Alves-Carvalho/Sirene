@@ -51,12 +51,18 @@ export interface PraticaRitmo extends PraticaBase {
   acompanhar: boolean
 }
 
+export interface PraticaAcorde extends PraticaBase {
+  tipo: 'acorde'
+  resposta: readonly [number, number, number]
+  qualidade: 'maior' | 'menor'
+}
+
 export interface PraticaEscuta extends PraticaBase {
   tipo: 'escuta'
   passos: readonly string[]
 }
 
-export type Pratica = PraticaEscolha | PraticaNotas | PraticaRitmo | PraticaEscuta
+export type Pratica = PraticaEscolha | PraticaNotas | PraticaRitmo | PraticaAcorde | PraticaEscuta
 
 export interface Licao {
   id: string

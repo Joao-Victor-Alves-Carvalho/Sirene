@@ -20,6 +20,7 @@ Atualize esta seção em cada PR.
 | `src/lib/sintese.ts` | Síntese local de notas, intervalos, acordes e metrônomo |
 | `src/content/` | Dados, catálogo, pré-requisitos e seleção de revisões de Fundamentos |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx` | Trilha de Estudo, prática, revisões e pauta SVG |
+| `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
 | `src/screens/FerramentasAcervo.tsx`, `src/lib/loop.ts` | Loop A–B e velocidades de estudo |

@@ -94,9 +94,14 @@ export function App() {
         </p>
         {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
         {pagina === 'inicio' && <Inicio />}
-        {pagina === 'estudo' && (estudoAtivo
-          ? <Estudo dados={dados} entrada={entrada} registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
-          : <EmPreparo titulo="Estudo" texto="Fundamentos está desligado. Você pode ligar a trilha em Ajustes." />)}
+        {estudoAtivo ? (
+          <div className="estudo-tela" hidden={pagina !== 'estudo'}>
+            <Estudo ativo={pagina === 'estudo'} dados={dados} entrada={entrada}
+              registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
+          </div>
+        ) : pagina === 'estudo' && (
+          <EmPreparo titulo="Estudo" texto="Fundamentos está desligado. Você pode ligar a trilha em Ajustes." />
+        )}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
         {acervoAtivo
           ? <Acervo ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />

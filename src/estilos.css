@@ -344,3 +344,20 @@ input[type='text'] {
 .pauta { width: min(100%, 22rem); height: auto; }
 .toque-ritmo { width: 100%; min-height: 64px; touch-action: manipulation; }
 .toque-ritmo:active { background: var(--ouro); color: #0b0b0f; }
+
+.estudo-tela:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.lista-escuta {
+  margin-inline: 0;
+  min-width: 0;
+  padding: .6rem .75rem;
+  border: 1px solid var(--linha);
+  border-radius: .55rem;
+}
+
+.lista-escuta input { flex: none; }
+.lista-escuta label + label { margin-top: .45rem; }

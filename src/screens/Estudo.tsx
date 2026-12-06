@@ -8,11 +8,14 @@ import { nomeNotaMidi } from '../lib/entradaNotas'
 import type { Progresso } from '../lib/progresso'
 import { pararSonsGerados, somNota, tocarNota, tocarSons } from '../lib/sintese'
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
+import { EscutaGuiada } from './EscutaGuiada'
+import { PraticaAcorde } from './PraticaAcorde'
 import { Pauta } from './Pauta'
 import { PraticaRitmo } from './PraticaRitmo'
 import { TecladoNotas } from './TecladoNotas'
 
 interface Propriedades {
+  ativo: boolean
   dados: Progresso
   entrada: EntradaNotas
   registrar: (tentativa: Tentativa) => void
@@ -123,12 +126,8 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
             </>
           )}
           {pratica.tipo === 'ritmo' && <PraticaRitmo key={reinicio} pratica={pratica} entrada={entrada} verificar={verificar} />}
-          {pratica.tipo === 'escuta' && (
-            <>
-              <ol>{pratica.passos.map((passo) => <li key={passo}>{passo}</li>)}</ol>
-              <button type="button" onClick={proximo}>Concluir escuta</button>
-            </>
-          )}
+          {pratica.tipo === 'acorde' && <PraticaAcorde pratica={pratica} entrada={entrada} verificar={verificar} />}
+          {pratica.tipo === 'escuta' && <EscutaGuiada pratica={pratica} verificar={verificar} />}
         </>
       )}
       {resultado !== undefined && (
@@ -136,8 +135,8 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
           <div role="status">
             <strong>{resultado ? 'Isso mesmo.' : 'Vamos ouvir e tentar de novo?'}</strong>
             {pratica.tipo === 'escolha' && <p>Resposta certa: {pratica.resposta}.</p>}
-            {pratica.tipo === 'notas' && <p>
-              {pratica.notaNaPauta !== undefined ? 'Nota na pauta' : 'Resposta'}: {pratica.resposta.map(nomeNotaMidi).join(', ')}.
+            {(pratica.tipo === 'notas' || pratica.tipo === 'acorde') && <p>
+              {pratica.tipo === 'notas' && pratica.notaNaPauta !== undefined ? 'Nota na pauta' : 'Resposta'}: {pratica.resposta.map(nomeNotaMidi).join(', ')}.
             </p>}
             <p>{pratica.explicacao}</p>
           </div>
@@ -145,6 +144,9 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
           {pratica.tipo === 'notas' && <Ouvir exemplo={{
             rotulo: pratica.resposta.length > 1 ? 'Ouvir a sequência' : 'Ouvir a nota',
             passos: pratica.resposta.map((nota) => ({ notas: [nota] })),
+          }} />}
+          {pratica.tipo === 'acorde' && <Ouvir exemplo={{
+            rotulo: 'Ouvir o acorde certo', passos: [{ notas: pratica.resposta, duracao: 1.2 }],
           }} />}
           {pratica.tipo === 'ritmo' && <Ouvir exemplo={{
             rotulo: 'Ouvir a resposta',
@@ -168,16 +170,17 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
   )
 }
 
-export function Estudo({ dados, entrada, registrar }: Propriedades) {
+export function Estudo({ ativo, dados, entrada, registrar }: Propriedades) {
   const [sessao, definirSessao] = useState<{ licao: Licao; praticas: Pratica[]; etapa: 'leitura' | 'pratica'; indice: number }>()
   const [concluida, definirConcluida] = useState(false)
   const foco = useRef<HTMLHeadingElement>(null)
-  const revisao = selecionarRevisao(licoesFundamentos, dados.tentativas, Date.now())
+  const revisao = ativo && !sessao ? selecionarRevisao(licoesFundamentos, dados.tentativas, Date.now()) : undefined
 
   useEffect(() => {
+    if (!ativo) return
     foco.current?.focus()
     return () => pararSonsGerados()
-  }, [sessao])
+  }, [ativo, sessao])
 
   if (!sessao) {
     return (
@@ -221,7 +224,7 @@ export function Estudo({ dados, entrada, registrar }: Propriedades) {
               : { ...sessao, etapa: 'pratica', indice: 0 })
           }}>{indice + 1 < licao.paginas.length ? 'Próxima explicação' : 'Praticar'}</button>
         </section>
-      ) : (
+      ) : (ativo || praticas[indice].tipo === 'escuta') && (
         <MostrarPratica key={praticas[indice].id} pratica={praticas[indice]} entrada={entrada} registrar={registrar} proximo={() => {
           if (indice + 1 < praticas.length) definirSessao({ ...sessao, indice: indice + 1 })
           else {
