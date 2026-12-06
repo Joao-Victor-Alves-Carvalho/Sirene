@@ -112,7 +112,8 @@ export function Acervo({ visivel, ferramentasAtivas, pedirPersistencia, persiste
   const duracao = player.atual?.duracao ?? 0
 
   return (
-    <div className="acervo" hidden={!visivel}>
+    <div className="acervo" hidden={!visivel}
+      data-operacao-pendente={ocupado || Boolean(edicao) || Boolean(aExcluir) || player.carregando || undefined}>
       <audio
         ref={player.elemento}
         preload="metadata"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useRegisterSW } from 'virtual:pwa-register/react'
+import { usarAtualizacao } from './lib/usarAtualizacao'
 import { carregarProgresso, salvarProgresso, type Progresso } from './lib/progresso'
 import { betaAtivo } from './lib/beta'
 import { Acervo } from './screens/Acervo'
@@ -25,10 +25,7 @@ export function App() {
   const [espaco, definirEspaco] = useState<'pendente' | 'concedido' | 'negado'>('pendente')
   const dados = salvamento.dados
   const acervoAtivo = betaAtivo('acervo', dados.ajustes.betas)
-  const {
-    needRefresh: [atualizacao],
-    updateServiceWorker,
-  } = useRegisterSW()
+  const versaoInstalada = usarAtualizacao()
 
   useEffect(() => {
     const mudarPagina = () => definirPagina(paginaAtual())
@@ -86,13 +83,10 @@ export function App() {
           Sirène
         </a>
       </header>
-      <main id="conteudo" tabIndex={-1}>
-        {atualizacao && (
-          <div className="painel">
-            <p>Uma atualização do Sirène está disponível.</p>
-            <button type="button" onClick={() => void updateServiceWorker()}>Atualizar app</button>
-          </div>
-        )}
+      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || undefined}>
+        <p role="status" className={versaoInstalada ? 'aviso-versao' : 'somente-leitor'}>
+          {versaoInstalada ? 'Nova versão instalada' : ''}
+        </p>
         {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
         {pagina === 'inicio' && <Inicio />}
         {pagina === 'estudo' && <EmPreparo titulo="Estudo" texto="Em preparo. Aqui você vai praticar percepção, leitura e ritmo." />}

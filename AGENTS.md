@@ -10,8 +10,9 @@ Atualize esta seção em cada PR.
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `src/main.tsx`, `src/App.tsx` | Entrada, navegação, estado, tema e atualizações do PWA |
+| `src/main.tsx`, `src/App.tsx` | Entrada, navegação, estado e tema |
 | `src/screens/`, `src/estilos.css` | Telas, layout, temas, foco e movimento reduzido |
+| `src/lib/usarAtualizacao.ts` | Instalação automática de versões sem interromper a sessão em uso |
 | `src/lib/progresso.ts` | Normalização, salvamento automático e backup |
 | `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
 | `src/screens/FerramentasAcervo.tsx`, `src/lib/loop.ts` | Loop A–B e velocidades de estudo |
@@ -19,7 +20,7 @@ Atualize esta seção em cada PR.
 | `src/lib/beta.ts` | Catálogo e padrões dos recursos em teste |
 | `src/lib/standards.test.ts` | Contratos de versão, ícones e betas |
 | `vite.config.ts`, `public/icones/`, `src/fontes/` | Manifesto, cache offline, ícones e tipografia local |
-| `.github/` | CI, Deploy manual e modelo de PR |
+| `.github/` | CI, Deploy automático e modelo de PR |
 
 ## Comandos
 
@@ -43,7 +44,7 @@ npm run dev
 4. Suba a versão em `package.json` e `package-lock.json`. Use minor para novidade e patch para correção.
 5. Rode os comandos de verificação, confira mudanças visuais a 390 px e abra o PR com o modelo.
 6. Antes do merge, atualize a branch com a `main` e aguarde o job `check` verde para o commit atual. O squash merge do próprio PR está autorizado.
-7. Nunca faça push direto na `main` nem force-push na branch de outro agente. A proteção da `main` deve exigir PR, `check` e branch atualizada. A publicação é manual pelo workflow Deploy.
+7. Nunca faça push direto na `main` nem force-push na branch de outro agente. A proteção da `main` deve exigir PR, `check` e branch atualizada. Cada merge na `main` dispara o Deploy. Confira se a execução terminou verde e informe o link. O disparo manual permanece disponível no GitHub.
 
 ## Checklist de padrões
 

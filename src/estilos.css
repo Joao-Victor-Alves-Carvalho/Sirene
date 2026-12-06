@@ -254,3 +254,17 @@ input[type='text'] {
 
 .painel h3 { margin: .15rem 0 0; }
 .marcas-loop { display: flex; flex-wrap: wrap; gap: .75rem; font-variant-numeric: tabular-nums; }
+
+.aviso-versao {
+  justify-self: start;
+  font-size: .875rem;
+  color: var(--destaque);
+}
+
+.somente-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

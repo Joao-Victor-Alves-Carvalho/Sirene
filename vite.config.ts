@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -9,9 +10,13 @@ export const iconesPwa = [
 ]
 
 const base = '/sirene/'
+const pacote = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
+export const modoAtualizacaoPwa = 'autoUpdate'
 
 export default defineConfig({
   base,
+  define: { __VERSAO_APP__: JSON.stringify(pacote.version) },
   // O Pages pode usar a capitalização do nome do repositório na rota pública.
   experimental: { renderBuiltUrl: () => ({ relative: true }) },
   plugins: [
@@ -27,7 +32,8 @@ export default defineConfig({
       },
     },
     VitePWA({
-      registerType: 'prompt',
+      registerType: modoAtualizacaoPwa,
+      injectRegister: false,
       buildBase: './',
       scope: './',
       manifest: {
@@ -43,7 +49,7 @@ export default defineConfig({
         background_color: '#0B0B0F',
         icons: iconesPwa,
       },
-      workbox: { clientsClaim: true, globPatterns: ['**/*.{html,js,css,woff2,png,svg}'] },
+      workbox: { clientsClaim: true, skipWaiting: true, globPatterns: ['**/*.{html,js,css,woff2,png,svg}'] },
     }),
   ],
 })
