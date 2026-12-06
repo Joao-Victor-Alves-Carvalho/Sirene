@@ -268,3 +268,64 @@ input[type='text'] {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.teclado-notas {
+  width: 100%;
+  display: grid;
+  gap: .7rem;
+}
+
+.teclado-altura {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+}
+
+.teclado-altura button { min-width: 44px; }
+
+.teclado-teclas {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-rows: auto 4.1rem;
+  gap: .25rem 0;
+}
+
+.teclado-teclas button {
+  min-width: 0;
+  padding: .3rem .1rem;
+  border-radius: .3rem;
+  touch-action: manipulation;
+  font-size: .82rem;
+}
+
+.tecla-sustenido {
+  grid-row: 1;
+  color: #f5f0e6;
+  background: #14213d;
+}
+
+.tecla-natural {
+  grid-row: 2;
+  align-content: end;
+  color: #14213d;
+  background: #f5f0e6;
+}
+
+.teclado-teclas button[data-pressionada] {
+  color: #0b0b0f;
+  background: #c9a227;
+}
+
+.secao-teclado summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-family: var(--titulo);
+  font-size: 1.6rem;
+}
+
+.secao-teclado[open] > .painel {
+  width: 100%;
+  padding: .7rem 0 0;
+  border: 0;
+}
