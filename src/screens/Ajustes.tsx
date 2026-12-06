@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import { betaAtivo, recursosBeta } from '../lib/beta'
-import { importarProgresso, type Progresso, type Tema } from '../lib/progresso'
+import { importarProgresso, mergeProgress, type Progresso, type Tema } from '../lib/progresso'
 
 interface Propriedades {
   dados: Progresso
@@ -9,7 +9,7 @@ interface Propriedades {
 
 export function Ajustes({ dados, atualizar }: Propriedades) {
   const [mensagem, definirMensagem] = useState('')
-  const [backup, definirBackup] = useState<Progresso>()
+  const [backup, definirBackup] = useState<Record<string, unknown>>()
 
   function exportar() {
     const arquivo = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })
@@ -79,13 +79,13 @@ export function Ajustes({ dados, atualizar }: Propriedades) {
         </label>
         {backup && (
           <>
-            <p>Restaurar o backup substitui o progresso e os ajustes atuais.</p>
+            <p>As tentativas deste aparelho e do backup serão reunidas. Os ajustes que vierem no arquivo serão aplicados.</p>
             <div className="acoes">
               <button type="button" onClick={() => {
-                atualizar(() => backup)
+                atualizar((atual) => mergeProgress(atual, backup))
                 definirBackup(undefined)
-                definirMensagem('Backup restaurado.')
-              }}>Restaurar backup</button>
+                definirMensagem('Backup mesclado.')
+              }}>Mesclar backup</button>
               <button type="button" onClick={() => definirBackup(undefined)}>Cancelar</button>
             </div>
           </>
