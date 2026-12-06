@@ -18,7 +18,7 @@ Atualize esta seção em cada PR.
 | `src/lib/entradaNotas.ts`, `src/lib/midi.ts`, `src/lib/usarEntradaNotas.ts` | Entrada comum de notas, interpretação MIDI e conexão USB |
 | `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
 | `src/lib/sintese.ts` | Síntese local de notas, intervalos, acordes e metrônomo |
-| `src/content/` | Dados, catálogo e validação das lições e práticas de Fundamentos |
+| `src/content/` | Dados, catálogo, pré-requisitos e seleção de revisões de Fundamentos |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx` | Trilha de Estudo, prática, revisões e pauta SVG |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
