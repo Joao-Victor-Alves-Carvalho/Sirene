@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { carregarProgresso, salvarProgresso, type Progresso } from './lib/progresso'
+import { betaAtivo } from './lib/beta'
+import { Acervo } from './screens/Acervo'
 import { Ajustes } from './screens/Ajustes'
 import { EmPreparo } from './screens/EmPreparo'
 import { Inicio } from './screens/Inicio'
@@ -22,6 +24,7 @@ export function App() {
   const [salvamento, definirSalvamento] = useState(() => ({ ...carregarProgresso(), alterado: false }))
   const [espaco, definirEspaco] = useState<'pendente' | 'concedido' | 'negado'>('pendente')
   const dados = salvamento.dados
+  const acervoAtivo = betaAtivo('acervo', dados.ajustes.betas)
   const {
     needRefresh: [atualizacao],
     updateServiceWorker,
@@ -94,7 +97,9 @@ export function App() {
         {pagina === 'inicio' && <Inicio />}
         {pagina === 'estudo' && <EmPreparo titulo="Estudo" texto="Em preparo. Aqui você vai praticar percepção, leitura e ritmo." />}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
-        {pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="Em preparo. Aqui você vai guardar e ouvir suas próprias faixas." />}
+        {acervoAtivo
+          ? <Acervo visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
+          : pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="O Acervo está desligado. Você pode ligá-lo em Ajustes." />}
         {pagina === 'ajustes' && (
           <>
             <Ajustes dados={dados} atualizar={atualizar} />
