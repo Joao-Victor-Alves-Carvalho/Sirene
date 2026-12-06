@@ -55,6 +55,10 @@ describe('Padrões do Sirène', () => {
     ]))
   })
 
+  it('mantém o teclado USB como beta desligável', () => {
+    expect(recursosBeta.find(({ id }) => id === 'teclado-midi')).toMatchObject({ ligadoPorPadrao: true })
+  })
+
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
     const ids = recursosBeta.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
