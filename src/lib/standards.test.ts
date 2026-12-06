@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
 import { validarConteudo } from '../content/validar'
 import { recursosBeta } from './beta'
+import { somNota, sonsMetronomo } from './sintese'
 import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
 
 describe('Padrões do Sirène', () => {
@@ -67,6 +68,11 @@ describe('Padrões do Sirène', () => {
 
   it('mantém o teclado USB como beta desligável', () => {
     expect(recursosBeta.find(({ id }) => id === 'teclado-midi')).toMatchObject({ ligadoPorPadrao: true })
+  })
+
+  it('gera as notas de prática com timbre de piano e reserva o clique à contagem', () => {
+    expect(somNota(60).timbre).toBe('piano')
+    expect(new Set(sonsMetronomo(96, 4).map(({ timbre }) => timbre))).toEqual(new Set(['pulso']))
   })
 
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
