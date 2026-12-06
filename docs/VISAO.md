@@ -1,13 +1,30 @@
-# Visão do Sirène
+# Visão fundadora do Sirène
 
 **Sirène · The Art of Music**
 
-Um espaço pessoal para aprender música no celular, mesmo sem internet. O João pode ouvir, explorar, cantar e repetir no próprio ritmo. Sons e animações dão retorno à prática. Errar faz parte de descobrir o que ouvir e como produzir aquele som.
+## O nome
 
-O mapa pessoal acompanha habilidades que o João realmente domina, como reconhecer um intervalo de ouvido ou sustentar uma nota. A prática volta às habilidades no momento em que a revisão ajuda, mistura exercícios e deixa espaço para curiosidade. A experiência dispensa metas obrigatórias, pontos, ranking e sequências de dias.
+Em francês, *sirène* evoca uma criatura das águas cujo canto atrai quem a ouve. No app, essa imagem aproxima voz, escuta e ondas sonoras. A sirene também é um exercício vocal em que a voz desliza entre alturas confortáveis.
 
-O Acervo traz a música escolhida pelo João para perto da prática. A Voz apoia a escuta da própria afinação e o aquecimento confortável. O Estudo transforma percepção, leitura e ritmo em atividades de ouvir e fazer. A prática vocal convida a aquecer, respeitar o conforto e parar com dor ou rouquidão.
+## Missão e filosofia
 
-A identidade combina preto, azul profundo, marfim e dourado. Títulos serifados, texto legível e motivos discretos de lira e onda convivem com contraste, foco visível e respeito à preferência por movimento reduzido.
+Dar ao João um lugar para aprender música no celular, com a liberdade de ouvir, tocar e cantar no próprio ritmo. O jogo dá forma à prática com sons, movimento e feedback. Errar abre uma oportunidade para ouvir a resposta, entender a diferença e tentar de novo. A prática dispensa prazos, pontos, rankings e sequências de dias.
 
-A biblioteca, os ajustes e o progresso ficam no aparelho. A experiência é offline, sem conta, backend ou IA. Material de terceiros entra apenas pelo próprio João e fica privado no aparelho.
+## Pilares
+
+- **Escuta.** Usar repertório pessoal para perceber pulso, contorno, repetições e intervalos.
+- **Prática.** Fazer música com a voz, o toque na tela ou um instrumento, com exemplos que podem ser ouvidos quantas vezes for preciso.
+- **Domínio.** Acompanhar habilidades concretas, como ler uma nota ou sustentar uma altura confortável.
+- **Autonomia.** Estudar offline, com ajustes, progresso e repertório guardados no aparelho. Conteúdo de terceiros entra por escolha do João.
+
+## Princípios de ensino
+
+Apresente uma ideia de cada vez, com uma explicação curta e um exemplo audível. Convide a reconhecer, cantar ou tocar de memória. Mostre e toque a resposta quando fizer sentido. Retome habilidades nas revisões espaçadas e intercale tipos de prática. Oriente a aquecer a voz, cantar sem forçar e parar com dor ou rouquidão.
+
+## Identidade visual
+
+A estética clássica e contemporânea combina preto, azul profundo, marfim e dourado. Títulos serifados, texto legível e formas discretas de onda e lira remetem à água e ao som. Contraste, foco visível e preferência por movimento reduzido orientam as escolhas. Referências criativas ficam no processo interno do projeto.
+
+## Visão de longo prazo e requisitos atuais
+
+A visão orienta a evolução do Sirène. O [plano](PLANO.md) registra as entregas aprovadas, a ordem e as decisões de implementação. O escopo atual é pessoal, offline e sem login, backend ou IA.

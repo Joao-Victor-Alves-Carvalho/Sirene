@@ -33,6 +33,17 @@ describe('Padrões do Sirène', () => {
     expect(workflow).toMatch(/^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m)
   })
 
+  it('mantém os fundamentos da visão e o vínculo com o plano', () => {
+    const visao = readFileSync(new URL('../../docs/VISAO.md', import.meta.url), 'utf8')
+    for (const secao of [
+      'O nome', 'Missão e filosofia', 'Pilares', 'Princípios de ensino',
+      'Identidade visual', 'Visão de longo prazo e requisitos atuais',
+    ]) {
+      expect(visao.split('\n')).toContain(`## ${secao}`)
+    }
+    expect(visao).toContain('](PLANO.md)')
+  })
+
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
     const ids = recursosBeta.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
