@@ -34,3 +34,5 @@ Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perce
 - **Dados no aparelho.** IndexedDB guarda os áudios em arquivos binários. LocalStorage guarda o progresso e os ajustes em formato versionado, com exportação manual para JSON.
 
 - **Player do Acervo com áudio HTML nativo.** O navegador decodifica e reproduz arquivos do aparelho. A Media Session integra o player aos controles do sistema, com suporte que depende do navegador. Web Audio fica reservado à geração de exercícios e à análise de microfone.
+- **Ferramentas de escuta.** O loop A–B repete um trecho da faixa atual. A velocidade varia de 0,5× a 1,25× e usa a preservação de tom do navegador. A marcação fica na sessão e é limpa ao trocar de faixa.
+- **Caminhos relativos no build do Pages.** A base configurada no Vite é `/sirene/`. O build usa URLs relativas para funcionar também quando o Pages usa a grafia `/Sirene/` do repositório.

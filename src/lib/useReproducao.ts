@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { obterAudio, type Faixa } from './biblioteca'
+import { destinoDoLoop, DURACAO_MINIMA_LOOP, marcarFimLoop, type Trecho } from './loop'
 
-export function useReproducao(faixas: Faixa[]) {
+export function useReproducao(faixas: Faixa[], ferramentasAtivas: boolean) {
   const elemento = useRef<HTMLAudioElement>(null)
   const fonte = useRef<{ id: string; url: string } | undefined>(undefined)
   const pedido = useRef(0)
@@ -11,6 +12,9 @@ export function useReproducao(faixas: Faixa[]) {
   const [posicao, definirPosicao] = useState(0)
   const [carregando, definirCarregando] = useState(false)
   const [erro, definirErro] = useState('')
+  const [velocidade, definirVelocidade] = useState(1)
+  const [trecho, definirTrecho] = useState<Trecho>()
+  const trechoAtivo = ferramentasAtivas ? trecho : undefined
 
   const indice = faixas.findIndex((faixa) => faixa.id === id)
   const atual = faixas[indice]
@@ -27,6 +31,20 @@ export function useReproducao(faixas: Faixa[]) {
     }
   }, [])
 
+  useEffect(() => {
+    const audio = elemento.current
+    if (!audio) return
+
+    const taxa = ferramentasAtivas ? velocidade : 1
+    audio.preservesPitch = true
+    audio.defaultPlaybackRate = taxa
+    audio.playbackRate = taxa
+    if (!ferramentasAtivas) {
+      definirTrecho(undefined)
+      definirVelocidade(1)
+    }
+  }, [ferramentasAtivas, velocidade])
+
   const tocar = useCallback(async (alvo?: string) => {
     const audio = elemento.current
     const faixa = alvo ?? fonte.current?.id
@@ -38,6 +56,7 @@ export function useReproducao(faixas: Faixa[]) {
     definirId(faixa)
 
     if (fonte.current?.id !== faixa) {
+      definirTrecho(undefined)
       audio.pause()
       definirPosicao(0)
       definirCarregando(true)
@@ -63,6 +82,8 @@ export function useReproducao(faixas: Faixa[]) {
       }
     } else {
       definirCarregando(false)
+      const destino = destinoDoLoop(trechoAtivo, audio.currentTime)
+      if (destino !== undefined) audio.currentTime = destino
     }
 
     try {
@@ -73,7 +94,7 @@ export function useReproducao(faixas: Faixa[]) {
         ? 'Toque em Reproduzir para começar a ouvir.'
         : 'O navegador não conseguiu reproduzir esta faixa.')
     }
-  }, [])
+  }, [trechoAtivo])
 
   const pausar = useCallback(() => {
     pedido.current += 1
@@ -111,6 +132,7 @@ export function useReproducao(faixas: Faixa[]) {
     definirPosicao(0)
     definirTocando(false)
     definirCarregando(false)
+    definirTrecho(undefined)
   }
 
   useEffect(() => {
@@ -121,8 +143,8 @@ export function useReproducao(faixas: Faixa[]) {
       title: atual.titulo,
       album: 'Acervo do Sirène',
       artwork: [
-        { src: new URL(`${import.meta.env.BASE_URL}icones/icone-192.png`, window.location.origin).href, sizes: '192x192', type: 'image/png' },
-        { src: new URL(`${import.meta.env.BASE_URL}icones/icone-512.png`, window.location.origin).href, sizes: '512x512', type: 'image/png' },
+        { src: new URL('./icones/icone-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' },
+        { src: new URL('./icones/icone-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' },
       ],
     })
     const comandos: [MediaSessionAction, MediaSessionActionHandler | null][] = [
@@ -163,6 +185,11 @@ export function useReproducao(faixas: Faixa[]) {
     const audio = elemento.current
     if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return
 
+    const destino = destinoDoLoop(trechoAtivo, audio.currentTime)
+    if (destino !== undefined && !audio.paused && !audio.seeking) {
+      audio.currentTime = destino
+    }
+
     definirPosicao(audio.currentTime)
     navigator.mediaSession?.setPositionState?.({
       duration: audio.duration,
@@ -171,7 +198,35 @@ export function useReproducao(faixas: Faixa[]) {
     })
   }
 
+  function marcarA() {
+    const audio = elemento.current
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration - audio.currentTime < DURACAO_MINIMA_LOOP) return false
+
+    definirTrecho({ inicio: audio.currentTime })
+    return true
+  }
+
+  function marcarB() {
+    const audio = elemento.current
+    if (!audio || !trechoAtivo || !Number.isFinite(audio.duration)) return false
+
+    const repeticao = marcarFimLoop(trechoAtivo, audio.currentTime, audio.duration)
+    if (!repeticao) return false
+
+    definirTrecho(repeticao)
+    buscar(repeticao.inicio)
+    return true
+  }
+
+  function aoTerminar() {
+    definirTocando(false)
+    if (atual && trechoAtivo?.fim !== undefined) void tocar(atual.id)
+    else if (proxima) void tocar(proxima.id)
+  }
+
   return {
+    trecho: trechoAtivo, velocidade, definirVelocidade, marcarA, marcarB,
+    limparLoop: () => definirTrecho(undefined), aoTerminar,
     elemento, atual, anterior, proxima, carregando, posicao, tocando, erro,
     tocar, pausar, buscar, liberar, atualizarPosicao, definirTocando,
   }

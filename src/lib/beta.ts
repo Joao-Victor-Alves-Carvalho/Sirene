@@ -6,6 +6,7 @@ interface RecursoBeta {
 
 export const recursosBeta: readonly RecursoBeta[] = [
   { id: 'acervo', nome: 'Acervo', ligadoPorPadrao: true },
+  { id: 'acervo-estudo', nome: 'Ferramentas de estudo do Acervo', ligadoPorPadrao: true },
 ]
 
 export function betaAtivo(id: string, ajustes: Record<string, unknown>): boolean {

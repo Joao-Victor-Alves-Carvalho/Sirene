@@ -251,3 +251,6 @@ input[type='text'] {
   border: 1px solid var(--controle);
   border-radius: .55rem;
 }
+
+.painel h3 { margin: .15rem 0 0; }
+.marcas-loop { display: flex; flex-wrap: wrap; gap: .75rem; font-variant-numeric: tabular-nums; }
