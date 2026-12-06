@@ -1,13 +1,18 @@
 import { useState, type ChangeEvent } from 'react'
 import { betaAtivo, recursosBeta } from '../lib/beta'
 import { importarProgresso, mergeProgress, type Progresso, type Tema } from '../lib/progresso'
+import type { EntradaNotas } from '../lib/usarEntradaNotas'
+import { Teclado } from './Teclado'
 
 interface Propriedades {
   dados: Progresso
+  entrada: EntradaNotas
+  midiAtivo: boolean
   atualizar: (alterar: (atual: Progresso) => Progresso) => void
 }
 
-export function Ajustes({ dados, atualizar }: Propriedades) {
+export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) {
+  const [mostrarTeclado, definirMostrarTeclado] = useState(false)
   const [mensagem, definirMensagem] = useState('')
   const [backup, definirBackup] = useState<Record<string, unknown>>()
 
@@ -69,6 +74,10 @@ export function Ajustes({ dados, atualizar }: Propriedades) {
           ))}
         </section>
       )}
+      <details className="painel secao-teclado" onToggle={(evento) => definirMostrarTeclado(evento.currentTarget.open)}>
+        <summary>Teclado</summary>
+        {mostrarTeclado && <Teclado entrada={entrada} midiAtivo={midiAtivo} />}
+      </details>
       <section className="painel">
         <h2>Backup</h2>
         <p>O arquivo JSON inclui progresso e ajustes. Os áudios do Acervo ficam fora do backup.</p>
