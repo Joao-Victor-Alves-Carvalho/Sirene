@@ -180,3 +180,74 @@ button, select, .acao, input::file-selector-button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .emblema { animation: none; }
 }
+
+.acervo:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.beta {
+  display: inline-block;
+  vertical-align: middle;
+  padding: .25rem .45rem;
+  color: var(--destaque);
+  border: 1px solid var(--controle);
+  border-radius: .35rem;
+  font: 700 .78rem system-ui, sans-serif;
+}
+
+.mensagem-acervo:empty { display: none; }
+.mensagem-acervo, .nome-faixa { overflow-wrap: anywhere; }
+.acao-principal { border-color: var(--destaque); color: var(--destaque); font-weight: 700; }
+button:disabled { opacity: .65; cursor: default; }
+
+.barra, .tempos, .lista-faixas { width: 100%; }
+
+input[type='range'] {
+  margin: 0;
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--destaque);
+}
+
+.tempos {
+  display: flex;
+  justify-content: space-between;
+  color: var(--discreto);
+  font-variant-numeric: tabular-nums;
+}
+
+.lista-faixas {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.lista-faixas li {
+  display: grid;
+  gap: .6rem;
+  padding-block: .85rem;
+  border-top: 1px solid var(--linha);
+}
+
+.faixa-cabecalho {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  color: var(--discreto);
+}
+
+.selecionar-faixa { text-align: left; overflow-wrap: anywhere; }
+.selecionar-faixa[aria-current] { border-color: var(--destaque); color: var(--destaque); }
+.editar-faixa { display: grid; gap: .6rem; }
+
+input[type='text'] {
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  background: var(--fundo);
+  border: 1px solid var(--controle);
+  border-radius: .55rem;
+}

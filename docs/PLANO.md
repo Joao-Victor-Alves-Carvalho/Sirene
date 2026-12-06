@@ -32,3 +32,5 @@ Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perce
 
 - **PWA em vez de app nativo nesta fase.** Um único build cobre iPhone e Android, pode ser instalado pela tela inicial e funciona offline depois do primeiro carregamento. O GitHub Pages publica os arquivos estáticos sem exigir backend.
 - **Dados no aparelho.** IndexedDB guarda os áudios em arquivos binários. LocalStorage guarda o progresso e os ajustes em formato versionado, com exportação manual para JSON.
+
+- **Player do Acervo com áudio HTML nativo.** O navegador decodifica e reproduz arquivos do aparelho. A Media Session integra o player aos controles do sistema, com suporte que depende do navegador. Web Audio fica reservado à geração de exercícios e à análise de microfone.

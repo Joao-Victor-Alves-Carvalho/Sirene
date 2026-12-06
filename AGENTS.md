@@ -13,6 +13,8 @@ Atualize esta seção em cada PR.
 | `src/main.tsx`, `src/App.tsx` | Entrada, navegação, estado, tema e atualizações do PWA |
 | `src/screens/`, `src/estilos.css` | Telas, layout, temas, foco e movimento reduzido |
 | `src/lib/progresso.ts` | Normalização, salvamento automático e backup |
+| `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
+| `src/lib/biblioteca.ts`, `src/lib/audio.ts` | IndexedDB, metadados e formatação de áudio |
 | `src/lib/beta.ts` | Catálogo e padrões dos recursos em teste |
 | `src/lib/standards.test.ts` | Contratos de versão, ícones e betas |
 | `vite.config.ts`, `public/icones/`, `src/fontes/` | Manifesto, cache offline, ícones e tipografia local |

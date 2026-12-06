@@ -4,7 +4,9 @@ interface RecursoBeta {
   ligadoPorPadrao: boolean
 }
 
-export const recursosBeta: readonly RecursoBeta[] = []
+export const recursosBeta: readonly RecursoBeta[] = [
+  { id: 'acervo', nome: 'Acervo', ligadoPorPadrao: true },
+]
 
 export function betaAtivo(id: string, ajustes: Record<string, unknown>): boolean {
   const recurso = recursosBeta.find((item) => item.id === id)
