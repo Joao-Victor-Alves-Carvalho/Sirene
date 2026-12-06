@@ -25,6 +25,7 @@ interface PraticaBase {
   habilidade: IdHabilidade
   pergunta: string
   explicacao: string
+  depoisDe?: readonly IdHabilidade[]
 }
 
 export interface PraticaEscolha extends PraticaBase {

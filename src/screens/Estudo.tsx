@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { modalidadePratica, praticasDisponiveis, selecionarRevisao } from '../content/revisao'
 import { licoesFundamentos } from '../content/fundamentos'
 import type { ExemploSonoro, Licao, Pratica } from '../content/modelo'
 import { criarTentativa } from '../lib/aparelho'
-import { resumirHabilidade, type FonteTentativa, type Tentativa } from '../lib/aprendizado'
+import type { FonteTentativa, Tentativa } from '../lib/aprendizado'
 import { nomeNotaMidi } from '../lib/entradaNotas'
 import type { Progresso } from '../lib/progresso'
-import { pararSonsGerados, somNota, tocarSons } from '../lib/sintese'
+import { pararSonsGerados, somNota, tocarNota, tocarSons } from '../lib/sintese'
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
 import { Pauta } from './Pauta'
 import { PraticaRitmo } from './PraticaRitmo'
@@ -45,10 +46,27 @@ interface PropriedadesPratica {
   proximo: () => void
 }
 
+function ordenarOpcoes(pratica: Pratica): string[] {
+  if (pratica.tipo !== 'escolha') return []
+
+  const opcoes = [...pratica.opcoes]
+  for (let indice = opcoes.length - 1; indice > 0; indice -= 1) {
+    const outra = Math.floor(Math.random() * (indice + 1))
+    const opcao = opcoes[indice]
+    opcoes[indice] = opcoes[outra]
+    opcoes[outra] = opcao
+  }
+  return opcoes
+}
+
 function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPratica) {
   const [resultado, definirResultado] = useState<boolean>()
   const [reinicio, definirReinicio] = useState(0)
   const registrada = useRef(false)
+  const sequencia = useRef(0)
+  const usouMidi = useRef(false)
+  const [notasTocadas, definirNotasTocadas] = useState(0)
+  const [opcoes, definirOpcoes] = useState(() => ordenarOpcoes(pratica))
   const { assinar } = entrada
 
   function verificar(correto: boolean, fonte: FonteTentativa) {
@@ -57,7 +75,7 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
     registrar(criarTentativa({
       habilidade: pratica.habilidade,
       resultado: correto ? 'acerto' : 'com-ajuda',
-      modalidade: pratica.tipo === 'escolha' || pratica.tipo === 'escuta' ? 'reconhecer' : 'executar',
+      modalidade: modalidadePratica(pratica),
       fonte,
     }))
     definirResultado(correto)
@@ -67,7 +85,18 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
     if (pratica.tipo !== 'notas') return
 
     return assinar((evento) => {
-      if (evento.tipo === 'pressionar') verificar(evento.nota === pratica.resposta[0], evento.fonte)
+      if (evento.tipo !== 'pressionar' || registrada.current) return
+
+      if (evento.fonte === 'tela') void tocarNota(evento.nota).catch(() => {})
+      usouMidi.current ||= evento.fonte === 'midi'
+      const fonte = usouMidi.current ? 'midi' : 'tela'
+      if (evento.nota !== pratica.resposta[sequencia.current]) {
+        verificar(false, fonte)
+        return
+      }
+      sequencia.current += 1
+      definirNotasTocadas(sequencia.current)
+      if (sequencia.current === pratica.resposta.length) verificar(true, fonte)
     })
   })
 
@@ -80,12 +109,19 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
           {'exemplo' in pratica && pratica.exemplo && <Ouvir exemplo={pratica.exemplo} />}
           {pratica.tipo === 'escolha' && (
             <div className="acoes">
-              {pratica.opcoes.map((opcao) => (
+              {opcoes.map((opcao) => (
                 <button key={opcao} type="button" onClick={() => verificar(opcao === pratica.resposta, 'tela')}>{opcao}</button>
               ))}
             </div>
           )}
-          {pratica.tipo === 'notas' && <TecladoNotas entrada={entrada} />}
+          {pratica.tipo === 'notas' && (
+            <>
+              <TecladoNotas entrada={entrada} />
+              {notasTocadas > 0 && pratica.resposta.length > 1 && <p role="status">
+                {notasTocadas} {notasTocadas === 1 ? 'nota reconhecida' : 'notas reconhecidas'}. Continue a sequência.
+              </p>}
+            </>
+          )}
           {pratica.tipo === 'ritmo' && <PraticaRitmo key={reinicio} pratica={pratica} entrada={entrada} verificar={verificar} />}
           {pratica.tipo === 'escuta' && (
             <>
@@ -100,11 +136,16 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
           <div role="status">
             <strong>{resultado ? 'Isso mesmo.' : 'Vamos ouvir e tentar de novo?'}</strong>
             {pratica.tipo === 'escolha' && <p>Resposta certa: {pratica.resposta}.</p>}
-            {pratica.tipo === 'notas' && <p>Nota na pauta: {nomeNotaMidi(pratica.resposta[0])}.</p>}
+            {pratica.tipo === 'notas' && <p>
+              {pratica.notaNaPauta !== undefined ? 'Nota na pauta' : 'Resposta'}: {pratica.resposta.map(nomeNotaMidi).join(', ')}.
+            </p>}
             <p>{pratica.explicacao}</p>
           </div>
           {pratica.tipo === 'escolha' && pratica.respostaSonora && <Ouvir exemplo={pratica.respostaSonora} />}
-          {pratica.tipo === 'notas' && <Ouvir exemplo={{ rotulo: 'Ouvir a nota', passos: [{ notas: pratica.resposta }] }} />}
+          {pratica.tipo === 'notas' && <Ouvir exemplo={{
+            rotulo: pratica.resposta.length > 1 ? 'Ouvir a sequência' : 'Ouvir a nota',
+            passos: pratica.resposta.map((nota) => ({ notas: [nota] })),
+          }} />}
           {pratica.tipo === 'ritmo' && <Ouvir exemplo={{
             rotulo: 'Ouvir a resposta',
             passos: pratica.pulso.map((pulso) => ({ notas: [67], tempo: pulso * 60 / pratica.bpm, duracao: 0.14 })),
@@ -113,6 +154,10 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
             {!resultado && <button type="button" onClick={() => {
               definirReinicio((atual) => atual + 1)
               registrada.current = false
+              sequencia.current = 0
+              usouMidi.current = false
+              definirNotasTocadas(0)
+              definirOpcoes(ordenarOpcoes(pratica))
               definirResultado(undefined)
             }}>Tentar de novo</button>}
             <button type="button" onClick={proximo}>Continuar</button>
@@ -124,14 +169,10 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
 }
 
 export function Estudo({ dados, entrada, registrar }: Propriedades) {
-  const [sessao, definirSessao] = useState<{ licao: Licao; etapa: 'leitura' | 'pratica'; indice: number }>()
+  const [sessao, definirSessao] = useState<{ licao: Licao; praticas: Pratica[]; etapa: 'leitura' | 'pratica'; indice: number }>()
   const [concluida, definirConcluida] = useState(false)
   const foco = useRef<HTMLHeadingElement>(null)
-  const agora = Date.now()
-  const revisao = licoesFundamentos.find(({ habilidade }) => {
-    const data = resumirHabilidade(dados.tentativas, habilidade).proximaRevisao
-    return data !== null && data <= agora
-  })
+  const revisao = selecionarRevisao(licoesFundamentos, dados.tentativas, Date.now())
 
   useEffect(() => {
     foco.current?.focus()
@@ -145,15 +186,15 @@ export function Estudo({ dados, entrada, registrar }: Propriedades) {
         <section className="painel">
           <h2>Fundamentos</h2>
           {concluida && <p role="status">Prática concluída. Volte quando quiser rever ou explorar outra lição.</p>}
-          {revisao && <button type="button" onClick={() => definirSessao({ licao: revisao, etapa: 'pratica', indice: 0 })}>
-            Revisar {revisao.titulo}
+          {revisao && <button type="button" onClick={() => definirSessao({ licao: revisao.licao, praticas: revisao.praticas, etapa: 'pratica', indice: 0 })}>
+            Revisar {revisao.licao.titulo}
           </button>}
           <ol className="lista-licoes">
             {licoesFundamentos.map((licao) => (
               <li key={licao.id}>
                 <button type="button" onClick={() => {
                   definirConcluida(false)
-                  definirSessao({ licao, etapa: 'leitura', indice: 0 })
+                  definirSessao({ licao, praticas: praticasDisponiveis(licao, dados.tentativas), etapa: 'leitura', indice: 0 })
                 }}>{licao.titulo}</button>
               </li>
             ))}
@@ -163,7 +204,7 @@ export function Estudo({ dados, entrada, registrar }: Propriedades) {
     )
   }
 
-  const { licao, etapa, indice } = sessao
+  const { licao, praticas, etapa, indice } = sessao
   const pagina = licao.paginas[indice]
   return (
     <>
@@ -181,8 +222,8 @@ export function Estudo({ dados, entrada, registrar }: Propriedades) {
           }}>{indice + 1 < licao.paginas.length ? 'Próxima explicação' : 'Praticar'}</button>
         </section>
       ) : (
-        <MostrarPratica key={licao.praticas[indice].id} pratica={licao.praticas[indice]} entrada={entrada} registrar={registrar} proximo={() => {
-          if (indice + 1 < licao.praticas.length) definirSessao({ ...sessao, indice: indice + 1 })
+        <MostrarPratica key={praticas[indice].id} pratica={praticas[indice]} entrada={entrada} registrar={registrar} proximo={() => {
+          if (indice + 1 < praticas.length) definirSessao({ ...sessao, indice: indice + 1 })
           else {
             definirConcluida(true)
             definirSessao(undefined)

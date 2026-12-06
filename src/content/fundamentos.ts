@@ -1,3 +1,4 @@
+import { habilidadesIntervalos, licoesIntervalos } from './licoes-intervalos'
 import { licoesIniciais } from './licoes-iniciais'
 import type { Habilidade, Licao } from './modelo'
 
@@ -10,6 +11,7 @@ export const habilidadesFundamentos: readonly Habilidade[] = [
   { id: 'teoria.escala-maior', nome: 'Escala maior' },
   { id: 'ouvido.acorde', nome: 'Acordes maiores e menores' },
   { id: 'ouvido.escuta-guiada', nome: 'Escuta guiada' },
+  ...habilidadesIntervalos,
 ]
 
-export const licoesFundamentos: readonly Licao[] = licoesIniciais
+export const licoesFundamentos: readonly Licao[] = [...licoesIniciais, ...licoesIntervalos]
