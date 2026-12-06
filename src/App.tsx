@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usarEntradaNotas } from './lib/usarEntradaNotas'
 import { usarAtualizacao } from './lib/usarAtualizacao'
 import { carregarProgresso, salvarProgresso, type Progresso } from './lib/progresso'
 import { betaAtivo } from './lib/beta'
@@ -25,6 +26,8 @@ export function App() {
   const [espaco, definirEspaco] = useState<'pendente' | 'concedido' | 'negado'>('pendente')
   const dados = salvamento.dados
   const acervoAtivo = betaAtivo('acervo', dados.ajustes.betas)
+  const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
+  const entrada = usarEntradaNotas(midiAtivo)
   const versaoInstalada = usarAtualizacao()
 
   useEffect(() => {
@@ -96,7 +99,7 @@ export function App() {
           : pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="O Acervo está desligado. Você pode ligá-lo em Ajustes." />}
         {pagina === 'ajustes' && (
           <>
-            <Ajustes dados={dados} atualizar={atualizar} />
+            <Ajustes dados={dados} atualizar={atualizar} entrada={entrada} midiAtivo={midiAtivo} />
             <section className="painel">
               <h2>Armazenamento no aparelho</h2>
               <p>Peça ao navegador para preservar seus dados locais.</p>

@@ -15,6 +15,8 @@ Atualize esta seção em cada PR.
 | `src/lib/usarAtualizacao.ts` | Instalação automática de versões sem interromper a sessão em uso |
 | `src/lib/progresso.ts`, `src/lib/aparelho.ts` | Salvamento, backup mesclável e UUID da instalação |
 | `src/lib/aprendizado.ts` | Tentativas imutáveis, domínio calculado e revisões via Leitner |
+| `src/lib/entradaNotas.ts`, `src/lib/midi.ts`, `src/lib/usarEntradaNotas.ts` | Entrada comum de notas, interpretação MIDI e conexão USB |
+| `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
 | `src/lib/sintese.ts` | Síntese local de notas, intervalos, acordes e metrônomo |
 | `src/content/` | Modelo, catálogo e validação de lições e exercícios |
 | `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
@@ -82,7 +84,7 @@ Chaves só em secrets do GitHub. Nunca grave ou mostre chaves no código ou em l
 
 ## Qualidade
 
-Mantenha a lógica em funções puras em `src/lib/`, com testes. Isole chamadas de armazenamento e APIs do navegador nessa pasta e mantenha as telas em `src/screens/`. Preserve foco visível, teclado, rótulos, contraste, movimento reduzido, funcionamento offline e layout a 390 px. Explique dependências novas no PR.
+Mantenha a lógica em funções puras em `src/lib/`, com testes. Isole chamadas de armazenamento e APIs do navegador nessa pasta e mantenha as telas em `src/screens/`. Preserve foco visível, teclado, rótulos, contraste, movimento reduzido, funcionamento offline e layout a 390 px. Mantenha o teclado na tela disponível onde houver entrada de notas. Use Web MIDI sem SysEx e registre a fonte de cada tentativa. Explique dependências novas no PR.
 
 ## Específico de cada ferramenta
 
