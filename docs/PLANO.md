@@ -1,0 +1,34 @@
+# Plano do Sirène
+
+## Objetivo
+
+Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perceber o que já domina, no celular e no próprio ritmo.
+
+## Métodos
+
+- **Repetição espaçada.** Retomar habilidades no momento em que a revisão ajuda a lembrar.
+- **Recuperação.** Reconhecer de ouvido, reproduzir ritmos e cantar ou tocar de memória.
+- **Input compreensível.** Ouvir bastante, com repetição e velocidade ajustáveis para perceber detalhes.
+- **Produção com feedback.** Ver ou ouvir um retorno e tentar novamente sem punição.
+- **Prática variada e intercalada.** Misturar habilidades e formatos em sessões curtas.
+
+## Módulos da v1
+
+| Ordem | Módulo | Entrega | Métodos |
+| --- | --- | --- | --- |
+| A | Acervo | Importação individual ou em lote, armazenamento no aparelho, player e Media Session. Depois, loop A–B e velocidade de 0,5× a 1,25× com tom preservado. | Input compreensível. Repetir um trecho também prepara a recuperação de memória. |
+| B | Voz | Afinador por microfone com nota, frequência e cents usando YIN ou MPM testado com senoides e ruído. Sustentar uma referência, registrar extremos confortáveis e usá-los nos exercícios. Aquecimento com sirene, vibração de lábios, escalas de cinco notas e orientações curtas. | Produção com feedback, recuperação e prática variada. |
+| C | Estudo | Intervalos e depois acordes maiores e menores com áudio gerado. Leitura em clave de sol em SVG original, reprodução de ritmos por toque e espaço local para letras ou cifras coladas pelo João. | Recuperação, input compreensível, produção com feedback e prática intercalada. |
+| D | Progresso | Tentativas por habilidade, domínio de 0 a 1 e revisão simples por Leitner ou SM-2, com testes. Mapa em “Minhas habilidades” no Início e sugestão de sessão curta com revisões pendentes misturadas. | Repetição espaçada e prática intercalada. |
+
+## Roadmap
+
+1. Estrutura do PWA, documentação e verificações.
+2. Acervo em dois PRs. Primeiro, biblioteca e reprodução. Depois, ferramentas de estudo.
+3. Validar a v1 parcial no celular e encerrar esta fase após o Acervo.
+4. Em fases posteriores, Voz, Estudo e mapa de habilidades, em PRs pequenos.
+
+## Histórico de decisões
+
+- **PWA em vez de app nativo nesta fase.** Um único build cobre iPhone e Android, pode ser instalado pela tela inicial e funciona offline depois do primeiro carregamento. O GitHub Pages publica os arquivos estáticos sem exigir backend.
+- **Dados no aparelho.** IndexedDB guarda os áudios em arquivos binários. LocalStorage guarda o progresso e os ajustes em formato versionado, com exportação manual para JSON.

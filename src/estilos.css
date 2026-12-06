@@ -1,0 +1,182 @@
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./fontes/cormorant-garamond.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --fundo: #f5f0e6;
+  --superficie: #fffbf2;
+  --texto: #14213d;
+  --discreto: #4e5464;
+  --linha: #c9bda7;
+  --controle: #786d5a;
+  --destaque: #765708;
+  --ouro: #c9a227;
+  --capa: #14213d;
+  --marfim: #f5f0e6;
+  --titulo: 'Cormorant Garamond', Georgia, serif;
+  font-family: system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+:root[data-theme='escuro'] {
+  color-scheme: dark;
+  --fundo: #0b0b0f;
+  --superficie: #151923;
+  --texto: #f5f0e6;
+  --discreto: #c9c5bc;
+  --linha: #383e4f;
+  --controle: #888e9e;
+  --destaque: #dfbd52;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: var(--titulo); line-height: 1; }
+h1 { font-size: clamp(2.65rem, 9vw, 4.2rem); }
+h2 { font-size: 2rem; }
+p { line-height: 1.55; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 3px; }
+#conteudo:focus { outline: none; }
+output { display: block; }
+
+.aplicativo {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pular {
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  z-index: 2;
+  padding: .8rem;
+  background: var(--superficie);
+  transform: translateY(-150%);
+}
+
+.pular:focus { transform: translateY(0); }
+
+.cabecalho {
+  border-bottom: 1px solid var(--linha);
+  padding: max(.65rem, env(safe-area-inset-top)) 1rem .65rem;
+}
+
+.cabecalho a {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  max-width: 46rem;
+  margin: auto;
+  font: 600 1.75rem var(--titulo);
+  text-decoration: none;
+}
+
+.cabecalho img { border-radius: 50%; }
+
+main {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding: 1.15rem 1rem 2rem;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  flex: 1;
+}
+
+.capa {
+  text-align: center;
+  color: var(--marfim);
+  background: radial-gradient(ellipse at 50% 27%, #253657, var(--capa) 70%);
+  border: 1px solid #6c6246;
+  border-radius: 1.2rem;
+  padding: 2.05rem 1rem 2.45rem;
+}
+
+.emblema {
+  display: block;
+  margin: 0 auto .5rem;
+  border-radius: 50%;
+  animation: aparecer .65s ease-out both;
+}
+
+@keyframes aparecer {
+  from { opacity: .6; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.capa h1 { font-size: clamp(4.3rem, 14vw, 6.5rem); }
+.slogan { color: #ecd28b; letter-spacing: .13em; margin-top: .6rem; }
+
+.painel {
+  min-width: 0;
+  border: 1px solid var(--linha);
+  border-radius: 1rem;
+  background: var(--superficie);
+  padding: 1.1rem;
+  display: grid;
+  justify-items: start;
+  gap: .85rem;
+}
+
+.painel p, .aviso { color: var(--discreto); }
+
+button, select, .acao, input::file-selector-button {
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border-radius: .55rem;
+  border: 1px solid var(--controle);
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+button, select, .acao, input::file-selector-button { cursor: pointer; }
+.acao { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; }
+.acao span { color: var(--destaque); }
+.campo { display: grid; min-width: 0; gap: .45rem; }
+.campo input { min-width: 0; max-width: 100%; }
+.interruptor { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+.interruptor input { width: 1.2rem; height: 1.2rem; accent-color: var(--destaque); }
+.acoes { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.navegacao {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: .35rem max(.3rem, calc((100% - 43rem) / 2)) max(.35rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha);
+  background: var(--fundo);
+}
+
+.navegacao a {
+  color: var(--discreto);
+  min-height: 53px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .25rem;
+  text-decoration: none;
+  font-size: .8rem;
+  border-radius: .5rem;
+}
+
+.navegacao a[aria-current] {
+  background: var(--superficie);
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblema { animation: none; }
+}

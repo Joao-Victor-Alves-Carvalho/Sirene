@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react'
+import { useRegisterSW } from 'virtual:pwa-register/react'
+import { carregarProgresso, salvarProgresso, type Progresso } from './lib/progresso'
+import { Ajustes } from './screens/Ajustes'
+import { EmPreparo } from './screens/EmPreparo'
+import { Inicio } from './screens/Inicio'
+
+const paginas = [
+  { id: 'inicio', nome: 'Início', icone: 'M3 11l9-8 9 8v9H3z M9 20v-6h6v6' },
+  { id: 'estudo', nome: 'Estudo', icone: 'M3 19V5h6l3 2 3-2h6v14h-6l-3 2-3-2z M12 7v14' },
+  { id: 'voz', nome: 'Voz', icone: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4 M8 22h8' },
+  { id: 'acervo', nome: 'Acervo', icone: 'M4 4h5v16H4z M9 4h5v16H9z M15 6l4-1 4 14-4 1z' },
+  { id: 'ajustes', nome: 'Ajustes', icone: 'M3 6h18 M3 12h18 M3 18h18 M8 3v6 M16 9v6 M10 15v6' },
+] as const
+
+function paginaAtual() {
+  return paginas.find(({ id }) => `#${id}` === window.location.hash)?.id ?? 'inicio'
+}
+
+export function App() {
+  const [pagina, definirPagina] = useState(paginaAtual)
+  const [salvamento, definirSalvamento] = useState(() => ({ ...carregarProgresso(), alterado: false }))
+  const [espaco, definirEspaco] = useState<'pendente' | 'concedido' | 'negado'>('pendente')
+  const dados = salvamento.dados
+  const {
+    needRefresh: [atualizacao],
+    updateServiceWorker,
+  } = useRegisterSW()
+
+  useEffect(() => {
+    const mudarPagina = () => definirPagina(paginaAtual())
+    window.addEventListener('hashchange', mudarPagina)
+    return () => window.removeEventListener('hashchange', mudarPagina)
+  }, [])
+
+  useEffect(() => {
+    if (!salvamento.alterado) return
+
+    try {
+      salvarProgresso(salvamento.dados)
+    } catch {
+      definirSalvamento((atual) => ({
+        ...atual,
+        aviso: 'Não foi possível salvar no aparelho. Exporte um backup em Ajustes antes de fechar o app.',
+      }))
+    }
+  }, [salvamento.dados, salvamento.alterado])
+
+  useEffect(() => {
+    const sistema = window.matchMedia('(prefers-color-scheme: dark)')
+    const aplicar = () => {
+      const tema = dados.ajustes.tema === 'sistema' ? (sistema.matches ? 'escuro' : 'claro') : dados.ajustes.tema
+      document.documentElement.dataset.theme = tema
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'escuro' ? '#0B0B0F' : '#F5F0E6')
+    }
+    aplicar()
+    sistema.addEventListener('change', aplicar)
+    return () => sistema.removeEventListener('change', aplicar)
+  }, [dados.ajustes.tema])
+
+  async function protegerDados() {
+    try {
+      const protegido = await navigator.storage?.persist?.()
+      definirEspaco(protegido ? 'concedido' : 'negado')
+    } catch {
+      definirEspaco('negado')
+    }
+  }
+
+  function atualizar(alterar: (atual: Progresso) => Progresso) {
+    definirSalvamento((atual) => ({ dados: alterar(atual.dados), aviso: '', alterado: true }))
+  }
+
+  return (
+    <div className="aplicativo">
+      <a className="pular" href="#conteudo" onClick={(evento) => {
+        evento.preventDefault()
+        document.getElementById('conteudo')?.focus()
+      }}>Ir para o conteúdo</a>
+      <header className="cabecalho">
+        <a href="#inicio" aria-label="Sirène, início">
+          <img src={`${import.meta.env.BASE_URL}icones/lira.svg`} alt="" width="40" height="40" />
+          Sirène
+        </a>
+      </header>
+      <main id="conteudo" tabIndex={-1}>
+        {atualizacao && (
+          <div className="painel">
+            <p>Uma atualização do Sirène está disponível.</p>
+            <button type="button" onClick={() => void updateServiceWorker()}>Atualizar app</button>
+          </div>
+        )}
+        {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
+        {pagina === 'inicio' && <Inicio />}
+        {pagina === 'estudo' && <EmPreparo titulo="Estudo" texto="Em preparo. Aqui você vai praticar percepção, leitura e ritmo." />}
+        {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
+        {pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="Em preparo. Aqui você vai guardar e ouvir suas próprias faixas." />}
+        {pagina === 'ajustes' && (
+          <>
+            <Ajustes dados={dados} atualizar={atualizar} />
+            <section className="painel">
+              <h2>Armazenamento no aparelho</h2>
+              <p>Peça ao navegador para preservar seus dados locais.</p>
+              <button type="button" onClick={() => void protegerDados()}>Pedir armazenamento persistente</button>
+              {espaco === 'concedido' && <p role="status">Armazenamento persistente concedido.</p>}
+              {espaco === 'negado' && <p role="status">O navegador não concedeu armazenamento persistente. No iPhone, o sistema pode apagar os dados após um período sem uso.</p>}
+            </section>
+          </>
+        )}
+      </main>
+      <nav className="navegacao" aria-label="Navegação principal">
+        {paginas.map(({ id, nome, icone }) => (
+          <a key={id} href={`#${id}`} aria-current={pagina === id ? 'page' : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={icone} />
+            </svg>
+            {nome}
+          </a>
+        ))}
+      </nav>
+    </div>
+  )
+}

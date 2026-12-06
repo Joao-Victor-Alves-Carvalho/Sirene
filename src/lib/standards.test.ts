@@ -1,0 +1,37 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { recursosBeta } from './beta'
+import { iconesPwa } from '../../vite.config'
+
+describe('Padrões do Sirène', () => {
+  it('usa a mesma versão SemVer no pacote e no lockfile', () => {
+    const pacote = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+    const lock = JSON.parse(readFileSync(new URL('../../package-lock.json', import.meta.url), 'utf8'))
+    const numero = '(?:0|[1-9]\\d*)'
+    const letraOuHifen = '\\d*[A-Za-z-][0-9A-Za-z-]*'
+    const identificador = `(?:${numero}|${letraOuHifen})`
+    const semver = new RegExp(`^${numero}\\.${numero}\\.${numero}(?:-${identificador}(?:\\.${identificador})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`)
+    expect(pacote.version).toMatch(semver)
+    expect(lock.version).toBe(pacote.version)
+    expect(lock.packages[''].version).toBe(pacote.version)
+  })
+
+  it('tem ícones PNG de 192 e 512 pixels na configuração do PWA', () => {
+    expect(iconesPwa.map(({ sizes }) => sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
+    for (const { src, sizes } of iconesPwa) {
+      const tamanho = Number(sizes.split('x')[0])
+      const arquivo = readFileSync(new URL(`../../public/${src}`, import.meta.url))
+      expect(arquivo.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+      expect(arquivo.readUInt32BE(16)).toBe(tamanho)
+      expect(arquivo.readUInt32BE(20)).toBe(tamanho)
+    }
+  })
+
+  it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
+    const ids = recursosBeta.map(({ id }) => id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const recurso of recursosBeta) {
+      expect(recurso.ligadoPorPadrao, recurso.id).toBe(true)
+    }
+  })
+})
