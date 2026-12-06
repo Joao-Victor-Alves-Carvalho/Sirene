@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { recursosBeta } from './beta'
-import { iconesPwa } from '../../vite.config'
+import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
 
 describe('Padrões do Sirène', () => {
   it('usa a mesma versão SemVer no pacote e no lockfile', () => {
@@ -25,6 +25,12 @@ describe('Padrões do Sirène', () => {
       expect(arquivo.readUInt32BE(16)).toBe(tamanho)
       expect(arquivo.readUInt32BE(20)).toBe(tamanho)
     }
+  })
+
+  it('instala novas versões automaticamente e mantém os dois acionamentos do Deploy', () => {
+    expect(modoAtualizacaoPwa).toBe('autoUpdate')
+    const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
+    expect(workflow).toMatch(/^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m)
   })
 
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {

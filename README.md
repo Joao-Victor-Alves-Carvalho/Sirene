@@ -17,7 +17,7 @@ Abra a rota `/sirene/` no endereço mostrado pelo Vite. Para testar offline, rod
 
 ## Publicação
 
-No GitHub, abra **Settings → Pages → Source → GitHub Actions**. Em **Actions → Deploy → Run workflow**, selecione `main` e dispare a publicação.
+No GitHub, abra **Settings → Pages → Source → GitHub Actions**. Cada merge na `main` dispara o Deploy. Acompanhe o resultado em **Actions → Deploy**. Para uma execução manual, use **Run workflow** na `main`.
 
 Em **Settings → Branches**, adicione proteção para `main`. Exija pull request, o status check `check` e branches atualizadas antes do merge. Aplique as regras também a administradores e mantenha force-push e exclusão desabilitados.
 

@@ -36,3 +36,4 @@ Dar ao João um espaço offline para ouvir, cantar, praticar percepção e perce
 - **Player do Acervo com áudio HTML nativo.** O navegador decodifica e reproduz arquivos do aparelho. A Media Session integra o player aos controles do sistema, com suporte que depende do navegador. Web Audio fica reservado à geração de exercícios e à análise de microfone.
 - **Ferramentas de escuta.** O loop A–B repete um trecho da faixa atual. A velocidade varia de 0,5× a 1,25× e usa a preservação de tom do navegador. A marcação fica na sessão e é limpa ao trocar de faixa.
 - **Caminhos relativos no build do Pages.** A base configurada no Vite é `/sirene/`. O build usa URLs relativas para funcionar também quando o Pages usa a grafia `/Sirene/` do repositório.
+- **Publicação a cada merge.** O Deploy publica a `main` no GitHub Pages. O service worker instala o build automaticamente. Durante reprodução ou alterações em curso, a interface usa a nova versão na próxima abertura.
