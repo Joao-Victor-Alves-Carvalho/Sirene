@@ -1,0 +1,15 @@
+interface RecursoBeta {
+  id: string
+  nome: string
+  ligadoPorPadrao: boolean
+}
+
+export const recursosBeta: readonly RecursoBeta[] = []
+
+export function betaAtivo(id: string, ajustes: Record<string, unknown>): boolean {
+  const recurso = recursosBeta.find((item) => item.id === id)
+  if (!recurso) return false
+
+  const preferencia = ajustes[id]
+  return typeof preferencia === 'boolean' ? preferencia : recurso.ligadoPorPadrao
+}

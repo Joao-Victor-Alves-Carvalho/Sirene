@@ -1,0 +1,85 @@
+# Sirène — guia para Codex e Claude
+
+## O projeto
+
+Sirène é o espaço pessoal de aprendizado musical do João, em português do Brasil, para o celular. É um PWA offline com React 19, Vite e TypeScript estrito, sem login, backend ou IA. Aprender jogando pode incluir sons e movimento, com liberdade para experimentar. O progresso é um mapa de habilidades dominadas. Não há metas cobrando, pontos, ranking, sequência de dias ou punição por errar. Acessibilidade vem antes da estética. Visão e plano em [docs/VISAO.md](docs/VISAO.md) e [docs/PLANO.md](docs/PLANO.md).
+
+## Mapa do código
+
+Atualize esta seção em cada PR.
+
+| Caminho | Responsabilidade |
+| --- | --- |
+| `src/main.tsx`, `src/App.tsx` | Entrada, navegação, estado, tema e atualizações do PWA |
+| `src/screens/`, `src/estilos.css` | Telas, layout, temas, foco e movimento reduzido |
+| `src/lib/progresso.ts` | Normalização, salvamento automático e backup |
+| `src/lib/beta.ts` | Catálogo e padrões dos recursos em teste |
+| `src/lib/standards.test.ts` | Contratos de versão, ícones e betas |
+| `vite.config.ts`, `public/icones/`, `src/fontes/` | Manifesto, cache offline, ícones e tipografia local |
+| `.github/` | CI, Deploy manual e modelo de PR |
+
+## Comandos
+
+Use Node.js 22 LTS (22.13 ou superior) ou 24+.
+
+```sh
+npm ci
+npm run check
+npm test
+npm run build
+npm run dev
+```
+
+`npm run check` roda lint e verificação de tipos. `npm run preview` serve o build de produção em `/sirene/` para testar o service worker.
+
+## Fluxo de trabalho
+
+1. Comece com `git fetch origin`. Liste PRs abertos e leia `git log --oneline -15 origin/main`. Se já houver trabalho sobre a mesma ideia, consulte o João antes de duplicá-lo.
+2. Parta da `origin/main`. Uma ideia = uma branch (`codex/<assunto>` ou `claude/<assunto>`) = um PR.
+3. Faça commits convencionais em pt-BR. Use staging por caminhos explícitos. Nunca use `git add .` ou `git add -A`.
+4. Suba a versão em `package.json` e `package-lock.json`. Use minor para novidade e patch para correção.
+5. Rode os comandos de verificação, confira mudanças visuais a 390 px e abra o PR com o modelo.
+6. Antes do merge, atualize a branch com a `main` e aguarde o job `check` verde para o commit atual. O squash merge do próprio PR está autorizado.
+7. Nunca faça push direto na `main` nem force-push na branch de outro agente. A proteção da `main` deve exigir PR, `check` e branch atualizada. A publicação é manual pelo workflow Deploy.
+
+## Checklist de padrões
+
+- [ ] O PR explica qual método a funcionalidade atende e o que conferir no celular.
+- [ ] O app funciona offline, com foco visível, teclado, rótulos, contraste e layout a 390 px.
+- [ ] O recurso nasce ligado, com selo beta e interruptor em Ajustes.
+- [ ] A mudança preserva dados antigos, direitos autorais e segredos.
+- [ ] O mapa do código e a versão foram atualizados. Os comandos de validação passaram.
+
+`src/lib/standards.test.ts` cresce com o app. Nunca afrouxe o teste só para passar.
+
+## Filtro de metodologia
+
+Toda funcionalidade deve apoiar repetição espaçada, prática de recuperação (reconhecer de ouvido, cantar ou tocar de memória), input compreensível (ouvir muito), produção com feedback e correção ou prática variada e intercalada. Gamificação só entra se fizer aprender. Errar nunca é punido. Se uma ideia do João não passar pelo filtro, proponha um ajuste em vez de implementá-la como está.
+
+## Progresso e salvamentos
+
+A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Informe na tela que áudios do Acervo ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
+
+## Recursos beta
+
+Cadastre interruptores em `src/lib/beta.ts`. Todo recurso novo nasce ligado, mostra o selo beta na interface e pode ser desligado em Ajustes. Desligar um recurso preserva seus dados.
+
+## Direito autoral
+
+Nenhuma letra, cifra, partitura ou gravação protegida entra no repositório. Conteúdo de terceiros só entra se o João colar ou importar e fica no aparelho. Exercícios gerados pelo app, como notas, intervalos, acordes e ritmos, podem ficar no código.
+
+## Segurança e segredos
+
+Chaves só em secrets do GitHub. Nunca grave ou mostre chaves no código ou em logs. Ignore `node_modules/`, `dist/`, `.env*` e logs.
+
+## Qualidade
+
+Mantenha a lógica em funções puras em `src/lib/`, com testes. Isole chamadas de armazenamento e APIs do navegador nessa pasta e mantenha as telas em `src/screens/`. Preserve foco visível, teclado, rótulos, contraste, movimento reduzido, funcionamento offline e layout a 390 px. Explique dependências novas no PR.
+
+## Específico de cada ferramenta
+
+Nesta fase, só o Codex implementa. O Claude só revisa PRs quando o João pedir. Na revisão, rode os testes, confira a interface a 390 px e comente no PR, sem reescrever a branch.
+
+## Saúde vocal
+
+O módulo de voz não substitui professor. Oriente a aquecer, cantar sem forçar e parar em caso de dor ou rouquidão.

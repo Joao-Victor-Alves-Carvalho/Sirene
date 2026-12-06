@@ -1,0 +1,97 @@
+import { useState, type ChangeEvent } from 'react'
+import { betaAtivo, recursosBeta } from '../lib/beta'
+import { importarProgresso, type Progresso, type Tema } from '../lib/progresso'
+
+interface Propriedades {
+  dados: Progresso
+  atualizar: (alterar: (atual: Progresso) => Progresso) => void
+}
+
+export function Ajustes({ dados, atualizar }: Propriedades) {
+  const [mensagem, definirMensagem] = useState('')
+  const [backup, definirBackup] = useState<Progresso>()
+
+  function exportar() {
+    const arquivo = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(arquivo)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'sirene-backup.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function lerBackup(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivo = evento.currentTarget.files?.[0]
+    evento.currentTarget.value = ''
+    if (!arquivo) return
+
+    definirBackup(undefined)
+    definirMensagem('')
+    try {
+      definirBackup(importarProgresso(await arquivo.text()))
+    } catch {
+      definirMensagem('Não foi possível abrir esse arquivo. Escolha um backup JSON do Sirène.')
+    }
+  }
+
+  return (
+    <>
+      <h1>Ajustes</h1>
+      <section className="painel">
+        <h2>Aparência</h2>
+        <label className="campo">
+          Tema
+          <select value={dados.ajustes.tema} onChange={(evento) => {
+            const tema = evento.target.value as Tema
+            atualizar((atual) => ({ ...atual, ajustes: { ...atual.ajustes, tema } }))
+          }}>
+            <option value="sistema">Seguir o sistema</option>
+            <option value="claro">Claro</option>
+            <option value="escuro">Escuro</option>
+          </select>
+        </label>
+      </section>
+      {recursosBeta.length > 0 && (
+        <section className="painel">
+          <h2>Recursos em teste</h2>
+          {recursosBeta.map(({ id, nome }) => (
+            <label className="interruptor" key={id}>
+              <input type="checkbox" checked={betaAtivo(id, dados.ajustes.betas)} onChange={(evento) => {
+                const ligado = evento.target.checked
+                atualizar((atual) => ({
+                  ...atual,
+                  ajustes: { ...atual.ajustes, betas: { ...atual.ajustes.betas, [id]: ligado } },
+                }))
+              }} />
+              {nome}
+            </label>
+          ))}
+        </section>
+      )}
+      <section className="painel">
+        <h2>Backup</h2>
+        <p>O arquivo JSON inclui progresso e ajustes. Os áudios do Acervo ficam fora do backup.</p>
+        <button type="button" onClick={exportar}>Exportar backup</button>
+        <label className="campo">
+          Selecionar backup para importar
+          <input type="file" accept=".json,application/json" onChange={(evento) => void lerBackup(evento)} />
+        </label>
+        {backup && (
+          <>
+            <p>Restaurar o backup substitui o progresso e os ajustes atuais.</p>
+            <div className="acoes">
+              <button type="button" onClick={() => {
+                atualizar(() => backup)
+                definirBackup(undefined)
+                definirMensagem('Backup restaurado.')
+              }}>Restaurar backup</button>
+              <button type="button" onClick={() => definirBackup(undefined)}>Cancelar</button>
+            </div>
+          </>
+        )}
+        <output>{mensagem}</output>
+      </section>
+    </>
+  )
+}
