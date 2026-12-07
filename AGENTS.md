@@ -24,7 +24,8 @@ Atualize esta seção em cada PR.
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/lib/useReproducao.ts` | Player e controles de mídia do sistema |
 | `src/screens/FerramentasAcervo.tsx`, `src/lib/loop.ts` | Loop A–B e velocidades de estudo |
-| `src/lib/biblioteca.ts`, `src/lib/audio.ts` | IndexedDB, metadados e formatação de áudio |
+| `src/lib/biblioteca.ts`, `src/lib/audio.ts`, `src/lib/formatosAudio.ts` | IndexedDB, fila de importação, formatos, metadados e duração |
+| `src/sw.ts` | Cache offline e recebimento local pelo menu Compartilhar |
 | `src/lib/beta.ts` | Catálogo e padrões dos recursos em teste |
 | `src/lib/standards.test.ts` | Contratos de versão, ícones e betas |
 | `vite.config.ts`, `public/icones/`, `src/fontes/` | Manifesto, cache offline, ícones e tipografia local |

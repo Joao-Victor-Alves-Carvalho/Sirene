@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { usarEntradaNotas } from './lib/usarEntradaNotas'
 import { usarAtualizacao } from './lib/usarAtualizacao'
 import { carregarProgresso, registrarTentativa, salvarProgresso, type Progresso } from './lib/progresso'
@@ -63,14 +63,14 @@ export function App() {
     return () => sistema.removeEventListener('change', aplicar)
   }, [dados.ajustes.tema])
 
-  async function protegerDados() {
+  const protegerDados = useCallback(async () => {
     try {
       const protegido = await navigator.storage?.persist?.()
       definirEspaco(protegido ? 'concedido' : 'negado')
     } catch {
       definirEspaco('negado')
     }
-  }
+  }, [])
 
   function atualizar(alterar: (atual: Progresso) => Progresso) {
     definirSalvamento((atual) => ({ dados: alterar(atual.dados), aviso: '', alterado: true }))
@@ -104,7 +104,7 @@ export function App() {
         )}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
         {acervoAtivo
-          ? <Acervo ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
+          ? <Acervo compartilhamentoAtivo={betaAtivo('acervo-compartilhar', dados.ajustes.betas)} ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
           : pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="O Acervo está desligado. Você pode ligá-lo em Ajustes." />}
         {pagina === 'ajustes' && (
           <>

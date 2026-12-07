@@ -361,3 +361,7 @@ input[type='text'] {
 
 .lista-escuta input { flex: none; }
 .lista-escuta label + label { margin-top: .45rem; }
+
+.alternativa-importacao { max-width: 100%; }
+.alternativa-importacao summary { cursor: pointer; min-height: 44px; align-content: center; }
+.alternativa-importacao p { margin-bottom: .6rem; }

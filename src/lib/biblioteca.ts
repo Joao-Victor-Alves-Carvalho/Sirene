@@ -9,6 +9,16 @@ export interface Faixa {
 const BANCO = 'sirene.acervo'
 const FAIXAS = 'faixas'
 const AUDIOS = 'audios'
+const COMPARTILHADOS = 'compartilhados'
+
+export interface AudioCompartilhado {
+  id: string
+  arquivo: File
+}
+
+function chaveCompartilhado(id: string) {
+  return [COMPARTILHADOS, id]
+}
 
 function abrirBanco(): Promise<IDBDatabase> {
   return new Promise((resolver, rejeitar) => {
@@ -56,6 +66,41 @@ export async function guardarFaixa(faixa: Faixa, arquivo: File): Promise<void> {
     operacao.objectStore(FAIXAS).add(faixa)
     operacao.objectStore(AUDIOS).add(arquivo, faixa.id)
   })
+}
+
+export async function receberArquivosCompartilhados(arquivos: readonly File[]): Promise<void> {
+  await transacao([AUDIOS], 'readwrite', (operacao) => {
+    const audios = operacao.objectStore(AUDIOS)
+    for (const arquivo of arquivos) {
+      const id = crypto.randomUUID()
+      audios.add({ id, arquivo } satisfies AudioCompartilhado, chaveCompartilhado(id))
+    }
+  })
+}
+
+export async function listarArquivosCompartilhados(): Promise<AudioCompartilhado[]> {
+  return (await transacao<AudioCompartilhado[]>([AUDIOS], 'readonly', (operacao) =>
+    operacao.objectStore(AUDIOS).getAll(IDBKeyRange.bound([COMPARTILHADOS], [COMPARTILHADOS, []])),
+  )) ?? []
+}
+
+export async function confirmarAudioCompartilhado(faixa: Faixa, arquivo: File): Promise<void> {
+  await transacao([FAIXAS, AUDIOS], 'readwrite', (operacao) => {
+    const audios = operacao.objectStore(AUDIOS)
+    const chavePendente = chaveCompartilhado(faixa.id)
+    // A transferência é atômica. Outra aba pode já ter concluído a mesma importação.
+    const pedido = audios.getKey(chavePendente)
+    pedido.onsuccess = () => {
+      if (pedido.result === undefined) return
+      operacao.objectStore(FAIXAS).add(faixa)
+      audios.add(arquivo, faixa.id)
+      audios.delete(chavePendente)
+    }
+  })
+}
+
+export async function descartarAudioCompartilhado(id: string): Promise<void> {
+  await transacao([AUDIOS], 'readwrite', (operacao) => operacao.objectStore(AUDIOS).delete(chaveCompartilhado(id)))
 }
 
 export async function renomearFaixa(id: string, titulo: string): Promise<void> {

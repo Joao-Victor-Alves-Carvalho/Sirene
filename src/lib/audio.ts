@@ -8,6 +8,7 @@ export function lerDuracao(arquivo: Blob): Promise<number> {
     function encerrar(duracao?: number) {
       window.clearTimeout(limite)
       audio.onloadedmetadata = null
+      audio.ondurationchange = null
       audio.onerror = null
       audio.removeAttribute('src')
       audio.load()
@@ -21,9 +22,15 @@ export function lerDuracao(arquivo: Blob): Promise<number> {
     }
 
     audio.preload = 'metadata'
-    audio.onloadedmetadata = () => encerrar(audio.duration)
+    function conferirDuracao() {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) encerrar(audio.duration)
+    }
+
+    audio.onloadedmetadata = conferirDuracao
+    audio.ondurationchange = conferirDuracao
     audio.onerror = () => encerrar()
     audio.src = url
+    audio.load()
   })
 }
 

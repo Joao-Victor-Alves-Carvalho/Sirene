@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { destinoCompartilhamento } from './src/lib/formatosAudio.ts'
 
 export const iconesPwa = [
   { src: 'icones/icone-192.png', sizes: '192x192', type: 'image/png' },
@@ -34,6 +35,9 @@ export default defineConfig({
     VitePWA({
       registerType: modoAtualizacaoPwa,
       injectRegister: false,
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       buildBase: './',
       scope: './',
       manifest: {
@@ -48,8 +52,9 @@ export default defineConfig({
         theme_color: '#0B0B0F',
         background_color: '#0B0B0F',
         icons: iconesPwa,
+        share_target: destinoCompartilhamento,
       },
-      workbox: { clientsClaim: true, skipWaiting: true, globPatterns: ['**/*.{html,js,css,woff2,png,svg}'] },
+      injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,png,svg}'] },
     }),
   ],
 })
