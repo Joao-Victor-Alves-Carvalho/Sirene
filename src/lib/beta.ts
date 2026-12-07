@@ -9,6 +9,7 @@ export const recursosBeta: readonly RecursoBeta[] = [
   { id: 'estudo-fundamentos', nome: 'Trilha Fundamentos', ligadoPorPadrao: true },
   { id: 'teclado-midi', nome: 'Teclado MIDI', ligadoPorPadrao: true },
   { id: 'acervo-compartilhar', nome: 'Receber áudios pelo menu Compartilhar', ligadoPorPadrao: true },
+  { id: 'acervo-reprodutor', nome: 'Novo reprodutor do Acervo', ligadoPorPadrao: true },
   { id: 'acervo-estudo', nome: 'Ferramentas de estudo do Acervo', ligadoPorPadrao: true },
 ]
 

@@ -54,7 +54,7 @@ export default defineConfig({
         icons: iconesPwa,
         share_target: destinoCompartilhamento,
       },
-      injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,png,svg}'] },
+      injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,png,svg,webp}'] },
     }),
   ],
 })
