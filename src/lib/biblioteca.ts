@@ -1,9 +1,17 @@
-export interface Faixa {
+export interface DetalhesFaixa {
+  titulo?: string
+  artista?: string
+  album?: string
+  capa?: Blob
+}
+
+export interface Faixa extends DetalhesFaixa {
   id: string
   titulo: string
   duracao: number
   bytes: number
   adicionadaEm: number
+  detalhesLidos?: boolean
 }
 
 const BANCO = 'sirene.acervo'
@@ -101,6 +109,27 @@ export async function confirmarAudioCompartilhado(faixa: Faixa, arquivo: File): 
 
 export async function descartarAudioCompartilhado(id: string): Promise<void> {
   await transacao([AUDIOS], 'readwrite', (operacao) => operacao.objectStore(AUDIOS).delete(chaveCompartilhado(id)))
+}
+
+export async function salvarDetalhesFaixa(id: string, nomeArquivo: string | undefined, detalhes: DetalhesFaixa): Promise<Faixa | undefined> {
+  let atualizada: Faixa | undefined
+  await transacao([FAIXAS], 'readwrite', (operacao) => {
+    const tabela = operacao.objectStore(FAIXAS)
+    const pedido = tabela.get(id)
+    pedido.onsuccess = () => {
+      const faixa = pedido.result as Faixa | undefined
+      if (!faixa) return
+
+      atualizada = {
+        ...faixa,
+        ...detalhes,
+        titulo: faixa.titulo === nomeArquivo ? detalhes.titulo ?? faixa.titulo : faixa.titulo,
+        detalhesLidos: true,
+      }
+      tabela.put(atualizada)
+    }
+  })
+  return atualizada
 }
 
 export async function renomearFaixa(id: string, titulo: string): Promise<void> {

@@ -87,6 +87,11 @@ describe('Padrões do Sirène', () => {
     expect(recursosBeta.find(({ id }) => id === 'acervo-compartilhar')?.ligadoPorPadrao).toBe(true)
   })
 
+  it('mantém o novo reprodutor como beta e oferece capa padrão local', () => {
+    expect(recursosBeta.find(({ id }) => id === 'acervo-reprodutor')?.ligadoPorPadrao).toBe(true)
+    expect(readFileSync(new URL('../../public/imagens/capa-acervo.webp', import.meta.url)).subarray(8, 12).toString()).toBe('WEBP')
+  })
+
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
     const ids = recursosBeta.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)

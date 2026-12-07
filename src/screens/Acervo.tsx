@@ -6,10 +6,12 @@ import {
 } from '../lib/biblioteca'
 import { formatosAudio, prepararArquivoAudio } from '../lib/formatosAudio'
 import { useReproducao } from '../lib/useReproducao'
+import { Minirreprodutor, ReprodutorAcervo } from './ReprodutorAcervo'
 import { FerramentasAcervo } from './FerramentasAcervo'
 
 interface Propriedades {
   visivel: boolean
+  reprodutorNovo: boolean
   compartilhamentoAtivo: boolean
   ferramentasAtivas: boolean
   pedirPersistencia: () => Promise<void>
@@ -22,7 +24,7 @@ const errosCompartilhamento: Record<string, string> = {
   falhou: 'Não foi possível receber os áudios. Compartilhe de novo ou selecione os arquivos no Acervo.',
 }
 
-export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
+export function Acervo({ visivel, reprodutorNovo, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
   const [faixas, definirFaixas] = useState<Faixa[]>([])
   const [situacao, definirSituacao] = useState<'lendo' | 'pronto' | 'falhou'>('lendo')
   const [ocupado, definirOcupado] = useState(false)
@@ -37,7 +39,10 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
   const [recebimentoPendente, definirRecebimentoPendente] = useState(false)
   const [edicao, definirEdicao] = useState<{ id: string; titulo: string }>()
   const [aExcluir, definirAExcluir] = useState<string>()
-  const player = useReproducao(faixas, ferramentasAtivas)
+  const receberDetalhes = useCallback((atualizada: Faixa) => {
+    definirFaixas((lista) => lista.map((item) => item.id === atualizada.id ? atualizada : item))
+  }, [])
+  const player = useReproducao(faixas, ferramentasAtivas, reprodutorNovo, receberDetalhes)
   const primeiraFaixa = faixas[0]
   const bytes = faixas.reduce((total, faixa) => total + faixa.bytes, 0)
 
@@ -181,13 +186,20 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
     }
   }
 
-  const duracao = player.atual?.duracao ?? 0
+  const mostrado = player.atual ?? faixas.find((faixa) => faixa.id === player.primeira)
 
-  return (
+  function abrirBiblioteca() {
+    const titulo = document.getElementById('biblioteca-titulo')
+    titulo?.focus()
+    titulo?.scrollIntoView({ block: 'start' })
+  }
+
+  return (<>
     <div className="acervo" hidden={!visivel}
       data-operacao-pendente={ocupado || Boolean(edicao) || Boolean(aExcluir) || player.carregando || undefined}>
       <audio
         ref={player.elemento}
+        loop={player.loopNativo}
         preload="metadata"
         onPlay={() => player.definirTocando(true)}
         onPause={() => player.definirTocando(false)}
@@ -198,8 +210,9 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
         onEnded={player.aoTerminar}
       />
       <h1>Acervo <small className="beta">beta</small></h1>
+      {reprodutorNovo && <ReprodutorAcervo player={player} apresentado={mostrado} novo abrirBiblioteca={abrirBiblioteca} />}
       <section className="painel" aria-labelledby="biblioteca-titulo">
-        <h2 id="biblioteca-titulo">Minha biblioteca</h2>
+        <h2 id="biblioteca-titulo" tabIndex={-1}>Minha biblioteca</h2>
         <label className="campo">
           Importar áudios
           <input type="file" accept={formatosAudio.join(',')} multiple disabled={ocupado || situacao !== 'pronto'} onChange={selecionar} />
@@ -239,27 +252,8 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
 
       {primeiraFaixa && (
         <>
-          <section className="painel player" aria-labelledby="player-titulo" aria-busy={player.carregando}>
-            <h2 id="player-titulo">Reprodução</h2>
-            <p className="nome-faixa">{player.atual?.titulo ?? 'Escolha uma faixa ou comece pela primeira.'}</p>
-            <div className="acoes">
-              <button type="button" disabled={!player.anterior || player.carregando} onClick={() => void player.tocar(player.anterior?.id)}>Anterior</button>
-              <button className="acao-principal" type="button" disabled={player.carregando} onClick={() => {
-                if (player.tocando) player.pausar()
-                else void player.tocar(player.atual?.id ?? primeiraFaixa.id)
-              }}>{player.tocando ? 'Pausar' : 'Reproduzir'}</button>
-              <button type="button" disabled={!player.atual || !player.proxima || player.carregando} onClick={() => void player.tocar(player.proxima?.id)}>Próxima</button>
-            </div>
-            <label className="campo barra">
-              Posição na faixa
-              <input type="range" min="0" max={duracao || 1} step="any" disabled={!player.atual || player.carregando}
-                value={Math.min(player.posicao, duracao)}
-                aria-valuetext={`${formatarTempo(player.posicao)} de ${formatarTempo(duracao)}`}
-                onChange={(evento) => player.buscar(evento.currentTarget.valueAsNumber)} />
-            </label>
-            <div className="tempos" aria-hidden="true"><span>{formatarTempo(player.posicao)}</span><span>{formatarTempo(duracao)}</span></div>
-            {player.erro && <p role="status">{player.erro}</p>}
-          </section>
+          {!reprodutorNovo && <ReprodutorAcervo player={player} apresentado={mostrado} novo={false} abrirBiblioteca={abrirBiblioteca} />}
+
 
           {ferramentasAtivas && (
             <FerramentasAcervo
@@ -282,7 +276,10 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
                   <div className="faixa-cabecalho">
                     <button type="button" className="selecionar-faixa" aria-label={`Reproduzir ${faixa.titulo}`}
                       aria-current={faixa.id === player.atual?.id ? 'true' : undefined}
-                      onClick={() => void player.tocar(faixa.id)}>{faixa.titulo}</button>
+                      onClick={() => void player.tocar(faixa.id)}>
+                      {faixa.titulo}
+                      {faixa.artista && <small>{faixa.artista}</small>}
+                    </button>
                     <span>{formatarTempo(faixa.duracao)}</span>
                   </div>
                   {edicao?.id === faixa.id ? (
@@ -307,6 +304,12 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
                     </>
                   ) : (
                     <div className="acoes">
+                      {reprodutorNovo && player.atual?.id !== faixa.id && (
+                        <button type="button" aria-label={`Tocar ${faixa.titulo} a seguir`} onClick={() => {
+                          player.tocarAseguir(faixa.id)
+                          definirMensagem(`${faixa.titulo} é a próxima na fila.`)
+                        }}>Tocar a seguir</button>
+                      )}
                       <button type="button" disabled={ocupado} aria-label={`Renomear ${faixa.titulo}`} onClick={() => {
                         definirAExcluir(undefined)
                         definirEdicao({ id: faixa.id, titulo: faixa.titulo })
@@ -324,5 +327,6 @@ export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedi
         </>
       )}
     </div>
-  )
+    {reprodutorNovo && !visivel && <Minirreprodutor player={player} />}
+  </>)
 }
