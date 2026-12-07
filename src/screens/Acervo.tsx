@@ -1,21 +1,40 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { formatarBytes, formatarTempo, lerDuracao } from '../lib/audio'
-import { excluirFaixa, guardarFaixa, listarFaixas, renomearFaixa, type Faixa } from '../lib/biblioteca'
+import {
+  confirmarAudioCompartilhado, descartarAudioCompartilhado, excluirFaixa, guardarFaixa,
+  listarArquivosCompartilhados, listarFaixas, renomearFaixa, type Faixa,
+} from '../lib/biblioteca'
+import { formatosAudio, prepararArquivoAudio } from '../lib/formatosAudio'
 import { useReproducao } from '../lib/useReproducao'
 import { FerramentasAcervo } from './FerramentasAcervo'
 
 interface Propriedades {
   visivel: boolean
+  compartilhamentoAtivo: boolean
   ferramentasAtivas: boolean
   pedirPersistencia: () => Promise<void>
   persistenciaNegada: boolean
 }
 
-export function Acervo({ visivel, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
+const errosCompartilhamento: Record<string, string> = {
+  'sem-arquivos': 'O compartilhamento não trouxe arquivos. No gerenciador de arquivos, selecione um áudio salvo no aparelho.',
+  'sem-espaco': 'Não há espaço suficiente para receber os áudios. Libere espaço e compartilhe de novo.',
+  falhou: 'Não foi possível receber os áudios. Compartilhe de novo ou selecione os arquivos no Acervo.',
+}
+
+export function Acervo({ visivel, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
   const [faixas, definirFaixas] = useState<Faixa[]>([])
   const [situacao, definirSituacao] = useState<'lendo' | 'pronto' | 'falhou'>('lendo')
   const [ocupado, definirOcupado] = useState(false)
-  const [mensagem, definirMensagem] = useState('')
+  const [retornoCompartilhamento] = useState(() => new URLSearchParams(window.location.search).get('compartilhamento'))
+  const [mensagem, definirMensagem] = useState(() => {
+    return retornoCompartilhamento && Object.hasOwn(errosCompartilhamento, retornoCompartilhamento)
+      ? errosCompartilhamento[retornoCompartilhamento] : ''
+  })
+  const [reabrirBanco, definirReabrirBanco] = useState(0)
+  const [buscarCompartilhados, definirBuscarCompartilhados] = useState(0)
+  const [fila, definirFila] = useState<{ id: string; arquivo: File }[]>([])
+  const [recebimentoPendente, definirRecebimentoPendente] = useState(false)
   const [edicao, definirEdicao] = useState<{ id: string; titulo: string }>()
   const [aExcluir, definirAExcluir] = useState<string>()
   const player = useReproducao(faixas, ferramentasAtivas)
@@ -33,44 +52,97 @@ export function Acervo({ visivel, ferramentasAtivas, pedirPersistencia, persiste
       () => { if (ativo) definirSituacao('falhou') },
     )
     return () => { ativo = false }
-  }, [])
+  }, [reabrirBanco])
 
-  async function importar(evento: ChangeEvent<HTMLInputElement>) {
-    const arquivos = Array.from(evento.currentTarget.files ?? [])
-    evento.currentTarget.value = ''
-    if (arquivos.length === 0) return
+  useEffect(() => {
+    if (!visivel) return
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('compartilhamento')) return
+    url.searchParams.delete('compartilhamento')
+    window.history.replaceState(window.history.state, '', url)
+  }, [visivel])
+
+  useEffect(() => {
+    if (!visivel || !compartilhamentoAtivo || situacao !== 'pronto') return
+
+    let ativo = true
+    listarArquivosCompartilhados().then(
+      (recebidos) => { if (ativo) definirFila(recebidos) },
+      () => {
+        if (!ativo) return
+        definirRecebimentoPendente(true)
+        definirMensagem('Não foi possível abrir os arquivos recebidos.')
+      },
+    )
+    return () => { ativo = false }
+  }, [visivel, compartilhamentoAtivo, situacao, buscarCompartilhados])
+
+  const importarArquivos = useCallback(async (
+    entradas: readonly { id?: string; arquivo: File }[],
+  ) => {
+    if (entradas.length === 0) return
 
     void pedirPersistencia()
     definirOcupado(true)
+    definirRecebimentoPendente(false)
     const falhas: string[] = []
     const adicionadas: Faixa[] = []
     try {
-      for (const arquivo of arquivos) {
+      for (const { arquivo: original, id } of entradas) {
+        const arquivo = prepararArquivoAudio(original)
         definirMensagem(`Importando ${arquivo.name}…`)
+
+        let duracao: number
+        try {
+          if (arquivo.size === 0) throw new Error('Arquivo vazio')
+          duracao = await lerDuracao(arquivo)
+        } catch {
+          const motivo = arquivo.size === 0 ? 'arquivo vazio' : 'formato ilegível neste navegador'
+          falhas.push(`${arquivo.name} (${motivo})`)
+          if (id) {
+            await descartarAudioCompartilhado(id).catch(() => definirRecebimentoPendente(true))
+          }
+          continue
+        }
+
         try {
           const faixa: Faixa = {
-            id: crypto.randomUUID(),
+            id: id ?? crypto.randomUUID(),
             titulo: arquivo.name,
-            duracao: await lerDuracao(arquivo),
+            duracao,
             bytes: arquivo.size,
             adicionadaEm: Date.now(),
           }
-          await guardarFaixa(faixa, arquivo)
+          if (id) await confirmarAudioCompartilhado(faixa, arquivo)
+          else await guardarFaixa(faixa, arquivo)
           adicionadas.push(faixa)
         } catch (falha) {
           const motivo = falha instanceof DOMException && falha.name === 'QuotaExceededError'
             ? 'espaço insuficiente no aparelho'
-            : 'não foi possível ler ou salvar'
+            : 'não foi possível salvar no aparelho'
           falhas.push(`${arquivo.name} (${motivo})`)
+          if (id) definirRecebimentoPendente(true)
         }
       }
-      definirFaixas((atuais) => [...atuais, ...adicionadas])
+      definirFaixas((atuais) => [...atuais, ...adicionadas.filter(({ id }) => !atuais.some((faixa) => faixa.id === id))])
       const total = adicionadas.length
       const resumo = total === 1 ? 'Uma faixa importada.' : `${total} faixas importadas.`
       definirMensagem(falhas.length ? `${resumo} Confira: ${falhas.join(', ')}.` : resumo)
     } finally {
       definirOcupado(false)
     }
+  }, [pedirPersistencia])
+
+  useEffect(() => {
+    if (!visivel || !compartilhamentoAtivo || ocupado || fila.length === 0) return
+    definirFila([])
+    void importarArquivos(fila)
+  }, [fila, visivel, compartilhamentoAtivo, ocupado, importarArquivos])
+
+  function selecionar(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivos = Array.from(evento.currentTarget.files ?? []).map((arquivo) => ({ arquivo }))
+    evento.currentTarget.value = ''
+    void importarArquivos(arquivos)
   }
 
   async function salvarTitulo(evento: FormEvent<HTMLFormElement>) {
@@ -130,11 +202,37 @@ export function Acervo({ visivel, ferramentasAtivas, pedirPersistencia, persiste
         <h2 id="biblioteca-titulo">Minha biblioteca</h2>
         <label className="campo">
           Importar áudios
-          <input type="file" accept="audio/*" multiple disabled={ocupado || situacao !== 'pronto'} onChange={(evento) => void importar(evento)} />
+          <input type="file" accept={formatosAudio.join(',')} multiple disabled={ocupado || situacao !== 'pronto'} onChange={selecionar} />
         </label>
+        <details className="alternativa-importacao">
+          <summary>O arquivo não aparece?</summary>
+          <p>Alguns gerenciadores classificam músicas como arquivos genéricos. Selecione um arquivo de áudio salvo no aparelho, como MP3, M4A ou WAV.</p>
+          <label className="campo">
+            Procurar em todos os arquivos
+            <input type="file" multiple disabled={ocupado || situacao !== 'pronto'} onChange={selecionar} />
+          </label>
+        </details>
+        {compartilhamentoAtivo && <p>
+          No Android com o Sirène instalado, você também pode selecionar uma música no gerenciador de arquivos e usar <strong>Compartilhar → Sirène</strong> <small className="beta">beta</small>.
+        </p>}
+        {!compartilhamentoAtivo && retornoCompartilhamento === 'recebido' && <p role="status">
+          Áudios recebidos. Ative o recebimento em Ajustes para importá-los.
+        </p>}
+        {recebimentoPendente && compartilhamentoAtivo && <button type="button" disabled={ocupado || situacao !== 'pronto'} onClick={() => {
+          definirRecebimentoPendente(false)
+          definirBuscarCompartilhados((atual) => atual + 1)
+        }}>Tentar receber novamente</button>}
         <p>Espaço usado pelos áudios <strong>{formatarBytes(bytes)}</strong></p>
         {situacao === 'lendo' && <p role="status">Abrindo o Acervo…</p>}
-        {situacao === 'falhou' && <p role="alert">Não foi possível abrir o armazenamento do Acervo. Reabra o app para tentar novamente.</p>}
+        {situacao === 'falhou' && (
+          <>
+            <p role="alert">Não foi possível abrir o armazenamento do Acervo.</p>
+            <button type="button" onClick={() => {
+              definirSituacao('lendo')
+              definirReabrirBanco((atual) => atual + 1)
+            }}>Tentar abrir o Acervo novamente</button>
+          </>
+        )}
         {persistenciaNegada && <p role="status">O navegador não concedeu armazenamento persistente. No iPhone, o sistema pode apagar dados após um período sem uso.</p>}
         <output className="mensagem-acervo">{mensagem}</output>
       </section>

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
 import { validarConteudo } from '../content/validar'
+import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
 import { recursosBeta } from './beta'
 import { somNota, sonsMetronomo } from './sintese'
 import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
@@ -73,6 +74,17 @@ describe('Padrões do Sirène', () => {
   it('gera as notas de prática com timbre de piano e reserva o clique à contagem', () => {
     expect(somNota(60).timbre).toBe('piano')
     expect(new Set(sonsMetronomo(96, 4).map(({ timbre }) => timbre))).toEqual(new Set(['pulso']))
+  })
+
+  it('oferece extensões conhecidas no seletor e recebe arquivos em uma rota relativa do PWA', () => {
+    expect(formatosAudio).toEqual(expect.arrayContaining(['audio/*', '.mp3', '.m4a', '.wav', '.flac']))
+    expect(destinoCompartilhamento).toMatchObject({
+      action: './receber-audios',
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: { files: [{ name: campoCompartilhado, accept: expect.arrayContaining(formatosAudio) }] },
+    })
+    expect(recursosBeta.find(({ id }) => id === 'acervo-compartilhar')?.ligadoPorPadrao).toBe(true)
   })
 
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
