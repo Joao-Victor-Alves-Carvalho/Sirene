@@ -6,6 +6,8 @@ interface RecursoBeta {
 
 export const recursosBeta: readonly RecursoBeta[] = [
   { id: 'acervo', nome: 'Acervo', ligadoPorPadrao: true },
+  { id: 'modo-tocar', nome: 'Modo Tocar', ligadoPorPadrao: true },
+  { id: 'modo-cascata', nome: 'Visualização Cascata', ligadoPorPadrao: true },
   { id: 'estudo-fundamentos', nome: 'Trilha Fundamentos', ligadoPorPadrao: true },
   { id: 'teclado-midi', nome: 'Teclado MIDI', ligadoPorPadrao: true },
   { id: 'acervo-compartilhar', nome: 'Receber áudios pelo menu Compartilhar', ligadoPorPadrao: true },

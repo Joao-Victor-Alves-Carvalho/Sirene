@@ -18,7 +18,9 @@ Atualize esta seção em cada PR.
 | `src/lib/entradaNotas.ts`, `src/lib/midi.ts`, `src/lib/usarEntradaNotas.ts` | Entrada comum de notas, interpretação MIDI e conexão USB |
 | `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
 | `src/lib/sintese.ts`, `src/lib/timbrePiano.ts` | Síntese local de piano, agendamento de notas e clique do metrônomo |
-| `src/content/` | Dados, catálogo, pré-requisitos e seleção de revisões de Fundamentos |
+| `src/content/` | Lições e revisões de Fundamentos e repertório de domínio público do modo Tocar |
+| `src/screens/Tocar.tsx`, `src/screens/VisualizadorTocar.tsx`, `src/lib/tocar.ts` | Sessão comum à Pauta e à Cascata, tempo, acordes e geometria do teclado |
+| `src/lib/pitch.ts`, `src/lib/usarMicrofoneNotas.ts` | Detecção monofônica local e entrada por microfone |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx` | Trilha de Estudo, prática, revisões e pauta SVG |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |

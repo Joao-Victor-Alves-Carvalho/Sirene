@@ -140,17 +140,23 @@ export async function tocarSons(sons: readonly Som[]): Promise<SomAgendado> {
   return sessao
 }
 
-export async function tocarNota(nota: number): Promise<SomAgendado> {
+export async function prepararAudioPratica(): Promise<void> {
+  await obterAudio()
+}
+
+export async function tocarVozesPratica(sons: readonly Som[], interromperSessao = false): Promise<SomAgendado> {
   const audio = await obterAudio()
-  sessao?.parar()
+  if (interromperSessao) sessao?.parar()
   if (teclas.size >= LIMITE_TECLAS) teclas.values().next().value?.parar()
 
-  const tecla = agendarSons(audio, [somNota(nota, 0, 0.62)], 0.012, (encerrada) => {
+  const tecla = agendarSons(audio, sons, 0.012, (encerrada) => {
     teclas.delete(encerrada)
   })
   teclas.add(tecla)
   return tecla
 }
+
+export const tocarNota = (nota: number) => tocarVozesPratica([somNota(nota, 0, 0.62)], true)
 
 export const tocarIntervalo = (base: number, semitons: number) => tocarSons(sonsIntervalo(base, semitons))
 export const tocarAcorde = (base: number, maior: boolean) => tocarSons(sonsAcorde(base, [maior ? 4 : 3, 7]))

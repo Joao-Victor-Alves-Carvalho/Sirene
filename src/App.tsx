@@ -8,6 +8,7 @@ import { Ajustes } from './screens/Ajustes'
 import { Estudo } from './screens/Estudo'
 import { EmPreparo } from './screens/EmPreparo'
 import { Inicio } from './screens/Inicio'
+import { Tocar } from './screens/Tocar'
 
 const paginas = [
   { id: 'inicio', nome: 'Início', icone: 'M3 11l9-8 9 8v9H3z M9 20v-6h6v6' },
@@ -18,6 +19,7 @@ const paginas = [
 ] as const
 
 function paginaAtual() {
+  if (window.location.hash === '#tocar') return 'tocar'
   return paginas.find(({ id }) => `#${id}` === window.location.hash)?.id ?? 'inicio'
 }
 
@@ -28,6 +30,8 @@ export function App() {
   const dados = salvamento.dados
   const acervoAtivo = betaAtivo('acervo', dados.ajustes.betas)
   const estudoAtivo = betaAtivo('estudo-fundamentos', dados.ajustes.betas)
+  const tocarAtivo = betaAtivo('modo-tocar', dados.ajustes.betas)
+  const cascataAtiva = betaAtivo('modo-cascata', dados.ajustes.betas)
   const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
   const entrada = usarEntradaNotas(midiAtivo)
   const versaoInstalada = usarAtualizacao()
@@ -88,7 +92,7 @@ export function App() {
           Sirène
         </a>
       </header>
-      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || (pagina === 'estudo' && estudoAtivo) || undefined}>
+      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || (pagina === 'tocar' && tocarAtivo) || (pagina === 'estudo' && estudoAtivo) || undefined}>
         <p role="status" className={versaoInstalada ? 'aviso-versao' : 'somente-leitor'}>
           {versaoInstalada ? 'Nova versão instalada' : ''}
         </p>
@@ -96,12 +100,19 @@ export function App() {
         {pagina === 'inicio' && <Inicio />}
         {estudoAtivo ? (
           <div className="estudo-tela" hidden={pagina !== 'estudo'}>
-            <Estudo ativo={pagina === 'estudo'} dados={dados} entrada={entrada}
+            <Estudo ativo={pagina === 'estudo'} tocarAtivo={tocarAtivo} dados={dados} entrada={entrada}
               registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
           </div>
         ) : pagina === 'estudo' && (
-          <EmPreparo titulo="Estudo" texto="Fundamentos está desligado. Você pode ligar a trilha em Ajustes." />
+          <>
+            <EmPreparo titulo="Estudo" texto="Fundamentos está desligado. Você pode ligar a trilha em Ajustes." />
+            {tocarAtivo && <a className="acao" href="#tocar">Tocar <small className="beta">beta</small></a>}
+          </>
         )}
+        {pagina === 'tocar' && (tocarAtivo ? (
+          <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva}
+            registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
+        ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
         {acervoAtivo
           ? <Acervo reprodutorNovo={betaAtivo('acervo-reprodutor', dados.ajustes.betas)} compartilhamentoAtivo={betaAtivo('acervo-compartilhar', dados.ajustes.betas)} ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
@@ -121,7 +132,7 @@ export function App() {
       </main>
       <nav className="navegacao" aria-label="Navegação principal">
         {paginas.map(({ id, nome, icone }) => (
-          <a key={id} href={`#${id}`} aria-current={pagina === id ? 'page' : undefined}>
+          <a key={id} href={`#${id}`} aria-current={pagina === id || (pagina === 'tocar' && id === 'estudo') ? 'page' : undefined}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={icone} />
             </svg>

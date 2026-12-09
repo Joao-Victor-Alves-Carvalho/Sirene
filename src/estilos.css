@@ -564,3 +564,77 @@ input[type='text'] {
 .minirreprodutor small { color: #c6cbd5; }
 .minirreprodutor button { flex: none; }
 .aplicativo:has(.minirreprodutor) main { padding-bottom: 5.4rem; }
+
+.voltar-tocar { justify-self: start; }
+.opcoes-tocar-grade {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+}
+.opcoes-tocar-grade select { width: 100%; }
+.opcoes-tocar details { width: 100%; }
+.opcoes-tocar summary { cursor: pointer; min-height: 44px; align-content: center; }
+.catalogo-tocar .campo { width: 100%; }
+.area-tocar { width: 100%; padding-inline: .8rem; }
+.visual-tocar { min-width: 0; width: 100%; display: grid; gap: .55rem; }
+.trilho-tocar {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: .65rem;
+  border: 1px solid #52627a;
+  background: #101c32;
+  color: #f5f0e6;
+}
+.trilho-interno { width: max(100%, var(--largura-teclas)); }
+.cascata-tocar { display: block; width: 100%; height: 13rem; overflow: hidden; }
+.cascata-tocar:empty { display: none; }
+.cascata-tocar text { font: 700 10px system-ui, sans-serif; fill: #101622; pointer-events: none; }
+.mao-direita { color: #a5c9ee; }
+.mao-esquerda { color: #eac188; }
+.mao-padrao { color: #d2dae8; }
+.bloque-cascata { fill: currentColor; stroke: #101c32; stroke-width: 1; }
+.bloque-cascata.esperando, .bloque-cascata.aceso { fill: #f6cd6d; stroke: #ffeead; stroke-width: 2; }
+.guia-cascata { stroke: #303f58; stroke-width: 1; }
+.linha-cascata { stroke: #f1c76a; stroke-width: 2; }
+.piano-tocar { position: relative; height: 5.4rem; }
+.piano-tocar button {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: end center;
+  padding: .2rem 0 .4rem;
+  font-size: .69rem;
+  font-weight: 700;
+  border: 1px solid #8490a5;
+  border-radius: 0 0 .27rem .27rem;
+  touch-action: pan-x;
+}
+.piano-tocar button:focus-visible { z-index: 3; outline-offset: -4px; outline-color: #8b5310; }
+.piano-branca { height: 100%; background: #f5f0e6; color: #172238; }
+.piano-preta { height: 64%; z-index: 1; background: #1a253a; color: #f5f0e6; }
+.piano-tocar button[data-ativa] { background: #bcd6f1; color: #14213d; }
+.piano-tocar button[data-esperada] { background: #e4bc5e; color: #14213d; }
+.piano-tocar button[data-erro] { box-shadow: inset 0 0 0 3px #c88e82; }
+.pauta-tocar {
+  width: 100%;
+  max-height: 14rem;
+  border-radius: .6rem;
+  background: #14213d;
+  color: #f5f0e6;
+}
+.pauta-tocar text { fill: currentColor; font: 12px system-ui, sans-serif; }
+.cursor-pauta { fill: #c9a227; opacity: .28; }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .cascata-tocar { height: 9.5rem; }
+  .piano-tocar { height: 4.6rem; }
+  .pauta-tocar { max-height: 7rem; }
+}
+
+.barra-tocar { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.barra-tocar p { flex: 1; min-width: min(10rem, 100%); }
+
+.legenda-maos { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .85rem; }
+.legenda-maos span::before { content: ''; display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem; border-radius: .2rem; background: #a5c9ee; outline: 1px solid #52627a; }
+.legenda-maos span:first-child::before { background: #eac188; }

@@ -5,7 +5,7 @@ export interface EventoNota {
   readonly nota: number
   readonly velocidade: number
   readonly instante: number
-  readonly fonte: Exclude<FonteTentativa, 'microfone'>
+  readonly fonte: FonteTentativa
   readonly origem: string
   readonly canal?: number
 }

@@ -1,5 +1,7 @@
 export type IdHabilidade = `${string}.${string}`
 export type FonteTentativa = 'tela' | 'midi' | 'microfone'
+export type VisualizacaoTocar = 'cascata' | 'pauta' | 'ambos'
+export type MaoPratica = 'direita' | 'esquerda' | 'juntas'
 export type Modalidade = 'reconhecer' | 'executar'
 
 export interface Tentativa {
@@ -10,6 +12,9 @@ export interface Tentativa {
   readonly resultado: 'acerto' | 'com-ajuda'
   readonly fonte: FonteTentativa
   readonly modalidade: Modalidade
+  readonly visualizacao?: VisualizacaoTocar
+  readonly mao?: MaoPratica
+  readonly modoTocar?: 'espera' | 'tempo'
 }
 
 export interface ResumoHabilidade {
@@ -26,7 +31,7 @@ const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
 function normalizarTentativa(valor: unknown): Tentativa | undefined {
   if (!valor || typeof valor !== 'object') return
 
-  const { id, aparelhoId, habilidade, em, resultado, fonte, modalidade } = valor as Record<string, unknown>
+  const { id, aparelhoId, habilidade, em, resultado, fonte, modalidade, visualizacao, mao, modoTocar } = valor as Record<string, unknown>
   if (
     typeof id !== 'string' || !uuid.test(id) ||
     typeof aparelhoId !== 'string' || !uuid.test(aparelhoId) ||
@@ -37,7 +42,13 @@ function normalizarTentativa(valor: unknown): Tentativa | undefined {
     (modalidade !== 'reconhecer' && modalidade !== 'executar')
   ) return
 
-  return { id: id.toLowerCase(), aparelhoId: aparelhoId.toLowerCase(), habilidade: habilidade as IdHabilidade, em, resultado, fonte, modalidade }
+  return {
+    id: id.toLowerCase(), aparelhoId: aparelhoId.toLowerCase(), habilidade: habilidade as IdHabilidade,
+    em, resultado, fonte, modalidade,
+    ...(visualizacao === 'cascata' || visualizacao === 'pauta' || visualizacao === 'ambos' ? { visualizacao } : {}),
+    ...(mao === 'direita' || mao === 'esquerda' || mao === 'juntas' ? { mao } : {}),
+    ...(modoTocar === 'espera' || modoTocar === 'tempo' ? { modoTocar } : {}),
+  }
 }
 
 export function unirTentativas(...colecoes: unknown[]): Tentativa[] {
@@ -63,13 +74,15 @@ export function resumirHabilidade(
   tentativas: readonly Tentativa[],
   habilidade: IdHabilidade,
   modalidade?: Modalidade,
+  visualizacao?: VisualizacaoTocar,
 ): ResumoHabilidade {
   let caixa = 0
   let proximaRevisao: number | null = null
   let proximoAvanco = 0
   let total = 0
   for (const tentativa of unirTentativas(tentativas)) {
-    if (tentativa.habilidade !== habilidade || (modalidade && tentativa.modalidade !== modalidade)) continue
+    if (tentativa.habilidade !== habilidade || (modalidade && tentativa.modalidade !== modalidade) ||
+        (visualizacao && tentativa.visualizacao !== visualizacao)) continue
 
     total += 1
     if (tentativa.resultado === 'com-ajuda') {
