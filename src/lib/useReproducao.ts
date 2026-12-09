@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { comandosMidia, type AcoesMidia } from './controlesMidia'
 import { obterAudio, salvarDetalhesFaixa, type Faixa } from './biblioteca'
 import { alternarRepeticao, embaralharFila, inserirAseguir, organizarFila, vizinhasNaFila, type Repeticao } from './filaReproducao'
 import { caminhoCapaSirene, lerDetalhesAudio } from './metadadosAudio'
@@ -224,6 +225,46 @@ export function useReproducao(
     definirTrecho(undefined)
   }
 
+  const acoesMidia = useRef<AcoesMidia>(null)
+  const idAgora = agora?.id
+  const sessaoAtiva = Boolean(idAgora)
+
+  useLayoutEffect(() => {
+    acoesMidia.current = {
+      tocar: () => { if (idAgora) void tocar(idAgora) },
+      pausar,
+      parar,
+      anterior: () => {
+        if (anterior) void tocar(anterior)
+        else buscar(0)
+      },
+      proxima: avancar,
+      buscar,
+    }
+  }, [idAgora, tocar, pausar, parar, anterior, avancar, buscar])
+
+  useEffect(() => {
+    const sessao = navigator.mediaSession
+    if (!sessao || !sessaoAtiva) return
+
+    const comandos = comandosMidia(() => acoesMidia.current!)
+    function definirComando(acao: MediaSessionAction, funcao: MediaSessionActionHandler | null) {
+      try {
+        sessao.setActionHandler(acao, funcao)
+      } catch {
+        // O navegador pode oferecer apenas parte dos controles.
+      }
+    }
+
+    for (const [acao, funcao] of comandos) definirComando(acao, funcao)
+    return () => {
+      for (const [acao] of comandos) definirComando(acao, null)
+      sessao.metadata = null
+      sessao.playbackState = 'none'
+      sessao.setPositionState?.()
+    }
+  }, [sessaoAtiva])
+
   useEffect(() => {
     if (!navigator.mediaSession || !agora || typeof MediaMetadata !== 'function') return
 
@@ -242,39 +283,12 @@ export function useReproducao(
         artwork: [{ src: new URL(caminhoCapaSirene, document.baseURI).href }],
       })
     }
-    const comandos: [MediaSessionAction, MediaSessionActionHandler | null][] = [
-      ['play', () => void tocar(agora.id)],
-      ['pause', pausar],
-      ['stop', parar],
-      ['previoustrack', (reprodutorNovo || anterior) ? voltar : null],
-      ['nexttrack', proxima ? avancar : null],
-      ['seekbackward', ({ seekOffset }) => buscar((elemento.current?.currentTime ?? 0) - (seekOffset ?? 10))],
-      ['seekforward', ({ seekOffset }) => buscar((elemento.current?.currentTime ?? 0) + (seekOffset ?? 10))],
-      ['seekto', ({ seekTime }) => { if (seekTime !== undefined) buscar(seekTime) }],
-    ]
-
-    function definirComando(acao: MediaSessionAction, funcao: MediaSessionActionHandler | null) {
-      try {
-        sessao.setActionHandler(acao, funcao)
-      } catch {
-        // O navegador pode oferecer apenas parte dos controles.
-      }
-    }
-
-    for (const [acao, funcao] of comandos) definirComando(acao, funcao)
-    return () => {
-      for (const [acao] of comandos) definirComando(acao, null)
-      sessao.metadata = null
-    }
-  }, [agora, anterior, proxima, avancar, voltar, tocar, pausar, parar, buscar, capaAtual, reprodutorNovo])
+  }, [agora, capaAtual])
 
   useEffect(() => {
-    if (!navigator.mediaSession) return
-
-    if (!agora) navigator.mediaSession.setPositionState?.()
-    navigator.mediaSession.playbackState = agora ? (tocando ? 'playing' : 'paused') : 'none'
-    return () => { navigator.mediaSession.playbackState = 'none' }
-  }, [agora, tocando])
+    if (!navigator.mediaSession || !sessaoAtiva) return
+    navigator.mediaSession.playbackState = tocando ? 'playing' : 'paused'
+  }, [sessaoAtiva, tocando])
 
   function atualizarPosicao() {
     const audio = elemento.current

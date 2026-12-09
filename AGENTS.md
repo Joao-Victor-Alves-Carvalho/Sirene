@@ -23,7 +23,7 @@ Atualize esta seção em cada PR.
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/screens/ReprodutorAcervo.tsx` | Biblioteca, player, fila visível e minirreprodutor |
-| `src/lib/useReproducao.ts`, `src/lib/filaReproducao.ts` | Reprodução, modos da fila e controles nativos |
+| `src/lib/useReproducao.ts`, `src/lib/filaReproducao.ts`, `src/lib/controlesMidia.ts` | Reprodução, modos da fila e controles nativos estáveis |
 | `src/lib/metadadosAudio.ts`, `public/imagens/` | Metadados locais e capa padrão do Sirène |
 | `src/screens/FerramentasAcervo.tsx`, `src/lib/loop.ts` | Loop A–B e velocidades de estudo |
 | `src/lib/biblioteca.ts`, `src/lib/audio.ts`, `src/lib/formatosAudio.ts` | IndexedDB, fila de importação, formatos, metadados e duração |
