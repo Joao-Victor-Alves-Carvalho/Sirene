@@ -103,6 +103,10 @@ describe('Padrões do Sirène', () => {
     }
   })
 
+  it('oferece importação MIDI local como beta independente do catálogo', () => {
+    expect(recursosBeta.find(({ id }) => id === 'repertorio-midi')?.ligadoPorPadrao).toBe(true)
+  })
+
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
     const ids = recursosBeta.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)

@@ -1,18 +1,22 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { repertorioTocar, type TrechoTocar } from '../content/repertorioTocar'
+import { repertorioTocar, type MusicaTocar, type TrechoTocar } from '../content/repertorioTocar'
 import type { FonteTentativa, MaoPratica, Tentativa, VisualizacaoTocar } from '../lib/aprendizado'
 import { criarTentativa } from '../lib/aparelho'
+import { excluirMusicaLocal, listarMusicasLocais } from '../lib/repertorioLocal'
 import { pararSonsGerados, prepararAudioPratica, somNota, sonsMetronomo, tocarSons, tocarVozesPratica, type SomAgendado } from '../lib/sintese'
 import { ataquesDaMao, avancarTocar, responderTocar, type EstadoTocar, type ModoTocar } from '../lib/tocar'
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
 import type { EventoNota } from '../lib/entradaNotas'
 import { usarMicrofoneNotas } from '../lib/usarMicrofoneNotas'
+import { ImportarMidi } from './ImportarMidi'
 import { VisualizadorTocar } from './VisualizadorTocar'
 
 interface Propriedades {
   entrada: EntradaNotas
   tentativas: readonly Tentativa[]
   cascataAtiva: boolean
+  importarMidiAtivo: boolean
+  pedirPersistencia: () => Promise<void>
   registrar: (tentativa: Tentativa) => void
 }
 
@@ -44,9 +48,11 @@ function usarMovimentoReduzido() {
 }
 
 function PraticarTrecho({
-  entrada, trecho, bpmInicial, tentativas, cascataAtiva, registrar,
-}: Propriedades & { trecho: TrechoTocar; bpmInicial: number }) {
-  const [mao, definirMao] = useState<MaoPratica>('direita')
+  entrada, trecho, bpmInicial, bpmDaMusica, pulsosPorCompasso, tentativas, cascataAtiva, registrar,
+}: Propriedades & { trecho: TrechoTocar; bpmInicial: number; bpmDaMusica: number; pulsosPorCompasso: number }) {
+  const temDireita = trecho.notas.some(({ mao }) => mao === 'direita')
+  const temEsquerda = trecho.notas.some(({ mao }) => mao === 'esquerda')
+  const [mao, definirMao] = useState<MaoPratica>(temDireita ? 'direita' : 'esquerda')
   const [visual, definirVisual] = useState<VisualizacaoTocar>(cascataAtiva ? 'cascata' : 'pauta')
   const [nomes, definirNomes] = useState(true)
   const [cores, definirCores] = useState(true)
@@ -196,7 +202,7 @@ function PraticarTrecho({
         const outrasVozes = volume > 0 ? acompanhamento.map(({ nota, pulso, duracao }) =>
           somNota(nota, (pulso + 2) * bpmSegundos, duracao * bpmSegundos, 0.1 * volume / 100),
         ) : []
-        som = await tocarSons([...sonsMetronomo(bpm, pulsos), ...outrasVozes])
+        som = await tocarSons([...sonsMetronomo(bpm, pulsos, Number.isInteger(pulsosPorCompasso) ? pulsosPorCompasso : 4), ...outrasVozes])
       } else await prepararAudioPratica()
 
       if (numero !== pedido.current) {
@@ -257,7 +263,9 @@ function PraticarTrecho({
               definirEstado(inicial)
               definirFase('livre')
             }}>
-              <option value="direita">Direita</option><option value="esquerda">Esquerda</option><option value="juntas">Juntas</option>
+              {temDireita && <option value="direita">Direita</option>}
+              {temEsquerda && <option value="esquerda">Esquerda</option>}
+              {temDireita && temEsquerda && <option value="juntas">Juntas</option>}
             </select>
           </label>
           <label className="campo">Modo
@@ -267,7 +275,7 @@ function PraticarTrecho({
           </label>
           <label className="campo">Andamento
             <select value={bpm} disabled={ocupado} onChange={(e) => definirBpm(Number(e.currentTarget.value))}>
-              {[48, 56, bpmInicial, 76, 88, 100].map((item) => <option value={item} key={item}>{item} bpm</option>)}
+              {[...new Set([48, 56, bpmInicial, 76, 88, 100, bpmDaMusica])].sort((a, b) => a - b).map((item) => <option value={item} key={item}>{item} bpm</option>)}
             </select>
           </label>
         </div>
@@ -299,28 +307,85 @@ function PraticarTrecho({
 export function Tocar(propriedades: Propriedades) {
   const [musicaId, definirMusica] = useState(repertorioTocar[0].id)
   const [indice, definirIndice] = useState(0)
-  const musica = repertorioTocar.find(({ id }) => id === musicaId) ?? repertorioTocar[0]
-  const trecho = musica.trechos[indice]
+  const [locais, definirLocais] = useState<MusicaTocar[]>([])
+  const [aviso, definirAviso] = useState('')
+  const [confirmarExclusao, definirConfirmarExclusao] = useState(false)
+  const [excluindo, definirExcluindo] = useState(false)
+
+  useEffect(() => {
+    if (!propriedades.importarMidiAtivo) return
+    let ativo = true
+    listarMusicasLocais().then(
+      (lista) => { if (ativo) definirLocais(lista) },
+      () => { if (ativo) definirAviso('Não consegui abrir suas músicas salvas neste aparelho.') },
+    )
+    return () => { ativo = false }
+  }, [propriedades.importarMidiAtivo])
+
+  const musicas = propriedades.importarMidiAtivo ? [...repertorioTocar, ...locais] : repertorioTocar
+  const musica = musicas.find(({ id }) => id === musicaId) ?? repertorioTocar[0]
+  const local = locais.some(({ id }) => id === musica.id)
+  const trecho = musica.trechos[indice] ?? musica.trechos[0]
+
+  function selecionar(id: string) {
+    definirMusica(id)
+    definirIndice(0)
+    definirConfirmarExclusao(false)
+    definirAviso('')
+  }
+
+  async function excluir() {
+    definirExcluindo(true)
+    try {
+      await excluirMusicaLocal(musica.id)
+      definirLocais((lista) => lista.filter(({ id }) => id !== musica.id))
+      selecionar(repertorioTocar[0].id)
+      definirAviso('Música removida deste aparelho.')
+    } catch {
+      definirAviso('Não consegui remover a música. Tente novamente.')
+    } finally {
+      definirExcluindo(false)
+    }
+  }
 
   return (
     <>
       <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>
       <h1>Tocar <small className="beta">beta</small></h1>
+      {propriedades.importarMidiAtivo && <ImportarMidi pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
+        definirLocais((lista) => [...lista.filter(({ id }) => id !== nova.id), nova])
+        selecionar(nova.id)
+      }} />}
       <section className="painel catalogo-tocar">
-        <div><h2>{musica.titulo}</h2><p>{musica.compositor}</p></div>
-        {repertorioTocar.length > 1 && <label className="campo">Música
-          <select value={musicaId} onChange={(e) => {
-            definirMusica(e.currentTarget.value)
-            definirIndice(0)
-          }}>{repertorioTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}</select>
-        </label>}
+        <div><h2>{musica.titulo}</h2><p>{musica.compositor ?? 'Música do aparelho'}</p></div>
+        <label className="campo">Música
+          <select value={musica.id} disabled={excluindo} onChange={(e) => selecionar(e.currentTarget.value)}>
+            <optgroup label="Catálogo do Sirène">
+              {repertorioTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
+            </optgroup>
+            {propriedades.importarMidiAtivo && locais.length > 0 && (
+              <optgroup label="Minhas músicas MIDI">
+                {locais.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
+              </optgroup>
+            )}
+          </select>
+        </label>
         <label className="campo">Trecho
-          <select value={indice} onChange={(e) => definirIndice(Number(e.currentTarget.value))}>
+          <select value={musica.trechos.indexOf(trecho)} disabled={excluindo} onChange={(e) => definirIndice(Number(e.currentTarget.value))}>
             {musica.trechos.map(({ habilidade, nome }, item) => <option key={habilidade} value={item}>{nome}</option>)}
           </select>
         </label>
+        {local && (confirmarExclusao ? (
+          <div className="acoes">
+            <button type="button" disabled={excluindo} onClick={() => void excluir()}>Confirmar remoção</button>
+            <button type="button" disabled={excluindo} onClick={() => definirConfirmarExclusao(false)}>Cancelar remoção</button>
+          </div>
+        ) : <button type="button" onClick={() => definirConfirmarExclusao(true)}>Remover do aparelho</button>)}
+        {aviso && <p role="status">{aviso}</p>}
       </section>
-      <PraticarTrecho key={trecho.habilidade} {...propriedades} trecho={trecho} bpmInicial={musica.bpm} />
+      <PraticarTrecho key={trecho.habilidade} {...propriedades} trecho={trecho}
+        bpmInicial={local ? Math.min(76, musica.bpm) : musica.bpm}
+        bpmDaMusica={musica.bpm} pulsosPorCompasso={musica.pulsosPorCompasso ?? 4} />
     </>
   )
 }
