@@ -38,6 +38,13 @@ describe('Domínio e revisão', () => {
     expect(resumirHabilidade([reconhecer, executar], executar.habilidade, 'reconhecer').proximaRevisao).toBe(2 * DIA)
   })
 
+  it('preserva a visualização e separa prática por Cascata e leitura na pauta', () => {
+    const cascata = tentativa(1, { visualizacao: 'cascata', mao: 'direita', modoTocar: 'espera', modalidade: 'executar' })
+    const pauta = tentativa(2, { visualizacao: 'pauta', mao: 'direita', modoTocar: 'tempo', modalidade: 'executar' })
+    expect(unirTentativas([cascata], [pauta, cascata])).toEqual([cascata, pauta])
+    expect(resumirHabilidade([cascata, pauta], pauta.habilidade, 'executar', 'pauta').tentativas).toBe(1)
+  })
+
   it('une UUIDs sem duplicar e resolve conflitos sem depender da ordem', () => {
     const a = tentativa(1)
     const b = tentativa(2, { fonte: 'midi' })

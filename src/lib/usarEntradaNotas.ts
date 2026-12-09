@@ -28,6 +28,10 @@ export function usarEntradaNotas(midiAtivo: boolean) {
     emitir({ tipo, origem, nota, instante: performance.now(), velocidade: tipo === 'pressionar' ? 100 : 0, fonte: 'tela' })
   }, [emitir])
 
+  const tocarMicrofone = useCallback((nota: number, tipo: EventoNota['tipo']) => {
+    emitir({ tipo, origem: 'microfone', nota, instante: performance.now(), velocidade: tipo === 'pressionar' ? 100 : 0, fonte: 'microfone' })
+  }, [emitir])
+
   useEffect(() => {
     if (!midiAtivo || !acesso) return
 
@@ -84,7 +88,7 @@ export function usarEntradaNotas(midiAtivo: boolean) {
   }
 
   return {
-    disponivel, situacao, aparelhos, pressionadas, ultima, assinar, tocarNaTela, conectar,
+    disponivel, situacao, aparelhos, pressionadas, ultima, assinar, tocarNaTela, tocarMicrofone, conectar,
   }
 }
 

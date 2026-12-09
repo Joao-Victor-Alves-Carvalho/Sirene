@@ -33,8 +33,9 @@ A estrutura inicial e o Acervo foram publicados em PRs próprios. A próxima fas
 3. Entrada de notas na tela e via MIDI USB como etapa 2.5.
 4. Etapa 3, trilha Fundamentos em grupos de duas ou três lições.
 5. Etapa 3.5, Tocar e Acordes no teclado, com detecção de pitch compartilhada como pré-requisito.
-6. Etapa 4, Voz em PRs pequenos. Afinador, sustentação, extensão e trilha guiada.
-7. Etapa 5, Início com sessão sugerida, boas-vindas e mapa de habilidades.
+6. Etapa 3.6, visualização Cascata como alternativa à Pauta.
+7. Etapa 4, Voz em PRs pequenos. Afinador, sustentação, extensão e trilha guiada.
+8. Etapa 5, Início com sessão sugerida, boas-vindas e mapa de habilidades.
 
 ## Etapa 3.5 — Tocar e Acordes no teclado
 
@@ -43,6 +44,15 @@ A estrutura inicial e o Acervo foram publicados em PRs próprios. A próxima fas
 - **Repetição espaçada e prática variada.** Cada trecho é uma habilidade. Pratique mão direita, mão esquerda e juntas quando a entrada permitir validar a execução. Feedback qualitativo identifica notas e tempos a rever.
 - **Escuta e acompanhamento.** Web Audio gera acordes, baixo e percussão com volume ajustável. A trilha Acordes no teclado pratica tríades e as progressões I–IV–V–I e I–V–vi–IV com canções.
 - **Repertório e beta.** Arranjos próprios em níveis, a partir de melodias de domínio público com a fonte verificada e registrada aqui antes de incluir cada melodia. Todo recurso da etapa passa pelo catálogo beta. A comparação com a pauta, a tolerância e o avanço em espera ficam em funções puras com testes.
+
+## Etapa 3.6 — Cascata
+
+O modo Tocar oferece Cascata, Pauta e as duas juntas. As visualizações usam a mesma partitura e verificam as mesmas entradas. Em espera, o cursor para no ataque. Um acorde requer todas as alturas pressionadas em uma janela de 160 ms. Após duas execuções completas sem ajustes em espera para a mão escolhida, o trecho libera metrônomo e modo com tempo. Duas execuções assim na Cascata sugerem revisar na Pauta. As tentativas registram a visualização, a mão, o modo e a fonte de entrada.
+
+O microfone oferece detecção monofônica no aparelho. Use a mão direita nos trechos iniciais para escutar uma nota por vez. Tela multitoque e MIDI atendem trechos com acordes. O catálogo usa melodias de domínio público, em arranjos próprios e sem gravação ou letra de terceiros.
+
+- **Ode à Alegria.** Tema da Nona Sinfonia de Ludwig van Beethoven, publicada em 1826. O acervo consultado identifica partituras de domínio público. [IMSLP — Nona Sinfonia](https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van))
+- **Brilha, brilha, estrelinha.** Melodia tradicional francesa do século XVIII, documentada no tema das variações K. 265 de Mozart. A fonte lista as partituras de domínio público. [IMSLP — Ah, vous dirai-je maman](https://imslp.org/wiki/12_Variations_on_%22Ah%2C_vous_dirai-je_maman%22%2C_K.265%2F300e_(Mozart%2C_Wolfgang_Amadeus))
 
 ## Histórico de decisões
 

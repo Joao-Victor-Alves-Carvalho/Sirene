@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
 import { validarConteudo } from '../content/validar'
 import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
+import { repertorioTocar } from '../content/repertorioTocar'
 import { recursosBeta } from './beta'
 import { somNota, sonsMetronomo } from './sintese'
 import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
@@ -90,6 +91,16 @@ describe('Padrões do Sirène', () => {
   it('mantém o novo reprodutor como beta e oferece capa padrão local', () => {
     expect(recursosBeta.find(({ id }) => id === 'acervo-reprodutor')?.ligadoPorPadrao).toBe(true)
     expect(readFileSync(new URL('../../public/imagens/capa-acervo.webp', import.meta.url)).subarray(8, 12).toString()).toBe('WEBP')
+  })
+
+  it('exige fonte e trechos identificáveis para o repertório do modo Tocar', () => {
+    const ids = repertorioTocar.flatMap(({ trechos }) => trechos.map(({ habilidade }) => habilidade))
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const musica of repertorioTocar) {
+      expect(musica.fonte).toMatch(/^https:\/\//)
+      expect(musica.trechos.every(({ notas }) => notas.some(({ mao }) => mao === 'direita') && notas.some(({ mao }) => mao === 'esquerda'))).toBe(true)
+    }
   })
 
   it('ativa todos os betas novos por padrão e usa identificadores únicos', () => {
