@@ -7,12 +7,13 @@ export interface TrechoTocar {
   notas: readonly NotaTocar[]
 }
 
-interface MusicaTocar {
+export interface MusicaTocar {
   id: string
   titulo: string
-  compositor: string
-  fonte: string
+  compositor?: string
+  fonte?: string
   bpm: number
+  pulsosPorCompasso?: number
   trechos: readonly TrechoTocar[]
 }
 

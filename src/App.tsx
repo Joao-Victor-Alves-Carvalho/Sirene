@@ -110,7 +110,7 @@ export function App() {
           </>
         )}
         {pagina === 'tocar' && (tocarAtivo ? (
-          <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva}
+          <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva} importarMidiAtivo={betaAtivo('repertorio-midi', dados.ajustes.betas)} pedirPersistencia={protegerDados}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
         ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}

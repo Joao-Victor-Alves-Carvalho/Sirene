@@ -21,25 +21,32 @@ const HORIZONTE = 4
 const graus = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
 const sustenidos = [1, 3, 6, 8, 10]
 
+function alturaNaPauta(nota: number, grave: boolean) {
+  const grau = (Math.floor(nota / 12) - 5) * 7 + graus[nota % 12]
+  return (grave ? 84 : 61) - grau * 4
+}
+
 function PautaDaMusica({ ataques, indice, cores }: { ataques: readonly AtaqueTocar[]; indice: number; cores: boolean }) {
   const janela = Math.floor(Math.min(indice, ataques.length - 1) / 7) * 7
   const visiveis = ataques.slice(janela, janela + 7)
+  const alturas = visiveis.flatMap(({ notas }) => notas.map(({ nota, mao }) => alturaNaPauta(nota, mao === 'esquerda')))
+  const topo = Math.min(0, ...alturas.map((altura) => altura - 28))
+  const base = Math.max(154, ...alturas.map((altura) => altura + 12))
   const colunas = 430
   const x = (i: number) => 64 + i * 51
   return (
-    <svg viewBox={`0 0 ${colunas} 154`} className="pauta-tocar" role="img" aria-label="Pauta da música com cursor de execução">
+    <svg viewBox={`0 ${topo} ${colunas} ${base - topo}`} className="pauta-tocar" role="img" aria-label="Pauta da música com cursor de execução">
       <g stroke="currentColor" strokeWidth="1" opacity=".6">
         {[21, 29, 37, 45, 53, 92, 100, 108, 116, 124].map((y) => <path key={y} d={`M12 ${y}H417`} />)}
       </g>
       <path d="M31 65c12 5 8-13 3-31-6-21 5-30 8-21 7 13-23 27-19 40 4 12 19 3 15-6-2-6-9-6-10-1" fill="none" stroke="currentColor" strokeWidth="2" />
       <path d="M22 106c0-16 20-17 19-3-1 10-9 16-18 20m26-23h1m-1 8h1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      {indice < ataques.length && <rect x={x(indice - janela) - 15} y="8" width="31" height="137" rx="5" className="cursor-pauta" />}
+      {indice < ataques.length && <rect x={x(indice - janela) - 15} y={topo + 8} width="31" height={base - topo - 16} rx="5" className="cursor-pauta" />}
       {visiveis.map(({ notas, pulso }, i) => (
         <g key={pulso}>
           {notas.map(({ nota, mao, duracao }) => {
-            const grau = (Math.floor(nota / 12) - 5) * 7 + graus[nota % 12]
             const grave = mao === 'esquerda'
-            const y = grave ? 84 - grau * 4 : 61 - grau * 4
+            const y = alturaNaPauta(nota, grave)
             const linhas: number[] = []
             for (let linha = grave ? 132 : 61; linha <= y; linha += 8) linhas.push(linha)
             for (let linha = grave ? 84 : 13; linha >= y; linha -= 8) linhas.push(linha)
