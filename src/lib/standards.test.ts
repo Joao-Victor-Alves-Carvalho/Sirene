@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
 import { validarConteudo } from '../content/validar'
 import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
+import { formatosPartitura, identificarFormatoPartitura } from './partituraImportada'
 import { repertorioTocar } from '../content/repertorioTocar'
 import { recursosBeta } from './beta'
 import { somNota, sonsMetronomo } from './sintese'
@@ -103,7 +104,10 @@ describe('Padrões do Sirène', () => {
     }
   })
 
-  it('oferece importação MIDI local como beta independente do catálogo', () => {
+  it('oferece MIDI e MusicXML no seletor de partituras com beta independente do catálogo', () => {
+    expect(formatosPartitura).toEqual(expect.arrayContaining(['.mid', '.midi', '.musicxml', '.xml', '.mxl']))
+    expect(identificarFormatoPartitura('Partitura.MXL')).toEqual({ formato: 'musicxml', compactado: true })
+    expect(identificarFormatoPartitura('Partitura.pdf')).toBeUndefined()
     expect(recursosBeta.find(({ id }) => id === 'repertorio-midi')?.ligadoPorPadrao).toBe(true)
   })
 

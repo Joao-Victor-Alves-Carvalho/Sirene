@@ -639,9 +639,9 @@ input[type='text'] {
 .legenda-maos span::before { content: ''; display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem; border-radius: .2rem; background: #a5c9ee; outline: 1px solid #52627a; }
 .legenda-maos span:first-child::before { background: #eac188; }
 
-.importar-midi summary { width: 100%; cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; }
-.importar-midi-conteudo { width: 100%; display: grid; gap: .7rem; min-width: 0; }
-.importar-midi-conteudo select, .importar-midi-conteudo input { width: 100%; min-width: 0; }
-.importar-midi-conteudo [role='status']:empty { margin-block: 0; line-height: 0; }
+.importar-partitura summary { width: 100%; cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; }
+.importar-partitura-conteudo { width: 100%; display: grid; gap: .7rem; min-width: 0; }
+.importar-partitura-conteudo select, .importar-partitura-conteudo input { width: 100%; min-width: 0; }
+.importar-partitura-conteudo [role='status']:empty { margin-block: 0; line-height: 0; }
 .catalogo-tocar h2 { overflow-wrap: anywhere; }
 .catalogo-tocar select { width: 100%; min-width: 0; }

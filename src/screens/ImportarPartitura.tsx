@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { MusicaTocar } from '../content/repertorioTocar'
-import { montarMusicaMidi, sugerirMaosMidi, type ArquivoMidi, type MaosMidi } from '../lib/importarMidi'
-import type { RespostaLeituraMidi } from '../lib/leituraMidi.worker'
+import { formatosPartitura, montarMusicaImportada, sugerirMaosPartitura, type ArquivoPartitura, type MaosImportadas, type PistaImportada } from '../lib/partituraImportada'
+import type { RespostaLeituraPartitura } from '../lib/leituraPartitura.worker'
 import { guardarMusicaLocal } from '../lib/repertorioLocal'
 
 interface Preparacao {
-  arquivo: ArquivoMidi
+  arquivo: ArquivoPartitura
   titulo: string
-  maos: MaosMidi
+  maos: MaosImportadas
 }
 
 interface Propriedades {
@@ -15,7 +15,11 @@ interface Propriedades {
   pedirPersistencia: () => Promise<void>
 }
 
-export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
+function opcaoPista({ id, nome, notas }: PistaImportada) {
+  return <option value={id} key={id}>{nome} · {notas.length} {notas.length === 1 ? 'nota' : 'notas'}</option>
+}
+
+export function ImportarPartitura({ aoImportar, pedirPersistencia }: Propriedades) {
   const [preparacao, definirPreparacao] = useState<Preparacao>()
   const [ocupado, definirOcupado] = useState(false)
   const [aviso, definirAviso] = useState('')
@@ -30,14 +34,14 @@ export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
     definirPreparacao(undefined)
     definirAviso('')
     if (arquivo.size > 2_000_000) {
-      definirAviso('Na Cascata, escolha um arquivo MIDI de até 2 MB.')
+      definirAviso('Escolha uma partitura de até 2 MB.')
       return
     }
 
     definirOcupado(true)
 
     try {
-      const leitor = new Worker(new URL('../lib/leituraMidi.worker.ts', import.meta.url), { type: 'module' })
+      const leitor = new Worker(new URL('../lib/leituraPartitura.worker.ts', import.meta.url), { type: 'module' })
       function encerrar() {
         window.clearTimeout(prazo)
         leitor.terminate()
@@ -52,23 +56,23 @@ export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
 
       const prazo = window.setTimeout(() => falhar('A leitura demorou demais. Tente exportar só as faixas que quer estudar.'), 10_000)
       cancelarLeitura.current = encerrar
-      leitor.onerror = () => falhar('O leitor de MIDI não abriu. Reabra o Sirène para tentar de novo.')
-      leitor.onmessage = ({ data }: MessageEvent<RespostaLeituraMidi>) => {
+      leitor.onerror = () => falhar('O leitor de partituras não abriu. Reabra o Sirène para tentar de novo.')
+      leitor.onmessage = ({ data }: MessageEvent<RespostaLeituraPartitura>) => {
         if ('erro' in data) return falhar(data.erro)
 
         encerrar()
         definirOcupado(false)
         definirPreparacao({
           arquivo: data.arquivo,
-          titulo: arquivo.name.replace(/\.midi?$/i, '').slice(0, 120),
-          maos: sugerirMaosMidi(data.arquivo.pistas),
+          titulo: (data.arquivo.tituloOriginal || arquivo.name.replace(/\.(?:midi?|musicxml|mxl|xml)$/i, '')).slice(0, 120),
+          maos: sugerirMaosPartitura(data.arquivo.pistas),
         })
       }
       leitor.postMessage(arquivo)
     } catch {
       cancelarLeitura.current?.()
       definirOcupado(false)
-      definirAviso('Não consegui abrir o leitor de MIDI neste navegador.')
+      definirAviso('Não consegui abrir o leitor de partituras neste navegador.')
     }
   }
 
@@ -80,7 +84,7 @@ export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
     definirAviso('')
     void pedirPersistencia()
     try {
-      const musica = montarMusicaMidi(preparacao.arquivo, preparacao.titulo, preparacao.maos)
+      const musica = montarMusicaImportada(preparacao.arquivo, preparacao.titulo, preparacao.maos)
       await guardarMusicaLocal(musica)
       definirPreparacao(undefined)
       aoImportar(musica)
@@ -93,15 +97,15 @@ export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
   }
 
   return (
-    <details className="painel importar-midi">
-      <summary>Importar MIDI <small className="beta">beta</small></summary>
-      <div className="importar-midi-conteudo">
-        <p>Escolha um arquivo .mid ou .midi para tocar na Cascata ou na Pauta. A partitura fica neste aparelho.</p>
-        <label className="campo">Arquivo MIDI
-          <input type="file" accept=".mid,.midi,audio/midi,audio/x-midi" disabled={ocupado} onChange={selecionar} />
+    <details className="painel importar-partitura">
+      <summary>Importar partitura <small className="beta">beta</small></summary>
+      <div className="importar-partitura-conteudo">
+        <p>Toque na Cascata ou na Pauta com arquivos MusicXML (.musicxml, .mxl, .xml) ou MIDI (.mid, .midi). A partitura fica neste aparelho.</p>
+        <label className="campo">Arquivo de partitura
+          <input type="file" accept={formatosPartitura.join(',')} disabled={ocupado} onChange={selecionar} />
         </label>
         {preparacao && (
-          <form className="importar-midi-conteudo" onSubmit={(evento) => void salvar(evento)}>
+          <form className="importar-partitura-conteudo" onSubmit={(evento) => void salvar(evento)}>
             <label className="campo">Nome da música
               <input type="text" value={preparacao.titulo} maxLength={120} required disabled={ocupado}
                 onChange={(evento) => definirPreparacao({ ...preparacao, titulo: evento.currentTarget.value })} />
@@ -112,7 +116,7 @@ export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
                 const esquerda = direita === preparacao.maos.esquerda ? 'dividir' : preparacao.maos.esquerda
                 definirPreparacao({ ...preparacao, maos: { direita, esquerda } })
               }}>
-                {preparacao.arquivo.pistas.map(({ id, nome, notas }) => <option value={id} key={id}>{nome} · {notas.length} notas</option>)}
+                {preparacao.arquivo.pistas.map(opcaoPista)}
               </select>
             </label>
             <label className="campo">Faixa da mão esquerda
@@ -121,7 +125,7 @@ export function ImportarMidi({ aoImportar, pedirPersistencia }: Propriedades) {
                 <option value="dividir">Dividir a faixa escolhida no Dó 4</option>
                 <option value="nenhuma">Usar só a mão direita</option>
                 {preparacao.arquivo.pistas.filter(({ id }) => id !== preparacao.maos.direita)
-                  .map(({ id, nome, notas }) => <option value={id} key={id}>{nome} · {notas.length} notas</option>)}
+                  .map(opcaoPista)}
               </select>
             </label>
             <div className="acoes">

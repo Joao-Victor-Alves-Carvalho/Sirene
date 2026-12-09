@@ -20,7 +20,8 @@ Atualize esta seção em cada PR.
 | `src/lib/sintese.ts`, `src/lib/timbrePiano.ts` | Síntese local de piano, agendamento de notas e clique do metrônomo |
 | `src/content/` | Lições e revisões de Fundamentos e repertório de domínio público do modo Tocar |
 | `src/screens/Tocar.tsx`, `src/screens/VisualizadorTocar.tsx`, `src/lib/tocar.ts` | Sessão comum à Pauta e à Cascata, tempo, acordes e geometria do teclado |
-| `src/screens/ImportarMidi.tsx`, `src/lib/importarMidi.ts`, `src/lib/leituraMidi.worker.ts`, `src/lib/repertorioLocal.ts` | Importação e preparação local de repertório MIDI de prática |
+| `src/screens/ImportarPartitura.tsx`, `src/lib/leituraPartitura.worker.ts`, `src/lib/repertorioLocal.ts` | Seletor de partituras, leitura offline e armazenamento no aparelho |
+| `src/lib/importarMidi.ts`, `src/lib/importarMusicXml.ts`, `src/lib/partituraImportada.ts` | Leitura de MIDI e MusicXML e montagem dos trechos em comum |
 | `src/lib/pitch.ts`, `src/lib/usarMicrofoneNotas.ts` | Detecção monofônica local e entrada por microfone |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx` | Trilha de Estudo, prática, revisões e pauta SVG |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
@@ -77,7 +78,7 @@ Toda funcionalidade deve apoiar repetição espaçada, prática de recuperação
 
 ## Progresso e salvamentos
 
-A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Use `mergeProgress` ao importar, unindo tentativas por UUID. Cada registro é imutável e inclui o instante, o UUID do aparelho, a habilidade, a modalidade e a fonte. Calcule domínio e próximas revisões a partir do histórico. Informe na tela que áudios do Acervo e partituras MIDI locais ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
+A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Use `mergeProgress` ao importar, unindo tentativas por UUID. Cada registro é imutável e inclui o instante, o UUID do aparelho, a habilidade, a modalidade e a fonte. Calcule domínio e próximas revisões a partir do histórico. Informe na tela que áudios do Acervo e partituras locais ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
 
 ## Recursos beta
 
