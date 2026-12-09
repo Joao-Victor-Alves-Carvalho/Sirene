@@ -8,14 +8,14 @@ import { ataquesDaMao, avancarTocar, responderTocar, type EstadoTocar, type Modo
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
 import type { EventoNota } from '../lib/entradaNotas'
 import { usarMicrofoneNotas } from '../lib/usarMicrofoneNotas'
-import { ImportarMidi } from './ImportarMidi'
+import { ImportarPartitura } from './ImportarPartitura'
 import { VisualizadorTocar } from './VisualizadorTocar'
 
 interface Propriedades {
   entrada: EntradaNotas
   tentativas: readonly Tentativa[]
   cascataAtiva: boolean
-  importarMidiAtivo: boolean
+  importarPartituraAtivo: boolean
   pedirPersistencia: () => Promise<void>
   registrar: (tentativa: Tentativa) => void
 }
@@ -313,16 +313,16 @@ export function Tocar(propriedades: Propriedades) {
   const [excluindo, definirExcluindo] = useState(false)
 
   useEffect(() => {
-    if (!propriedades.importarMidiAtivo) return
+    if (!propriedades.importarPartituraAtivo) return
     let ativo = true
     listarMusicasLocais().then(
       (lista) => { if (ativo) definirLocais(lista) },
       () => { if (ativo) definirAviso('Não consegui abrir suas músicas salvas neste aparelho.') },
     )
     return () => { ativo = false }
-  }, [propriedades.importarMidiAtivo])
+  }, [propriedades.importarPartituraAtivo])
 
-  const musicas = propriedades.importarMidiAtivo ? [...repertorioTocar, ...locais] : repertorioTocar
+  const musicas = propriedades.importarPartituraAtivo ? [...repertorioTocar, ...locais] : repertorioTocar
   const musica = musicas.find(({ id }) => id === musicaId) ?? repertorioTocar[0]
   const local = locais.some(({ id }) => id === musica.id)
   const trecho = musica.trechos[indice] ?? musica.trechos[0]
@@ -352,7 +352,7 @@ export function Tocar(propriedades: Propriedades) {
     <>
       <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>
       <h1>Tocar <small className="beta">beta</small></h1>
-      {propriedades.importarMidiAtivo && <ImportarMidi pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
+      {propriedades.importarPartituraAtivo && <ImportarPartitura pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
         definirLocais((lista) => [...lista.filter(({ id }) => id !== nova.id), nova])
         selecionar(nova.id)
       }} />}
@@ -363,8 +363,8 @@ export function Tocar(propriedades: Propriedades) {
             <optgroup label="Catálogo do Sirène">
               {repertorioTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
             </optgroup>
-            {propriedades.importarMidiAtivo && locais.length > 0 && (
-              <optgroup label="Minhas músicas MIDI">
+            {propriedades.importarPartituraAtivo && locais.length > 0 && (
+              <optgroup label="Minhas partituras">
                 {locais.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
               </optgroup>
             )}
