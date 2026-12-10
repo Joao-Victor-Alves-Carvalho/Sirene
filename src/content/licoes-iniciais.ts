@@ -26,10 +26,7 @@ export const licoesIniciais: readonly Licao[] = [
     praticas: [
       {
         id: 'som-grave-agudo', tipo: 'escolha', habilidade: 'teoria.notas',
-        pergunta: 'Qual dos dois sons é mais agudo?', opcoes: ['O primeiro', 'O segundo'], resposta: 'O segundo',
-        exemplo: { rotulo: 'Ouvir os dois sons', passos: [{ notas: [52] }, { notas: [69] }] },
-        respostaSonora: { rotulo: 'Ouvir o som mais agudo', passos: [{ notas: [69] }] },
-        explicacao: 'O segundo som tem altura mais aguda. Escute de novo e repare em como ele parece subir.',
+        pergunta: 'Qual dos dois sons é mais agudo?', variacao: { tipo: 'altura' },
       },
       {
         id: 'som-oitava', tipo: 'escolha', habilidade: 'teoria.notas',

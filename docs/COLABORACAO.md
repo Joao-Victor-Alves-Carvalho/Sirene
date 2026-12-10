@@ -5,3 +5,6 @@ O GitHub é a única fonte da verdade. Branches, commits, PRs, verificações e 
 Nesta fase, Codex implementa e pode fazer squash merge de seus PRs atualizados com CI verde. Claude revisa somente a pedido do João, roda os testes, confere o layout a 390 px e comenta no PR. Correções da revisão entram pela branch do autor.
 
 ## Lições das revisões
+
+- Exercícios de escolha devem ser gerados com variação e opções embaralhadas.
+- Exemplos sonoros precisam bater com o texto.

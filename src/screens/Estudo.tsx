@@ -3,11 +3,12 @@ import { modalidadePratica, praticasDisponiveis, selecionarRevisao } from '../co
 import { licoesFundamentos } from '../content/fundamentos'
 import type { ExemploSonoro, Licao, Pratica } from '../content/modelo'
 import { criarTentativa } from '../lib/aparelho'
-import type { FonteTentativa, Tentativa } from '../lib/aprendizado'
+import { resumirHabilidade, type FonteTentativa, type Tentativa } from '../lib/aprendizado'
 import { nomeNotaMidi } from '../lib/entradaNotas'
 import type { Progresso } from '../lib/progresso'
 import { pararSonsGerados, somNota, tocarNota, tocarSons } from '../lib/sintese'
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
+import { prepararEscolha } from '../lib/variarEscolha'
 import { EscutaGuiada } from './EscutaGuiada'
 import { PraticaAcorde } from './PraticaAcorde'
 import { Pauta } from './Pauta'
@@ -45,32 +46,27 @@ function Ouvir({ exemplo }: { exemplo: ExemploSonoro }) {
 
 interface PropriedadesPratica {
   pratica: Pratica
+  tentativas: readonly Tentativa[]
   entrada: EntradaNotas
   registrar: Propriedades['registrar']
   proximo: () => void
 }
 
-function ordenarOpcoes(pratica: Pratica): string[] {
-  if (pratica.tipo !== 'escolha') return []
-
-  const opcoes = [...pratica.opcoes]
-  for (let indice = opcoes.length - 1; indice > 0; indice -= 1) {
-    const outra = Math.floor(Math.random() * (indice + 1))
-    const opcao = opcoes[indice]
-    opcoes[indice] = opcoes[outra]
-    opcoes[outra] = opcao
-  }
-  return opcoes
+function gerarPratica(pratica: Pratica, tentativas: readonly Tentativa[]) {
+  if (pratica.tipo !== 'escolha') return pratica
+  const dominado = 'variacao' in pratica && pratica.variacao.tipo === 'intervalo' &&
+    resumirHabilidade(tentativas, pratica.habilidade, 'reconhecer').dominio === 1
+  return prepararEscolha(pratica, Math.floor(Math.random() * 2 ** 32), dominado)
 }
 
-function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPratica) {
+function MostrarPratica({ pratica: modelo, tentativas, entrada, registrar, proximo }: PropriedadesPratica) {
+  const [pratica, definirPratica] = useState(() => gerarPratica(modelo, tentativas))
   const [resultado, definirResultado] = useState<boolean>()
   const [reinicio, definirReinicio] = useState(0)
   const registrada = useRef(false)
   const sequencia = useRef(0)
   const usouMidi = useRef(false)
   const [notasTocadas, definirNotasTocadas] = useState(0)
-  const [opcoes, definirOpcoes] = useState(() => ordenarOpcoes(pratica))
   const { assinar } = entrada
 
   function verificar(correto: boolean, fonte: FonteTentativa) {
@@ -113,7 +109,7 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
           {'exemplo' in pratica && pratica.exemplo && <Ouvir exemplo={pratica.exemplo} />}
           {pratica.tipo === 'escolha' && (
             <div className="acoes">
-              {opcoes.map((opcao) => (
+              {pratica.opcoes.map((opcao) => (
                 <button key={opcao} type="button" onClick={() => verificar(opcao === pratica.resposta, 'tela')}>{opcao}</button>
               ))}
             </div>
@@ -160,7 +156,7 @@ function MostrarPratica({ pratica, entrada, registrar, proximo }: PropriedadesPr
               sequencia.current = 0
               usouMidi.current = false
               definirNotasTocadas(0)
-              definirOpcoes(ordenarOpcoes(pratica))
+              definirPratica(gerarPratica(modelo, tentativas))
               definirResultado(undefined)
             }}>Tentar de novo</button>}
             <button type="button" onClick={proximo}>Continuar</button>
@@ -227,7 +223,7 @@ export function Estudo({ ativo, tocarAtivo, dados, entrada, registrar }: Proprie
           }}>{indice + 1 < licao.paginas.length ? 'Próxima explicação' : 'Praticar'}</button>
         </section>
       ) : (ativo || praticas[indice].tipo === 'escuta') && (
-        <MostrarPratica key={praticas[indice].id} pratica={praticas[indice]} entrada={entrada} registrar={registrar} proximo={() => {
+        <MostrarPratica key={praticas[indice].id} pratica={praticas[indice]} tentativas={dados.tentativas} entrada={entrada} registrar={registrar} proximo={() => {
           if (indice + 1 < praticas.length) definirSessao({ ...sessao, indice: indice + 1 })
           else {
             definirConcluida(true)

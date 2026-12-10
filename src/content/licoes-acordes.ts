@@ -24,12 +24,7 @@ export const licoesFinais: readonly Licao[] = [
       {
         id: 'acorde-ouvir-menor', tipo: 'escolha', habilidade: 'ouvido.acorde',
         pergunta: 'Ouça o acorde nas três notas juntas. Ele é maior ou menor?',
-        opcoes: ['Maior', 'Menor'], resposta: 'Menor',
-        exemplo: { rotulo: 'Ouvir o acorde', passos: [{ notas: [62, 65, 69], duracao: 1.2 }] },
-        respostaSonora: { rotulo: 'Comparar ré maior e ré menor', passos: [
-          { notas: [62, 66, 69], duracao: 1.0 }, { notas: [62, 65, 69], tempo: 1.3, duracao: 1.0 },
-        ] },
-        explicacao: 'Você ouviu ré menor. A nota do meio é fá, três semitons acima do ré.',
+        variacao: { tipo: 'acorde' },
       },
       {
         id: 'acorde-do-maior', tipo: 'acorde', habilidade: 'ouvido.acorde',

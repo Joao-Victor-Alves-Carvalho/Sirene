@@ -19,6 +19,7 @@ Atualize esta seção em cada PR.
 | `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
 | `src/lib/sintese.ts`, `src/lib/timbrePiano.ts` | Síntese local de piano, agendamento de notas e clique do metrônomo |
 | `src/content/` | Lições e revisões de Fundamentos e repertório de domínio público do modo Tocar |
+| `src/lib/variarEscolha.ts` | Sorteio com semente para as práticas de reconhecimento e suas correções sonoras |
 | `src/screens/Tocar.tsx`, `src/screens/VisualizadorTocar.tsx`, `src/lib/tocar.ts` | Sessão comum à Pauta e à Cascata, tempo, acordes e geometria do teclado |
 | `src/screens/ImportarPartitura.tsx`, `src/lib/leituraPartitura.worker.ts`, `src/lib/repertorioLocal.ts` | Seletor de partituras, leitura offline e armazenamento no aparelho |
 | `src/lib/importarMidi.ts`, `src/lib/importarMusicXml.ts`, `src/lib/partituraImportada.ts` | Leitura de MIDI e MusicXML e montagem dos trechos em comum |

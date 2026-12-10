@@ -28,7 +28,7 @@ interface PraticaBase {
   depoisDe?: readonly IdHabilidade[]
 }
 
-export interface PraticaEscolha extends PraticaBase {
+export interface EscolhaPreparada extends PraticaBase {
   tipo: 'escolha'
   opcoes: readonly string[]
   resposta: string
@@ -36,6 +36,15 @@ export interface PraticaEscolha extends PraticaBase {
   respostaSonora?: ExemploSonoro
   notaNaPauta?: number
 }
+
+type VariacaoEscolha =
+  | { tipo: 'altura' | 'tom-semitom' | 'acorde' }
+  | { tipo: 'intervalo'; semitons: number; graus: number; nome: string; opcoes: readonly string[] }
+
+export type PraticaEscolha = EscolhaPreparada | (Omit<PraticaBase, 'explicacao'> & {
+  tipo: 'escolha'
+  variacao: VariacaoEscolha
+})
 
 export interface PraticaNotas extends PraticaBase {
   tipo: 'notas'

@@ -5,6 +5,7 @@ import { validarConteudo } from '../content/validar'
 import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
 import { formatosPartitura, identificarFormatoPartitura } from './partituraImportada'
 import { repertorioTocar } from '../content/repertorioTocar'
+import { reconhecerAcorde } from './entradaNotas'
 import { recursosBeta } from './beta'
 import { somNota, sonsMetronomo } from './sintese'
 import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
@@ -67,6 +68,60 @@ describe('Padrões do Sirène', () => {
     for (const licao of licoesFundamentos) {
       expect(licao.paginas.some(({ exemplos }) => exemplos && exemplos.length > 0)).toBe(true)
     }
+  })
+
+  it('mantém os exemplos sonoros de intervalos e acordes de acordo com os rótulos e a lição', () => {
+    const intervalos: Record<string, readonly number[]> = {
+      segunda: [1, 2], terça: [3, 4], quarta: [5], quinta: [7], sexta: [8, 9], sétima: [10, 11], oitava: [12],
+      'segunda menor': [1], 'segunda maior': [2], 'terça menor': [3], 'terça maior': [4],
+      'quarta justa': [5], 'quinta justa': [7], 'sexta menor': [8], 'sexta maior': [9],
+      'sétima menor': [10], 'sétima maior': [11], 'oitava justa': [12],
+    }
+    const fundamentais = new Map([['dó', 0], ['ré', 2], ['mi', 4], ['fá', 5], ['sol', 7], ['lá', 9], ['si', 11]])
+    const exemplos = licoesFundamentos.flatMap(({ paginas }) => paginas.flatMap(({ exemplos }) => exemplos ?? []))
+    for (const exemplo of exemplos) {
+      const { rotulo, passos } = exemplo
+      const notas = passos.flatMap((passo) => passo.notas)
+      const nomes = [...rotulo.matchAll(/\b(segunda|terça|quarta|quinta|sexta|sétima|oitava)(?: (menor|maior|justa))?\b/gu)]
+      if (nomes.length) {
+        expect(notas, rotulo).toHaveLength(nomes.length * 2)
+        nomes.forEach(([nome], i) => {
+          expect(intervalos[nome], rotulo).toContain(Math.abs(notas[2 * i + 1] - notas[2 * i]))
+        })
+      }
+      const acordes = rotulo.includes('escala') || nomes.length ? []
+        : [...rotulo.matchAll(/(?:(dó|ré|mi|fá|sol|lá|si) )?\b(maior|menor)\b/gu)]
+      if (acordes.length) {
+        expect(passos, rotulo).toHaveLength(acordes.length)
+        acordes.forEach(([, fundamental, qualidade], i) => {
+          const acorde = reconhecerAcorde(passos[i].notas)
+          expect(acorde?.qualidade, rotulo).toBe(qualidade)
+          if (fundamental) expect(acorde?.fundamental, rotulo).toBe(fundamentais.get(fundamental))
+        })
+      }
+    }
+    expect(exemplos.find(({ rotulo }) => rotulo === 'Ouvir uma terça')?.passos.map(({ notas }) => notas)).toEqual([[60], [64]])
+  })
+
+  it('mantém o baixo dos tempos fortes dentro da harmonia e preserva as durações de referência', () => {
+    const [ode, brilha] = repertorioTocar
+    for (const trecho of [...ode.trechos, ...brilha.trechos]) {
+      const baixos = trecho.notas.filter(({ mao }) => mao === 'esquerda')
+      const harmonia = trecho.harmonia ?? []
+      for (const pulso of [0, 2, 4, 6]) {
+        const acorde = harmonia.find((a) => a.pulso <= pulso && a.pulso + a.duracao > pulso)
+        expect(acorde, trecho.habilidade).toBeDefined()
+        const notas = baixos.filter((n) => n.pulso <= pulso && n.pulso + n.duracao > pulso)
+        expect(notas.length, trecho.habilidade).toBeGreaterThan(0)
+        for (const { nota } of notas) expect([0, 4, 7]).toContain((nota - acorde!.fundamental + 12) % 12)
+      }
+    }
+    expect(ode.trechos.map(({ harmonia }) => harmonia?.map(({ fundamental }) => fundamental % 12))).toEqual([[0, 7], [0, 7]])
+    expect(brilha.trechos.map(({ harmonia }) => harmonia?.map(({ fundamental }) => fundamental % 12))).toEqual([[0, 5, 0], [5, 0, 7, 0]])
+    const melodia = (musica: typeof ode, indice: number) => musica.trechos[indice].notas.filter(({ mao }) => mao === 'direita')
+    expect(melodia(ode, 1).slice(-3).map(({ pulso, duracao }) => [pulso, duracao])).toEqual([[4, 1.5], [5.5, 0.5], [6, 2]])
+    expect(melodia(brilha, 0).at(-1)).toMatchObject({ nota: 67, pulso: 6, duracao: 2 })
+    expect(melodia(brilha, 1).at(-1)).toMatchObject({ nota: 60, pulso: 6, duracao: 2 })
   })
 
   it('mantém o teclado USB como beta desligável', () => {

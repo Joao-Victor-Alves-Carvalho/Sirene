@@ -2,16 +2,16 @@ import type { IdHabilidade } from '../lib/aprendizado'
 import type { Licao, PraticaEscolha } from './modelo'
 
 const intervalosIniciais = [
-  { id: 'ouvido.intervalo.3m', nome: 'Terça menor', passos: 3, nota: 60 },
-  { id: 'ouvido.intervalo.5j', nome: 'Quinta justa', passos: 7, nota: 62 },
-  { id: 'ouvido.intervalo.8j', nome: 'Oitava justa', passos: 12, nota: 55 },
+  { id: 'ouvido.intervalo.3m', nome: 'Terça menor', passos: 3, graus: 2 },
+  { id: 'ouvido.intervalo.5j', nome: 'Quinta justa', passos: 7, graus: 4 },
+  { id: 'ouvido.intervalo.8j', nome: 'Oitava justa', passos: 12, graus: 7 },
 ] as const
 
 const maisIntervalos = [
-  { id: 'ouvido.intervalo.2m', nome: 'Segunda menor', passos: 1, nota: 60 },
-  { id: 'ouvido.intervalo.4j', nome: 'Quarta justa', passos: 5, nota: 64 },
-  { id: 'ouvido.intervalo.6m', nome: 'Sexta menor', passos: 8, nota: 60 },
-  { id: 'ouvido.intervalo.7m', nome: 'Sétima menor', passos: 10, nota: 57 },
+  { id: 'ouvido.intervalo.2m', nome: 'Segunda menor', passos: 1, graus: 1 },
+  { id: 'ouvido.intervalo.4j', nome: 'Quarta justa', passos: 5, graus: 3 },
+  { id: 'ouvido.intervalo.6m', nome: 'Sexta menor', passos: 8, graus: 5 },
+  { id: 'ouvido.intervalo.7m', nome: 'Sétima menor', passos: 10, graus: 6 },
 ] as const
 
 export const habilidadesIntervalos = [
@@ -19,7 +19,7 @@ export const habilidadesIntervalos = [
 ].map(({ id, nome }) => ({ id, nome }))
 
 function praticaIntervalo(
-  item: { id: IdHabilidade; nome: string; passos: number; nota: number },
+  item: { id: IdHabilidade; nome: string; passos: number; graus: number },
   opcoes: readonly string[],
   depoisDe?: readonly IdHabilidade[],
 ): PraticaEscolha {
@@ -28,14 +28,7 @@ function praticaIntervalo(
     tipo: 'escolha',
     habilidade: item.id,
     pergunta: 'De ouvido, qual é o intervalo entre as duas notas?',
-    opcoes,
-    resposta: item.nome,
-    exemplo: { rotulo: 'Ouvir o intervalo', passos: [{ notas: [item.nota] }, { notas: [item.nota + item.passos] }] },
-    respostaSonora: {
-      rotulo: `Ouvir a resposta: ${item.nome.toLocaleLowerCase('pt-BR')}`,
-      passos: [{ notas: [item.nota] }, { notas: [item.nota + item.passos] }],
-    },
-    explicacao: `Neste exemplo, a segunda nota está ${item.passos} ${item.passos === 1 ? 'semitom' : 'semitons'} acima da primeira. Ouça como a distância soa.`,
+    variacao: { tipo: 'intervalo', semitons: item.passos, graus: item.graus, nome: item.nome, opcoes },
     depoisDe,
   }
 }
@@ -67,12 +60,7 @@ export const licoesIntervalos: readonly Licao[] = [
       {
         id: 'semitom-ouvir-um-tom', tipo: 'escolha', habilidade: 'teoria.semitons',
         pergunta: 'Qual dos dois pares começa e termina a um tom de distância?',
-        opcoes: ['O primeiro par', 'O segundo par'], resposta: 'O primeiro par',
-        exemplo: { rotulo: 'Ouvir os dois pares', passos: [
-          { notas: [60] }, { notas: [62] }, { notas: [64], tempo: 1.7 }, { notas: [65], tempo: 2.32 },
-        ] },
-        respostaSonora: { rotulo: 'Ouvir dó e ré', passos: [{ notas: [60] }, { notas: [62] }] },
-        explicacao: 'Dó e ré estão a um tom de distância. Mi e fá estão a um semitom.',
+        variacao: { tipo: 'tom-semitom' },
       },
     ],
   },
@@ -84,7 +72,7 @@ export const licoesIntervalos: readonly Licao[] = [
         texto: 'Um intervalo é a distância entre duas notas. Conte os nomes incluindo as duas pontas. Dó a ré é uma segunda. Dó a mi é uma terça. Dó ao próximo dó é uma oitava.',
         exemplos: [
           { rotulo: 'Ouvir uma segunda', passos: [{ notas: [60] }, { notas: [62] }] },
-          { rotulo: 'Ouvir uma terça', passos: [{ notas: [60] }, { notas: [63] }] },
+          { rotulo: 'Ouvir uma terça', passos: [{ notas: [60] }, { notas: [64] }] },
           { rotulo: 'Ouvir uma oitava', passos: [{ notas: [60] }, { notas: [72] }] },
         ],
       },
