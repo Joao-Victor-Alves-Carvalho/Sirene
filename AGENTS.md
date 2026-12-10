@@ -24,7 +24,8 @@ Atualize esta seção em cada PR.
 | `src/screens/ImportarPartitura.tsx`, `src/lib/leituraPartitura.worker.ts`, `src/lib/repertorioLocal.ts` | Seletor de partituras, leitura offline e armazenamento no aparelho |
 | `src/lib/importarMidi.ts`, `src/lib/importarMusicXml.ts`, `src/lib/partituraImportada.ts` | Leitura de MIDI e MusicXML e montagem dos trechos em comum |
 | `src/lib/pitch.ts`, `src/lib/usarMicrofonePitch.ts`, `src/lib/usarMicrofoneNotas.ts` | Detecção monofônica, captura local e entrada de notas por microfone |
-| `src/screens/Voz.tsx`, `src/screens/PraticasVoz.tsx`, `src/lib/exerciciosVoz.ts` | Afinador, exercícios vocais e medição da extensão confortável |
+| `src/screens/Voz.tsx`, `src/screens/PraticasVoz.tsx`, `src/lib/exerciciosVoz.ts` | Afinador, exercícios vocais, extensão confortável e geração de referências |
+| `src/content/trilhaVoz.ts`, `src/screens/TrilhaVoz.tsx` | Guias de respiração, postura, aquecimento, afinação e saúde vocal |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx`, `src/content/revisao.ts` | Trilha de Estudo, pauta SVG, domínio por lição e revisões |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |

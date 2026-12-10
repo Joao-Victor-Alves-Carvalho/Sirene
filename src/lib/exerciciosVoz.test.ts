@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { avaliarSustentacao, estimarExtremoConfortavel, notasDeReferencia } from './exerciciosVoz'
+import { avaliarSustentacao, estimarExtremoConfortavel, notasDeAquecimento, notasDeReferencia } from './exerciciosVoz'
 import { mergeProgress, normalizeProgress } from './progresso'
 import { frequenciaMidi } from './sintese'
 
@@ -32,4 +32,12 @@ describe('Prática vocal com captura monofônica', () => {
     expect(mergeProgress(normalizeProgress(null), { extensaoVocal }).extensaoVocal).toEqual(extensaoVocal)
     expect(mergeProgress({ extensaoVocal }, { extensaoVocal: { grave: 48, aguda: 60 } }).extensaoVocal).toEqual(extensaoVocal)
   })
+})
+
+it('gera cinco notas naturais e adapta os guias aos limites da voz', () => {
+  expect(notasDeAquecimento('escala', { grave: 60, aguda: 67 })).toEqual([60, 62, 64, 65, 67, 65, 64, 62, 60])
+  expect(notasDeAquecimento('escala', { grave: 60, aguda: 62 })).toEqual([60, 62, 60])
+  for (const exercicio of ['sirene', 'labios', 'escala'] as const) {
+    expect(notasDeAquecimento(exercicio, { grave: 55, aguda: 58 }).every((nota) => nota >= 55 && nota <= 58)).toBe(true)
+  }
 })
