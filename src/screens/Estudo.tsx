@@ -17,6 +17,7 @@ import { TecladoNotas } from './TecladoNotas'
 
 interface Propriedades {
   ativo: boolean
+  destino?: string
   tocarAtivo: boolean
   dados: Progresso
   entrada: EntradaNotas
@@ -167,10 +168,11 @@ function MostrarPratica({ pratica: modelo, tentativas, entrada, registrar, proxi
   )
 }
 
-export function Estudo({ ativo, tocarAtivo, dados, entrada, registrar }: Propriedades) {
+export function Estudo({ ativo, destino, tocarAtivo, dados, entrada, registrar }: Propriedades) {
   const [sessao, definirSessao] = useState<{ licao: Licao; praticas: Pratica[]; etapa: 'leitura' | 'pratica'; indice: number }>()
   const [concluida, definirConcluida] = useState(false)
   const foco = useRef<HTMLHeadingElement>(null)
+  const pedidoAtendido = useRef<string>(undefined)
   const agora = Date.now()
   const revisao = ativo && !sessao ? selecionarRevisao(licoesFundamentos, dados.tentativas, agora) : undefined
 
@@ -179,6 +181,24 @@ export function Estudo({ ativo, tocarAtivo, dados, entrada, registrar }: Proprie
     foco.current?.focus()
     return () => pararSonsGerados()
   }, [ativo, sessao])
+
+  useEffect(() => {
+    if (!destino) {
+      pedidoAtendido.current = undefined
+      return
+    }
+    if (!ativo || pedidoAtendido.current === destino) return
+    pedidoAtendido.current = destino
+    if (destino === 'revisar') {
+      const pendente = selecionarRevisao(licoesFundamentos, dados.tentativas, Date.now())
+      if (pendente) definirSessao({ licao: pendente.licao, praticas: pendente.praticas, etapa: 'pratica', indice: 0 })
+      else definirSessao(undefined)
+    } else {
+      const licao = licoesFundamentos.find(({ id }) => id === destino)
+      if (licao) definirSessao({ licao, praticas: praticasDisponiveis(licao, dados.tentativas), etapa: 'leitura', indice: 0 })
+    }
+    definirConcluida(false)
+  }, [ativo, destino, dados.tentativas])
 
   if (!sessao) {
     return (

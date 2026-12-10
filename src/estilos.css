@@ -675,3 +675,15 @@ input[type='text'] {
 .guia-voz { width: 100%; padding: .35rem .6rem; border-top: 1px solid var(--linha); }
 .guia-voz summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 600; }
 .guia-voz p { margin-bottom: .6rem; }
+
+.sessao-inicio, .mapa-habilidades ul { width: 100%; margin: 0; padding-left: 1.35rem; }
+.sessao-inicio li { margin-block: .4rem; }
+.sessao-inicio a { display: inline-block; padding-block: .5rem; }
+.sessao-inicio small { color: var(--discreto); }
+.mapa-habilidades { width: 100%; border-top: 1px solid var(--linha); }
+.mapa-habilidades summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 600; }
+.mapa-habilidades ul { padding-left: 0; list-style: none; }
+.mapa-habilidades li { padding: .65rem 0; border-top: 1px solid var(--linha); }
+.mapa-habilidades dl { margin: .45rem 0 0; color: var(--discreto); font-size: .88rem; }
+.mapa-habilidades dl > div { display: flex; flex-wrap: wrap; gap: .15rem .65rem; padding: .15rem 0; }
+.mapa-habilidades dd { margin: 0; }

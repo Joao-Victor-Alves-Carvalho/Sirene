@@ -51,6 +51,7 @@ function Afinador() {
 }
 
 interface VozProps {
+  ferramentaInicial?: string
   afinadorAtivo: boolean
   sustentacaoAtiva: boolean
   extensaoAtiva: boolean
@@ -60,9 +61,9 @@ interface VozProps {
   salvarExtensao: (extensao: ExtensaoVocal) => void
 }
 
-export function Voz({ afinadorAtivo, sustentacaoAtiva, extensaoAtiva, trilhaAtiva, extensao, registrar, salvarExtensao }: VozProps) {
+export function Voz({ ferramentaInicial, afinadorAtivo, sustentacaoAtiva, extensaoAtiva, trilhaAtiva, extensao, registrar, salvarExtensao }: VozProps) {
   const foco = useRef<HTMLHeadingElement>(null)
-  const [escolhida, definirEscolhida] = useState('afinador')
+  const [escolhida, definirEscolhida] = useState(ferramentaInicial ?? 'afinador')
   const ferramentas = [
     { id: 'afinador', nome: 'Afinador', ativa: afinadorAtivo },
     { id: 'sustentar', nome: 'Sustente a nota', ativa: sustentacaoAtiva },

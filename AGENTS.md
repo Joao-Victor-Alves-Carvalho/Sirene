@@ -10,7 +10,8 @@ Atualize esta seção em cada PR.
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `src/main.tsx`, `src/App.tsx` | Entrada, navegação, estado e tema |
+| `src/main.tsx`, `src/App.tsx` | Entrada, navegação com atalhos de prática, estado e tema |
+| `src/screens/Inicio.tsx`, `src/lib/sessaoInicio.ts`, `src/lib/mapaHabilidades.ts` | Boas-vindas, sessão sugerida e relato qualitativo de habilidades |
 | `src/screens/`, `src/estilos.css` | Telas, layout, temas, foco e movimento reduzido |
 | `src/lib/usarAtualizacao.ts` | Instalação automática de versões sem interromper a sessão em uso |
 | `src/lib/progresso.ts`, `src/lib/aparelho.ts` | Salvamento, backup mesclável e UUID da instalação |
