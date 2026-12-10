@@ -1,3 +1,4 @@
+import { prepararEscolha } from '../lib/variarEscolha'
 import type { Habilidade, Licao } from './modelo'
 
 function repetidos(ids: readonly string[]): string[] {
@@ -21,8 +22,10 @@ export function validarConteudo(habilidades: readonly Habilidade[], licoes: read
     for (const pratica of licao.praticas) {
       if (pratica.depoisDe?.some((id) => !idsHabilidades.has(id))) erros.push(`Pré-requisito sem habilidade cadastrada: ${pratica.id}`)
       if (!idsHabilidades.has(pratica.habilidade)) erros.push(`Prática sem habilidade cadastrada: ${pratica.id}`)
-      if (pratica.tipo === 'escolha' && !pratica.opcoes.includes(pratica.resposta)) {
-        erros.push(`Resposta ausente nas opções: ${pratica.id}`)
+      if (pratica.tipo === 'escolha') {
+        const { opcoes, resposta } = prepararEscolha(pratica, 0)
+        if (!opcoes.includes(resposta)) erros.push(`Resposta ausente nas opções: ${pratica.id}`)
+        if (new Set(opcoes).size !== opcoes.length) erros.push(`Opções repetidas: ${pratica.id}`)
       }
     }
   }
