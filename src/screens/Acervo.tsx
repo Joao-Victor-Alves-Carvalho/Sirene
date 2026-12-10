@@ -11,6 +11,7 @@ import { FerramentasAcervo } from './FerramentasAcervo'
 
 interface Propriedades {
   visivel: boolean
+  pausarParaVoz: boolean
   reprodutorNovo: boolean
   compartilhamentoAtivo: boolean
   ferramentasAtivas: boolean
@@ -24,7 +25,7 @@ const errosCompartilhamento: Record<string, string> = {
   falhou: 'Não foi possível receber os áudios. Compartilhe de novo ou selecione os arquivos no Acervo.',
 }
 
-export function Acervo({ visivel, reprodutorNovo, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
+export function Acervo({ visivel, pausarParaVoz, reprodutorNovo, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
   const [faixas, definirFaixas] = useState<Faixa[]>([])
   const [situacao, definirSituacao] = useState<'lendo' | 'pronto' | 'falhou'>('lendo')
   const [ocupado, definirOcupado] = useState(false)
@@ -43,6 +44,11 @@ export function Acervo({ visivel, reprodutorNovo, compartilhamentoAtivo, ferrame
     definirFaixas((lista) => lista.map((item) => item.id === atualizada.id ? atualizada : item))
   }, [])
   const player = useReproducao(faixas, ferramentasAtivas, reprodutorNovo, receberDetalhes)
+  const { pausar, tocando, carregando } = player
+  useEffect(() => {
+    if (pausarParaVoz && (tocando || carregando)) pausar()
+  }, [pausarParaVoz, pausar, tocando, carregando])
+
   const primeiraFaixa = faixas[0]
   const bytes = faixas.reduce((total, faixa) => total + faixa.bytes, 0)
 
