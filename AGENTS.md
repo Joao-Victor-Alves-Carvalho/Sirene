@@ -24,7 +24,7 @@ Atualize esta seção em cada PR.
 | `src/screens/ImportarPartitura.tsx`, `src/lib/leituraPartitura.worker.ts`, `src/lib/repertorioLocal.ts` | Seletor de partituras, leitura offline e armazenamento no aparelho |
 | `src/lib/importarMidi.ts`, `src/lib/importarMusicXml.ts`, `src/lib/partituraImportada.ts` | Leitura de MIDI e MusicXML e montagem dos trechos em comum |
 | `src/lib/pitch.ts`, `src/lib/usarMicrofoneNotas.ts` | Detecção monofônica local e entrada por microfone |
-| `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx` | Trilha de Estudo, prática, revisões e pauta SVG |
+| `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx`, `src/content/revisao.ts` | Trilha de Estudo, pauta SVG, domínio por lição e revisões |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/screens/ReprodutorAcervo.tsx` | Biblioteca, player, fila visível e minirreprodutor |

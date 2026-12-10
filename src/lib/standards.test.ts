@@ -124,6 +124,12 @@ describe('Padrões do Sirène', () => {
     expect(melodia(brilha, 1).at(-1)).toMatchObject({ nota: 60, pulso: 6, duracao: 2 })
   })
 
+  it('preserva o foco de teclado sem contorno em alvos de foco programático', () => {
+    const estilos = readFileSync(new URL('../estilos.css', import.meta.url), 'utf8')
+    expect(estilos).toContain(':focus-visible:not([tabindex="-1"]) { outline:')
+    expect(estilos).toContain('[tabindex="-1"]:focus { outline: none; }')
+  })
+
   it('mantém o teclado USB como beta desligável', () => {
     expect(recursosBeta.find(({ id }) => id === 'teclado-midi')).toMatchObject({ ligadoPorPadrao: true })
   })

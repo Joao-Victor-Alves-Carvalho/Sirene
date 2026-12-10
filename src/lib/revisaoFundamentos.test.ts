@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { licoesFundamentos } from '../content/fundamentos'
-import { praticasDisponiveis, selecionarRevisao } from '../content/revisao'
+import { praticasDisponiveis, resumoDaLicao, selecionarRevisao } from '../content/revisao'
 import type { IdHabilidade, Tentativa } from './aprendizado'
 
 const DIA = 86_400_000
@@ -30,4 +30,16 @@ describe('Revisões de Fundamentos', () => {
     expect(revisao?.licao.id).toBe('intervalos')
     expect(revisao?.praticas.map(({ habilidade }) => habilidade)).toEqual(['ouvido.intervalo.5j'])
   })
+})
+
+it('resume o domínio da lição e indica revisão no prazo', () => {
+  const licao = licoesFundamentos.find(({ id }) => id === 'som-e-notas')!
+  const habilidade = 'teoria.notas'
+  const primeiras = [tentativa(habilidade, 1, 20)]
+  const firmando = [...primeiras, tentativa(habilidade, 2, 21)]
+  const completas = [...firmando, ...[5, 12, 26].map((dia, i) => tentativa(habilidade, dia, i + 22))]
+  expect(resumoDaLicao(licao, [], DIA)).toEqual({ nivel: 'Ainda não praticada', revisaoDisponivel: false })
+  expect(resumoDaLicao(licao, primeiras, 2 * DIA)).toEqual({ nivel: 'Em prática', revisaoDisponivel: true })
+  expect(resumoDaLicao(licao, firmando, 4 * DIA)).toEqual({ nivel: 'Em consolidação', revisaoDisponivel: false })
+  expect(resumoDaLicao(licao, completas, 26 * DIA)).toEqual({ nivel: 'Bem consolidada', revisaoDisponivel: false })
 })
