@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Tentativa } from '../lib/aprendizado'
+import type { ExtensaoVocal } from '../lib/exerciciosVoz'
+import { DescobrirExtensao, SustentarNota } from './PraticasVoz'
 import { nomeNotaMidi } from '../lib/entradaNotas'
 import { medirAfinacao } from '../lib/pitch'
 import { usarMicrofonePitch } from '../lib/usarMicrofonePitch'
@@ -6,13 +9,10 @@ import { usarMicrofonePitch } from '../lib/usarMicrofonePitch'
 const numero = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const desvio = new Intl.NumberFormat('pt-BR', { signDisplay: 'exceptZero', maximumFractionDigits: 0 })
 
-export function Voz() {
+function Afinador() {
   const [frequencia, definirFrequencia] = useState<number>()
-  const foco = useRef<HTMLHeadingElement>(null)
   const microfone = usarMicrofonePitch(definirFrequencia, true)
   const leitura = frequencia === undefined ? undefined : medirAfinacao(frequencia)
-
-  useEffect(() => foco.current?.focus(), [])
 
   function desligar() {
     microfone.desligar()
@@ -20,12 +20,8 @@ export function Voz() {
   }
 
   return (
-    <>
-      <h1 ref={foco} tabIndex={-1}>Voz <small className="beta">beta</small></h1>
       <section className="painel" aria-labelledby="titulo-afinador">
         <h2 id="titulo-afinador">Afinador</h2>
-        <p>O Sirène pede acesso ao microfone para medir uma nota por vez. O som é analisado no aparelho. Ao entrar em Voz, o Acervo pausa para você poder cantar ou tocar em silêncio ao redor.</p>
-        <p>Aqueça a voz e cante sem forçar. Pare se sentir dor ou rouquidão. Esta prática não substitui um professor de canto.</p>
         <div className="acoes">
           {microfone.situacao === 'ouvindo' || microfone.situacao === 'pedindo'
             ? <button type="button" onClick={desligar}>Desligar microfone</button>
@@ -50,6 +46,45 @@ export function Voz() {
           </div>
         )}
       </section>
+  )
+}
+
+interface VozProps {
+  afinadorAtivo: boolean
+  sustentacaoAtiva: boolean
+  extensaoAtiva: boolean
+  extensao?: ExtensaoVocal
+  registrar: (tentativa: Tentativa) => void
+  salvarExtensao: (extensao: ExtensaoVocal) => void
+}
+
+export function Voz({ afinadorAtivo, sustentacaoAtiva, extensaoAtiva, extensao, registrar, salvarExtensao }: VozProps) {
+  const foco = useRef<HTMLHeadingElement>(null)
+  const [escolhida, definirEscolhida] = useState('afinador')
+  const ferramentas = [
+    { id: 'afinador', nome: 'Afinador', ativa: afinadorAtivo },
+    { id: 'sustentar', nome: 'Sustente a nota', ativa: sustentacaoAtiva },
+    { id: 'extensao', nome: 'Extensão vocal', ativa: extensaoAtiva },
+  ].filter(({ ativa }) => ativa)
+  const atual = ferramentas.find(({ id }) => id === escolhida)?.id ?? ferramentas[0]?.id
+
+  useEffect(() => foco.current?.focus(), [])
+
+  return (
+    <>
+      <h1 ref={foco} tabIndex={-1}>Voz <small className="beta">beta</small></h1>
+      <div className="painel">
+        <p>O Sirène pede acesso ao microfone para medir uma nota por vez. O som é analisado no aparelho. Ao entrar em Voz, o Acervo pausa.</p>
+        <p>Aqueça a voz e cante sem forçar. Pare se sentir dor ou rouquidão. Esta prática não substitui um professor de canto.</p>
+        {ferramentas.length > 1 && <div className="acoes" role="group" aria-label="Ferramentas de Voz">
+          {ferramentas.map(({ id, nome }) => (
+            <button key={id} type="button" aria-pressed={atual === id} onClick={() => definirEscolhida(id)}>{nome}</button>
+          ))}
+        </div>}
+      </div>
+      {atual === 'afinador' && <Afinador />}
+      {atual === 'sustentar' && <SustentarNota extensao={extensao} registrar={registrar} />}
+      {atual === 'extensao' && <DescobrirExtensao extensao={extensao} salvar={salvarExtensao} />}
     </>
   )
 }

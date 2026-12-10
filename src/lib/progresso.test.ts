@@ -11,7 +11,7 @@ describe('Progresso', () => {
     }
     expect(normalizeProgress(antigo)).toEqual({
       ...antigo,
-      versao: 2,
+      versao: 3,
       tentativas: [],
       ajustes: { ...antigo.ajustes, betas: {} },
     })
@@ -19,7 +19,7 @@ describe('Progresso', () => {
 
   it('recupera preferências padrão e conserva ajustes desconhecidos', () => {
     expect(normalizeProgress({ versao: 2, ajustes: { tema: 'outro', betas: { escuta: false } } })).toEqual({
-      versao: 2,
+      versao: 3,
       habilidades: {},
       tentativas: [],
       ajustes: { tema: 'sistema', betas: { escuta: false } },
