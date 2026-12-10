@@ -9,6 +9,7 @@ import { Estudo } from './screens/Estudo'
 import { EmPreparo } from './screens/EmPreparo'
 import { Inicio } from './screens/Inicio'
 import { Tocar } from './screens/Tocar'
+import { Voz } from './screens/Voz'
 
 const paginas = [
   { id: 'inicio', nome: 'Início', icone: 'M3 11l9-8 9 8v9H3z M9 20v-6h6v6' },
@@ -32,6 +33,7 @@ export function App() {
   const estudoAtivo = betaAtivo('estudo-fundamentos', dados.ajustes.betas)
   const tocarAtivo = betaAtivo('modo-tocar', dados.ajustes.betas)
   const cascataAtiva = betaAtivo('modo-cascata', dados.ajustes.betas)
+  const afinadorAtivo = betaAtivo('afinador-voz', dados.ajustes.betas)
   const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
   const entrada = usarEntradaNotas(midiAtivo)
   const versaoInstalada = usarAtualizacao()
@@ -92,7 +94,7 @@ export function App() {
           Sirène
         </a>
       </header>
-      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || (pagina === 'tocar' && tocarAtivo) || (pagina === 'estudo' && estudoAtivo) || undefined}>
+      <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || (pagina === 'tocar' && tocarAtivo) || (pagina === 'estudo' && estudoAtivo) || (pagina === 'voz' && afinadorAtivo) || undefined}>
         <p role="status" className={versaoInstalada ? 'aviso-versao' : 'somente-leitor'}>
           {versaoInstalada ? 'Nova versão instalada' : ''}
         </p>
@@ -113,9 +115,9 @@ export function App() {
           <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva} importarPartituraAtivo={betaAtivo('repertorio-midi', dados.ajustes.betas)} pedirPersistencia={protegerDados}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
         ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
-        {pagina === 'voz' && <EmPreparo titulo="Voz" texto="Em preparo. Antes de cantar, aqueça a voz, evite forçar e pare se sentir dor ou rouquidão. A prática aqui não substitui um professor de canto." />}
+        {pagina === 'voz' && (afinadorAtivo ? <Voz /> : <EmPreparo titulo="Voz" texto="O afinador pode ser ligado em Ajustes." />)}
         {acervoAtivo
-          ? <Acervo reprodutorNovo={betaAtivo('acervo-reprodutor', dados.ajustes.betas)} compartilhamentoAtivo={betaAtivo('acervo-compartilhar', dados.ajustes.betas)} ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
+          ? <Acervo reprodutorNovo={betaAtivo('acervo-reprodutor', dados.ajustes.betas)} compartilhamentoAtivo={betaAtivo('acervo-compartilhar', dados.ajustes.betas)} ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pausarParaVoz={pagina === 'voz' && afinadorAtivo} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
           : pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="O Acervo está desligado. Você pode ligá-lo em Ajustes." />}
         {pagina === 'ajustes' && (
           <>

@@ -1,78 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { detectarPitch, frequenciaParaMidi } from './pitch'
+import { useCallback, useRef } from 'react'
+import { frequenciaParaMidi } from './pitch'
 import type { EventoNota } from './entradaNotas'
+import { usarMicrofonePitch } from './usarMicrofonePitch'
 
 export function usarMicrofoneNotas(emitir: (nota: number, tipo: EventoNota['tipo']) => void, permitido: boolean) {
-  const [situacao, definirSituacao] = useState<'desligado' | 'pedindo' | 'ouvindo' | 'falhou'>('desligado')
-  const sessao = useRef<() => void>(undefined)
-  const pedido = useRef(0)
+  const estado = useRef<{ atual?: number; anterior?: number; iguais: number }>({ iguais: 0 })
 
-  const desligar = useCallback(() => {
-    pedido.current += 1
-    sessao.current?.()
-    sessao.current = undefined
-    definirSituacao('desligado')
-  }, [])
+  const receber = useCallback((frequencia: number | undefined) => {
+    const atual = estado.current
+    const nota = frequencia === undefined ? undefined : frequenciaParaMidi(frequencia)
+    atual.iguais = nota === atual.anterior ? atual.iguais + 1 : 1
+    atual.anterior = nota
+    if (atual.iguais < 2 || nota === atual.atual) return
 
-  useEffect(() => {
-    if (!permitido) desligar()
-    return desligar
-  }, [permitido, desligar])
+    if (atual.atual !== undefined) emitir(atual.atual, 'soltar')
+    atual.atual = nota
+    if (nota !== undefined) emitir(nota, 'pressionar')
+  }, [emitir])
 
-  async function ligar() {
-    if (!permitido || situacao === 'pedindo' || situacao === 'ouvindo') return
+  const soltar = useCallback(() => {
+    if (estado.current.atual !== undefined) emitir(estado.current.atual, 'soltar')
+    estado.current = { iguais: 0 }
+  }, [emitir])
 
-    const numero = ++pedido.current
-    definirSituacao('pedindo')
-    let audio: AudioContext | undefined
-    let stream: MediaStream | undefined
-    try {
-      audio = new AudioContext()
-      const retomada = audio.resume()
-      // Registra a rejeição enquanto a solicitação nativa de permissão está aberta.
-      void retomada.catch(() => {})
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      await retomada
-      if (numero !== pedido.current) {
-        stream.getTracks().forEach((trilha) => trilha.stop())
-        await audio.close()
-        return
-      }
-      const mic = audio.createMediaStreamSource(stream)
-      const analise = audio.createAnalyser()
-      analise.fftSize = 4096
-      mic.connect(analise)
-      const amostras = new Float32Array(4096)
-      let atual: number | undefined
-      let anterior: number | undefined
-      let iguais = 0
-      const taxa = audio.sampleRate
-      const intervalo = window.setInterval(() => {
-        analise.getFloatTimeDomainData(amostras)
-        const frequencia = detectarPitch(amostras, taxa)
-        const nota = frequencia ? frequenciaParaMidi(frequencia) : undefined
-        iguais = nota === anterior ? iguais + 1 : 1
-        anterior = nota
-        if (iguais < 2 || nota === atual) return
-
-        if (atual !== undefined) emitir(atual, 'soltar')
-        atual = nota
-        if (atual !== undefined) emitir(atual, 'pressionar')
-      }, 45)
-      sessao.current = () => {
-        window.clearInterval(intervalo)
-        mic.disconnect()
-        if (atual !== undefined) emitir(atual, 'soltar')
-        stream?.getTracks().forEach((trilha) => trilha.stop())
-        void audio?.close().catch(() => {})
-      }
-      definirSituacao('ouvindo')
-    } catch {
-      stream?.getTracks().forEach((trilha) => trilha.stop())
-      void audio?.close().catch(() => {})
-      if (numero === pedido.current) definirSituacao('falhou')
-    }
-  }
-
-  return { situacao, ligar, desligar }
+  return usarMicrofonePitch(receber, permitido, soltar)
 }

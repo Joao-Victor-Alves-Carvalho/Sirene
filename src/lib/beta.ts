@@ -10,6 +10,7 @@ export const recursosBeta: readonly RecursoBeta[] = [
   { id: 'repertorio-midi', nome: 'Importar partituras no modo Tocar', ligadoPorPadrao: true },
   { id: 'modo-cascata', nome: 'Visualização Cascata', ligadoPorPadrao: true },
   { id: 'estudo-fundamentos', nome: 'Trilha Fundamentos', ligadoPorPadrao: true },
+  { id: 'afinador-voz', nome: 'Afinador de Voz', ligadoPorPadrao: true },
   { id: 'teclado-midi', nome: 'Teclado MIDI', ligadoPorPadrao: true },
   { id: 'acervo-compartilhar', nome: 'Receber áudios pelo menu Compartilhar', ligadoPorPadrao: true },
   { id: 'acervo-reprodutor', nome: 'Novo reprodutor do Acervo', ligadoPorPadrao: true },

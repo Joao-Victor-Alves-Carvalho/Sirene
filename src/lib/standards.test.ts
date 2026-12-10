@@ -130,6 +130,10 @@ describe('Padrões do Sirène', () => {
     expect(estilos).toContain('[tabindex="-1"]:focus { outline: none; }')
   })
 
+  it('oferece o afinador de Voz como beta independente do Tocar', () => {
+    expect(recursosBeta.find(({ id }) => id === 'afinador-voz')).toMatchObject({ ligadoPorPadrao: true })
+  })
+
   it('mantém o teclado USB como beta desligável', () => {
     expect(recursosBeta.find(({ id }) => id === 'teclado-midi')).toMatchObject({ ligadoPorPadrao: true })
   })

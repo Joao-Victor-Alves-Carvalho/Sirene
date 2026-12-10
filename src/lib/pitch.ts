@@ -1,3 +1,5 @@
+import { frequenciaMidi } from './sintese'
+
 export function detectarPitch(amostras: Float32Array, taxa: number): number | undefined {
   const passo = 2
   const menorAtraso = Math.max(2, Math.floor(taxa / passo / 1200))
@@ -34,4 +36,11 @@ export function detectarPitch(amostras: Float32Array, taxa: number): number | un
 
 export function frequenciaParaMidi(frequencia: number): number {
   return Math.round(69 + 12 * Math.log2(frequencia / 440))
+}
+
+export function medirAfinacao(frequencia: number) {
+  if (!Number.isFinite(frequencia) || frequencia <= 0) return
+  const nota = frequenciaParaMidi(frequencia)
+  if (nota < 0 || nota > 127) return
+  return { frequencia, nota, cents: 1200 * Math.log2(frequencia / frequenciaMidi(nota)) }
 }
