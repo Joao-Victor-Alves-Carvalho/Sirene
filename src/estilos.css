@@ -43,8 +43,8 @@ h2 { font-size: 2rem; }
 p { line-height: 1.55; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--destaque); outline-offset: 3px; }
-#conteudo:focus { outline: none; }
+:focus-visible:not([tabindex="-1"]) { outline: 3px solid var(--destaque); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
 output { display: block; }
 
 .aplicativo {
@@ -340,6 +340,14 @@ input[type='text'] {
 }
 
 .lista-licoes button { width: 100%; text-align: left; }
+.resumo-licao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .75rem;
+  padding: .25rem .7rem 0;
+  font-size: .85rem;
+}
+.revisao-disponivel { color: var(--destaque); font-weight: 600; }
 .estudo-voltar { justify-self: start; }
 .pauta { width: min(100%, 22rem); height: auto; }
 .toque-ritmo { width: 100%; min-height: 64px; touch-action: manipulation; }

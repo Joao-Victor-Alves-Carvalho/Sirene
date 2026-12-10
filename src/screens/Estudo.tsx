@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { modalidadePratica, praticasDisponiveis, selecionarRevisao } from '../content/revisao'
+import { modalidadePratica, praticasDisponiveis, resumoDaLicao, selecionarRevisao } from '../content/revisao'
 import { licoesFundamentos } from '../content/fundamentos'
 import type { ExemploSonoro, Licao, Pratica } from '../content/modelo'
 import { criarTentativa } from '../lib/aparelho'
@@ -171,7 +171,8 @@ export function Estudo({ ativo, tocarAtivo, dados, entrada, registrar }: Proprie
   const [sessao, definirSessao] = useState<{ licao: Licao; praticas: Pratica[]; etapa: 'leitura' | 'pratica'; indice: number }>()
   const [concluida, definirConcluida] = useState(false)
   const foco = useRef<HTMLHeadingElement>(null)
-  const revisao = ativo && !sessao ? selecionarRevisao(licoesFundamentos, dados.tentativas, Date.now()) : undefined
+  const agora = Date.now()
+  const revisao = ativo && !sessao ? selecionarRevisao(licoesFundamentos, dados.tentativas, agora) : undefined
 
   useEffect(() => {
     if (!ativo) return
@@ -191,14 +192,22 @@ export function Estudo({ ativo, tocarAtivo, dados, entrada, registrar }: Proprie
             Revisar {revisao.licao.titulo}
           </button>}
           <ol className="lista-licoes">
-            {licoesFundamentos.map((licao) => (
-              <li key={licao.id}>
-                <button type="button" onClick={() => {
-                  definirConcluida(false)
-                  definirSessao({ licao, praticas: praticasDisponiveis(licao, dados.tentativas), etapa: 'leitura', indice: 0 })
-                }}>{licao.titulo}</button>
-              </li>
-            ))}
+            {licoesFundamentos.map((licao) => {
+              const resumo = resumoDaLicao(licao, dados.tentativas, agora)
+              const idResumo = `resumo-${licao.id}`
+              return (
+                <li key={licao.id}>
+                  <button type="button" aria-describedby={idResumo} onClick={() => {
+                    definirConcluida(false)
+                    definirSessao({ licao, praticas: praticasDisponiveis(licao, dados.tentativas), etapa: 'leitura', indice: 0 })
+                  }}>{licao.titulo}</button>
+                  <div id={idResumo} className="resumo-licao">
+                    <span>{resumo.nivel}</span>
+                    {resumo.revisaoDisponivel && <span className="revisao-disponivel">Revisão disponível</span>}
+                  </div>
+                </li>
+              )
+            })}
           </ol>
         </section>
       </>
