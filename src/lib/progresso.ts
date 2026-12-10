@@ -1,13 +1,16 @@
 import { unirTentativas, type Tentativa } from './aprendizado'
 
+import { normalizarExtensaoVocal, type ExtensaoVocal } from './exerciciosVoz'
+
 export const CHAVE_PROGRESSO = 'sirene.progress'
-const VERSAO_PROGRESSO = 2
+const VERSAO_PROGRESSO = 3
 export type Tema = 'sistema' | 'claro' | 'escuro'
 
 export interface Progresso extends Record<string, unknown> {
   versao: number
   habilidades: Record<string, unknown>
   tentativas: readonly Tentativa[]
+  extensaoVocal?: ExtensaoVocal
   ajustes: Record<string, unknown> & {
     tema: Tema
     betas: Record<string, unknown>
@@ -30,12 +33,14 @@ export function normalizeProgress(valor: unknown): Progresso {
   const dados = registro(valor) ?? {}
   const ajustes = registro(dados.ajustes) ?? {}
   const { tema } = ajustes
+  const extensaoVocal = normalizarExtensaoVocal(dados.extensaoVocal)
 
   return {
     ...dados,
     versao: normalizarVersao(dados.versao),
     habilidades: registro(dados.habilidades) ?? {},
     tentativas: unirTentativas(dados.tentativas),
+    extensaoVocal,
     ajustes: {
       ...ajustes,
       tema: tema === 'claro' || tema === 'escuro' ? tema : 'sistema',
@@ -69,6 +74,7 @@ export function mergeProgress(a: unknown, b: unknown): Progresso {
     habilidades,
     ajustes,
     tentativas: unirTentativas(atual.tentativas, backup.tentativas),
+    extensaoVocal: normalizarExtensaoVocal(atual.extensaoVocal) ?? normalizarExtensaoVocal(backup.extensaoVocal),
   })
 }
 

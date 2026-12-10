@@ -669,3 +669,5 @@ input[type='text'] {
   overflow-wrap: anywhere;
 }
 .afinador meter { width: 100%; height: 1rem; }
+
+[aria-label="Ferramentas de Voz"] button[aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
