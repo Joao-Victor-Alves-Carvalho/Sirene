@@ -36,7 +36,8 @@ export function App() {
   const afinadorAtivo = betaAtivo('afinador-voz', dados.ajustes.betas)
   const sustentacaoAtiva = betaAtivo('voz-sustentar', dados.ajustes.betas)
   const extensaoAtiva = betaAtivo('voz-extensao', dados.ajustes.betas)
-  const vozAtiva = afinadorAtivo || sustentacaoAtiva || extensaoAtiva
+  const trilhaVozAtiva = betaAtivo('voz-trilha', dados.ajustes.betas)
+  const vozAtiva = afinadorAtivo || sustentacaoAtiva || extensaoAtiva || trilhaVozAtiva
   const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
   const entrada = usarEntradaNotas(midiAtivo)
   const versaoInstalada = usarAtualizacao()
@@ -119,7 +120,7 @@ export function App() {
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
         ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'voz' && (vozAtiva ? (
-          <Voz afinadorAtivo={afinadorAtivo} sustentacaoAtiva={sustentacaoAtiva} extensaoAtiva={extensaoAtiva} extensao={dados.extensaoVocal}
+          <Voz afinadorAtivo={afinadorAtivo} sustentacaoAtiva={sustentacaoAtiva} extensaoAtiva={extensaoAtiva} trilhaAtiva={trilhaVozAtiva} extensao={dados.extensaoVocal}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))}
             salvarExtensao={(extensao) => atualizar((atual) => ({ ...atual, extensaoVocal: extensao }))} />
         ) : <EmPreparo titulo="Voz" texto="As ferramentas de Voz podem ser ligadas em Ajustes." />)}

@@ -13,6 +13,7 @@ export const recursosBeta: readonly RecursoBeta[] = [
   { id: 'afinador-voz', nome: 'Afinador de Voz', ligadoPorPadrao: true },
   { id: 'voz-sustentar', nome: 'Sustente a nota', ligadoPorPadrao: true },
   { id: 'voz-extensao', nome: 'Extensão vocal', ligadoPorPadrao: true },
+  { id: 'voz-trilha', nome: 'Trilha de Voz', ligadoPorPadrao: true },
   { id: 'teclado-midi', nome: 'Teclado MIDI', ligadoPorPadrao: true },
   { id: 'acervo-compartilhar', nome: 'Receber áudios pelo menu Compartilhar', ligadoPorPadrao: true },
   { id: 'acervo-reprodutor', nome: 'Novo reprodutor do Acervo', ligadoPorPadrao: true },

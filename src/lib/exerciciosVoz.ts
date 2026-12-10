@@ -1,3 +1,4 @@
+import type { AquecimentoVocal } from '../content/trilhaVoz'
 import { frequenciaParaMidi } from './pitch'
 import { frequenciaMidi } from './sintese'
 
@@ -44,4 +45,14 @@ export function estimarExtremoConfortavel(amostras: readonly (number | undefined
   if (nota < 0 || nota > 127) return
   const proximas = medirDesvios(frequencias, nota).filter((desvio) => Math.abs(desvio) <= 55)
   if (proximas.length >= 0.75 * frequencias.length) return nota
+}
+
+export function notasDeAquecimento(exercicio: AquecimentoVocal, extensao: ExtensaoVocal = { grave: 55, aguda: 69 }): number[] {
+  const { grave, aguda } = extensao
+  const base = Math.max(grave, Math.min(aguda - 7, Math.round((grave + aguda - 7) / 2)))
+  const subida = [0, 2, 4, 5, 7].map((passo) => base + passo).filter((nota) => nota <= aguda)
+  if (exercicio === 'labios') return [...subida.slice(0, 3), ...subida.slice(0, 2).reverse()]
+  const topo = subida.at(-1) ?? base
+  if (exercicio === 'sirene') return [base, topo, base]
+  return [...subida, ...subida.slice(0, -1).reverse()]
 }

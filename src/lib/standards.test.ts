@@ -4,6 +4,7 @@ import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamento
 import { validarConteudo } from '../content/validar'
 import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
 import { formatosPartitura, identificarFormatoPartitura } from './partituraImportada'
+import { trilhaVoz } from '../content/trilhaVoz'
 import { repertorioTocar } from '../content/repertorioTocar'
 import { reconhecerAcorde } from './entradaNotas'
 import { recursosBeta } from './beta'
@@ -134,6 +135,15 @@ describe('Padrões do Sirène', () => {
     for (const voz of ['afinador-voz', 'voz-sustentar', 'voz-extensao']) {
       expect(recursosBeta.find(({ id }) => id === voz)).toMatchObject({ ligadoPorPadrao: true })
     }
+  })
+
+  it('oferece aquecimentos com referência e orientação de saúde na Trilha de Voz beta', () => {
+    expect(recursosBeta.find(({ id }) => id === 'voz-trilha')?.ligadoPorPadrao).toBe(true)
+    expect(new Set(trilhaVoz.map(({ id }) => id)).size).toBe(trilhaVoz.length)
+    expect(trilhaVoz.flatMap(({ exercicio }) => exercicio ?? [])).toEqual(['sirene', 'labios', 'escala'])
+    const saude = trilhaVoz.find(({ id }) => id === 'saude')?.texto
+    expect(saude).toMatch(/Pare se aparecer dor ou rouquidão/)
+    expect(saude).toMatch(/professor de canto/)
   })
 
   it('mantém o teclado USB como beta desligável', () => {

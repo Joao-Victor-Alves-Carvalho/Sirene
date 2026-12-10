@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Tentativa } from '../lib/aprendizado'
 import type { ExtensaoVocal } from '../lib/exerciciosVoz'
 import { DescobrirExtensao, SustentarNota } from './PraticasVoz'
+import { TrilhaVoz } from './TrilhaVoz'
 import { nomeNotaMidi } from '../lib/entradaNotas'
 import { medirAfinacao } from '../lib/pitch'
 import { usarMicrofonePitch } from '../lib/usarMicrofonePitch'
@@ -53,18 +54,20 @@ interface VozProps {
   afinadorAtivo: boolean
   sustentacaoAtiva: boolean
   extensaoAtiva: boolean
+  trilhaAtiva: boolean
   extensao?: ExtensaoVocal
   registrar: (tentativa: Tentativa) => void
   salvarExtensao: (extensao: ExtensaoVocal) => void
 }
 
-export function Voz({ afinadorAtivo, sustentacaoAtiva, extensaoAtiva, extensao, registrar, salvarExtensao }: VozProps) {
+export function Voz({ afinadorAtivo, sustentacaoAtiva, extensaoAtiva, trilhaAtiva, extensao, registrar, salvarExtensao }: VozProps) {
   const foco = useRef<HTMLHeadingElement>(null)
   const [escolhida, definirEscolhida] = useState('afinador')
   const ferramentas = [
     { id: 'afinador', nome: 'Afinador', ativa: afinadorAtivo },
     { id: 'sustentar', nome: 'Sustente a nota', ativa: sustentacaoAtiva },
     { id: 'extensao', nome: 'Extensão vocal', ativa: extensaoAtiva },
+    { id: 'trilha', nome: 'Aquecimento e cuidados', ativa: trilhaAtiva },
   ].filter(({ ativa }) => ativa)
   const atual = ferramentas.find(({ id }) => id === escolhida)?.id ?? ferramentas[0]?.id
 
@@ -74,7 +77,7 @@ export function Voz({ afinadorAtivo, sustentacaoAtiva, extensaoAtiva, extensao, 
     <>
       <h1 ref={foco} tabIndex={-1}>Voz <small className="beta">beta</small></h1>
       <div className="painel">
-        <p>O Sirène pede acesso ao microfone para medir uma nota por vez. O som é analisado no aparelho. Ao entrar em Voz, o Acervo pausa.</p>
+        <p>Afinador, sustentação e medição de extensão pedem acesso ao microfone para ouvir uma nota por vez. O som é analisado no aparelho. Ao entrar em Voz, o Acervo pausa.</p>
         <p>Aqueça a voz e cante sem forçar. Pare se sentir dor ou rouquidão. Esta prática não substitui um professor de canto.</p>
         {ferramentas.length > 1 && <div className="acoes" role="group" aria-label="Ferramentas de Voz">
           {ferramentas.map(({ id, nome }) => (
@@ -84,6 +87,7 @@ export function Voz({ afinadorAtivo, sustentacaoAtiva, extensaoAtiva, extensao, 
       </div>
       {atual === 'afinador' && <Afinador />}
       {atual === 'sustentar' && <SustentarNota extensao={extensao} registrar={registrar} />}
+      {atual === 'trilha' && <TrilhaVoz extensao={extensao} abrirAfinador={afinadorAtivo ? () => definirEscolhida('afinador') : undefined} />}
       {atual === 'extensao' && <DescobrirExtensao extensao={extensao} salvar={salvarExtensao} />}
     </>
   )
