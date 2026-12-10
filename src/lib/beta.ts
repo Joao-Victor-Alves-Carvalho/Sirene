@@ -5,6 +5,7 @@ interface RecursoBeta {
 }
 
 export const recursosBeta: readonly RecursoBeta[] = [
+  { id: 'inicio-guiado', nome: 'Sessão e habilidades no Início', ligadoPorPadrao: true },
   { id: 'acervo', nome: 'Acervo', ligadoPorPadrao: true },
   { id: 'modo-tocar', nome: 'Modo Tocar', ligadoPorPadrao: true },
   { id: 'repertorio-midi', nome: 'Importar partituras no modo Tocar', ligadoPorPadrao: true },

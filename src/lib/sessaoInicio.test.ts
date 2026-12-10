@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import { repertorioTocar } from '../content/repertorioTocar'
+import { montarMapa } from './mapaHabilidades'
+import { montarSessao } from './sessaoInicio'
+import type { Tentativa } from './aprendizado'
+
+const DIA = 86_400_000
+const recursos = { estudo: true, sustentacao: true, trilhaVoz: true, tocar: true, acervo: true }
+
+function tentativa(dados: Partial<Tentativa> & Pick<Tentativa, 'habilidade'>, identificador = 1): Tentativa {
+  return {
+    id: `00000000-0000-4000-8000-${String(identificador).padStart(12, '0')}`,
+    aparelhoId: '00000000-1000-4000-8000-000000000001',
+    em: 0, resultado: 'acerto', fonte: 'tela', modalidade: 'reconhecer', ...dados,
+  }
+}
+
+describe('Início guiado', () => {
+  it('mistura revisão vencida, nova lição e Voz em sete minutos', () => {
+    const etapas = montarSessao([tentativa({ habilidade: 'teoria.notas' })], 2 * DIA, recursos)
+    expect(etapas.map(({ destino }) => destino)).toEqual(['#estudo/revisar', '#estudo/pauta-e-clave-de-sol', '#voz/sustentar'])
+    expect(etapas.reduce((total, etapa) => total + etapa.minutos, 0)).toBe(7)
+  })
+
+  it('respeita recursos desligados e mantém uma prática alternativa', () => {
+    expect(montarSessao([], DIA, { ...recursos, estudo: false, sustentacao: false }).map(({ destino }) => destino))
+      .toEqual(['#voz/trilha', '#tocar'])
+  })
+
+  it('considera reconhecimento, execução e visuais de Tocar em históricos separados', () => {
+    const habilidade = repertorioTocar[0].trechos[0].habilidade
+    const dados = [
+      tentativa({ habilidade: 'teoria.pauta' }, 1),
+      tentativa({ habilidade, visualizacao: 'cascata', modalidade: 'executar' }, 2),
+    ]
+    const mapa = montarMapa(dados, DIA, { estudo: true, sustentacao: true, musicas: repertorioTocar, cascata: true })
+    const pauta = mapa[0].entradas.find(({ id }) => id === 'teoria.pauta')
+    expect(pauta?.linhas).toEqual([
+      { nome: 'Reconhece', nivel: 'Em prática', revisao: true },
+      { nome: 'Executa', nivel: 'Ainda não praticada', revisao: false },
+    ])
+    const tocar = mapa[2].entradas.find(({ id }) => id === habilidade)
+    expect(tocar?.linhas.map(({ nome, nivel }) => [nome, nivel])).toEqual([
+      ['Toca com Cascata', 'Em prática'],
+      ['Lê na Pauta', 'Ainda não praticada'],
+      ['Pauta e Cascata juntas', 'Ainda não praticada'],
+    ])
+  })
+})

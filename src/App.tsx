@@ -19,17 +19,22 @@ const paginas = [
   { id: 'ajustes', nome: 'Ajustes', icone: 'M3 6h18 M3 12h18 M3 18h18 M8 3v6 M16 9v6 M10 15v6' },
 ] as const
 
-function paginaAtual() {
-  if (window.location.hash === '#tocar') return 'tocar'
-  return paginas.find(({ id }) => `#${id}` === window.location.hash)?.id ?? 'inicio'
+function paginaAtual(rota: string) {
+  const nome = rota.split('/')[0]
+  if (nome === '#tocar') return 'tocar'
+  return paginas.find(({ id }) => `#${id}` === nome)?.id ?? 'inicio'
 }
 
 export function App() {
-  const [pagina, definirPagina] = useState(paginaAtual)
+  const [rota, definirRota] = useState(() => window.location.hash)
+  const pagina = paginaAtual(rota)
+  const destino = rota.split('/')[1]
   const [salvamento, definirSalvamento] = useState(() => ({ ...carregarProgresso(), alterado: false }))
   const [espaco, definirEspaco] = useState<'pendente' | 'concedido' | 'negado'>('pendente')
   const dados = salvamento.dados
   const acervoAtivo = betaAtivo('acervo', dados.ajustes.betas)
+  const inicioGuiado = betaAtivo('inicio-guiado', dados.ajustes.betas)
+  const importarPartituraAtivo = betaAtivo('repertorio-midi', dados.ajustes.betas)
   const estudoAtivo = betaAtivo('estudo-fundamentos', dados.ajustes.betas)
   const tocarAtivo = betaAtivo('modo-tocar', dados.ajustes.betas)
   const cascataAtiva = betaAtivo('modo-cascata', dados.ajustes.betas)
@@ -43,7 +48,7 @@ export function App() {
   const versaoInstalada = usarAtualizacao()
 
   useEffect(() => {
-    const mudarPagina = () => definirPagina(paginaAtual())
+    const mudarPagina = () => definirRota(window.location.hash)
     window.addEventListener('hashchange', mudarPagina)
     return () => window.removeEventListener('hashchange', mudarPagina)
   }, [])
@@ -103,10 +108,12 @@ export function App() {
           {versaoInstalada ? 'Nova versão instalada' : ''}
         </p>
         {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
-        {pagina === 'inicio' && <Inicio />}
+        {pagina === 'inicio' && <Inicio guiado={inicioGuiado} dados={dados} estudo={estudoAtivo} tocar={tocarAtivo}
+          importarAtivo={importarPartituraAtivo} cascata={cascataAtiva} sustentacao={sustentacaoAtiva} trilhaVoz={trilhaVozAtiva}
+          acervo={acervoAtivo} acolher={() => atualizar((atual) => ({ ...atual, ajustes: { ...atual.ajustes, boasVindasVistas: true } }))} />}
         {estudoAtivo ? (
           <div className="estudo-tela" hidden={pagina !== 'estudo'}>
-            <Estudo ativo={pagina === 'estudo'} tocarAtivo={tocarAtivo} dados={dados} entrada={entrada}
+            <Estudo ativo={pagina === 'estudo'} destino={pagina === 'estudo' ? destino : undefined} tocarAtivo={tocarAtivo} dados={dados} entrada={entrada}
               registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
           </div>
         ) : pagina === 'estudo' && (
@@ -116,11 +123,11 @@ export function App() {
           </>
         )}
         {pagina === 'tocar' && (tocarAtivo ? (
-          <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva} importarPartituraAtivo={betaAtivo('repertorio-midi', dados.ajustes.betas)} pedirPersistencia={protegerDados}
+          <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva} importarPartituraAtivo={importarPartituraAtivo} pedirPersistencia={protegerDados}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
         ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'voz' && (vozAtiva ? (
-          <Voz afinadorAtivo={afinadorAtivo} sustentacaoAtiva={sustentacaoAtiva} extensaoAtiva={extensaoAtiva} trilhaAtiva={trilhaVozAtiva} extensao={dados.extensaoVocal}
+          <Voz key={rota} ferramentaInicial={destino} afinadorAtivo={afinadorAtivo} sustentacaoAtiva={sustentacaoAtiva} extensaoAtiva={extensaoAtiva} trilhaAtiva={trilhaVozAtiva} extensao={dados.extensaoVocal}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))}
             salvarExtensao={(extensao) => atualizar((atual) => ({ ...atual, extensaoVocal: extensao }))} />
         ) : <EmPreparo titulo="Voz" texto="As ferramentas de Voz podem ser ligadas em Ajustes." />)}

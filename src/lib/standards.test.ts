@@ -146,6 +146,10 @@ describe('Padrões do Sirène', () => {
     expect(saude).toMatch(/professor de canto/)
   })
 
+  it('liga a sessão e o mapa de habilidades do Início por padrão como beta', () => {
+    expect(recursosBeta.find(({ id }) => id === 'inicio-guiado')).toMatchObject({ ligadoPorPadrao: true })
+  })
+
   it('mantém o teclado USB como beta desligável', () => {
     expect(recursosBeta.find(({ id }) => id === 'teclado-midi')).toMatchObject({ ligadoPorPadrao: true })
   })
