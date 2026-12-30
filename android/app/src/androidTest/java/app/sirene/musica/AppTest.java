@@ -21,6 +21,7 @@ import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
@@ -28,6 +29,7 @@ import java.nio.ByteOrder;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.After;
 import org.junit.Before;
@@ -92,12 +94,11 @@ public class AppTest {
     public void praticaEmTelaCheiaESaiPeloGestoDeVoltar() throws Exception {
         js("location.hash = 'tocar'");
         esperar("document.querySelector('.area-tocar .acao-principal') !== null");
-        js("document.querySelector('.area-tocar .acao-principal').click()");
+        tocar("document.querySelector('.area-tocar .acao-principal')");
         esperar("document.querySelector('.tela-cheia') !== null");
         esperar("document.querySelector('.tela-cheia').innerText.includes('Toque a próxima nota.')");
         SystemClock.sleep(800);
         fotografar("pratica");
-        // Sem as barras do sistema, o primeiro gesto pode só trazê-las de volta.
         aparelho.pressBack();
         esperar("document.querySelector('.tela-cheia') === null && location.hash === '#tocar'");
     }
@@ -174,10 +175,10 @@ public class AppTest {
         js("location.hash = 'ajustes'");
         String botao = "[...document.querySelectorAll('button')].find((b) => b.textContent === 'Exportar backup')";
         esperar(botao + " !== undefined");
-        js(botao + ".click()");
-        UiObject2 salvar = aparelho.wait(Until.findObject(By.text(Pattern.compile("save|salvar", Pattern.CASE_INSENSITIVE))), 15_000);
+        tocar(botao);
+        UiObject2 salvar = aparelho.wait(Until.findObject(By.text(Pattern.compile("save|salvar", Pattern.CASE_INSENSITIVE))), 30_000);
         fotografar("salvar-backup");
-        assertNotNull("O seletor de arquivos não abriu.", salvar);
+        assertNotNull("O seletor de arquivos não abriu. " + textosNaTela(), salvar);
         salvar.click();
         esperar("document.body.innerText.includes('Backup salvo.')");
     }
@@ -235,6 +236,28 @@ public class AppTest {
         );
         assertTrue("A página não respondeu: " + expressao, pronto.await(15, TimeUnit.SECONDS));
         return resposta.get();
+    }
+
+    /** Toca de verdade na tela. O Chromium trata cliques feitos por script como se ninguém tivesse tocado. */
+    private void tocar(String elemento) throws Exception {
+        js(elemento + ".scrollIntoView({ block: 'center', behavior: 'instant' })");
+        SystemClock.sleep(500);
+        String[] ponto = js(
+            "(() => { const r = " + elemento + ".getBoundingClientRect();" +
+            " return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio].join(' ') })()"
+        ).replace("\"", "").split(" ");
+        int[] lugar = new int[2];
+        tela.onActivity((atividade) -> atividade.getBridge().getWebView().getLocationOnScreen(lugar));
+        aparelho.click(lugar[0] + (int) Double.parseDouble(ponto[0]), lugar[1] + (int) Double.parseDouble(ponto[1]));
+    }
+
+    private String textosNaTela() throws Exception {
+        ByteArrayOutputStream janela = new ByteArrayOutputStream();
+        aparelho.dumpWindowHierarchy(janela);
+        StringBuilder textos = new StringBuilder(aparelho.getCurrentPackageName()).append(':');
+        Matcher achados = Pattern.compile(" (?:text|content-desc)=\"([^\"]+)\"").matcher(janela.toString("UTF-8"));
+        while (achados.find()) textos.append(' ').append(achados.group(1)).append(" |");
+        return textos.toString();
     }
 
     private void fotografar(String nome) {
