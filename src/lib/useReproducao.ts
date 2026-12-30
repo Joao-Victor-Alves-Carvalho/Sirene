@@ -3,7 +3,7 @@ import { comandosMidia, type AcoesMidia } from './controlesMidia'
 import { obterAudio, salvarDetalhesFaixa, type Faixa } from './biblioteca'
 import { alternarRepeticao, embaralharFila, inserirAseguir, organizarFila, vizinhasNaFila, type Repeticao } from './filaReproducao'
 import { caminhoCapaSirene, lerDetalhesAudio } from './metadadosAudio'
-import { sessaoMidia } from './sessaoMidia'
+import { criarMetadados, sessaoMidia } from './sessaoMidia'
 import { destinoDoLoop, DURACAO_MINIMA_LOOP, marcarFimLoop, type Trecho } from './loop'
 
 export function useReproducao(
@@ -268,10 +268,10 @@ export function useReproducao(
 
   useEffect(() => {
     const sessao = sessaoMidia
-    if (!sessao || !agora || typeof MediaMetadata !== 'function') return
+    if (!sessao || !agora) return
 
     try {
-      sessao.metadata = new MediaMetadata({
+      sessao.metadata = criarMetadados({
         title: agora.titulo,
         artist: agora.artista ?? 'Sirène',
         album: agora.album ?? 'Acervo do Sirène',
@@ -279,7 +279,7 @@ export function useReproducao(
       })
     } catch {
       // Alguns navegadores limitam o formato da capa fornecida ao sistema.
-      sessao.metadata = new MediaMetadata({
+      sessao.metadata = criarMetadados({
         title: agora.titulo, artist: agora.artista ?? 'Sirène',
         artwork: [{ src: new URL(caminhoCapaSirene, document.baseURI).href }],
       })

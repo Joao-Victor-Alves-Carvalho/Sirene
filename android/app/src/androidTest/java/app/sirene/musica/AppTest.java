@@ -112,6 +112,8 @@ public class AppTest {
         js("document.querySelector('.selecionar-faixa').click()");
         esperar("document.querySelector('audio').currentTime > 0.5");
         aguardar("serviço de reprodução", () -> ServicoReproducao.atual != null && ServicoReproducao.estado.tocando);
+        assertTrue(ServicoReproducao.estado.titulo, ServicoReproducao.estado.titulo.contains("sirene-teste"));
+        aguardar("capa na notificação", () -> ServicoReproducao.capa != null);
         assertEquals(1, contexto.getSystemService(NotificationManager.class).getActiveNotifications().length);
         fotografar("acervo-tocando");
         aparelho.openNotification();

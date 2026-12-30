@@ -93,6 +93,13 @@ export function criarSessaoAndroid(plugin: PluginReproducao, { agora, prepararCa
   }
 }
 
+/** A WebView do Android também não tem a classe MediaMetadata, e a sessão nativa só precisa dos campos. */
+export function criarMetadados(dados: MediaMetadataInit): MediaMetadata {
+  return typeof MediaMetadata === 'function'
+    ? new MediaMetadata(dados)
+    : { title: '', artist: '', album: '', artwork: [], ...dados } as MediaMetadata
+}
+
 async function reduzirCapa(endereco: string): Promise<string> {
   const lado = 512
   const imagem = await createImageBitmap(await (await fetch(endereco)).blob())
@@ -107,4 +114,4 @@ async function reduzirCapa(endereco: string): Promise<string> {
 
 export const sessaoMidia: SessaoMidia | undefined = noAndroid
   ? criarSessaoAndroid(reproducaoNativa, { agora: () => performance.now(), prepararCapa: reduzirCapa })
-  : typeof navigator === 'undefined' ? undefined : navigator.mediaSession
+  : typeof MediaMetadata === 'function' ? navigator.mediaSession : undefined

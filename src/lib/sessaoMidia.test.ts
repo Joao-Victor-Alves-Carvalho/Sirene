@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ComandoReproducao } from './nativo'
-import { criarSessaoAndroid } from './sessaoMidia'
+import { criarMetadados, criarSessaoAndroid } from './sessaoMidia'
 
 const espera = () => new Promise((pronto) => setTimeout(pronto))
-const faixa = (title: string, src = 'capa.webp') => ({ title, artist: 'Eu', album: 'Acervo', artwork: [{ src }] }) as unknown as MediaMetadata
+const faixa = (title: string, src = 'capa.webp') => // O Node, como a WebView, não tem MediaMetadata.
+  criarMetadados({ title, artist: 'Eu', album: 'Acervo', artwork: [{ src }] })
 
 function montar() {
   let tempo = 0

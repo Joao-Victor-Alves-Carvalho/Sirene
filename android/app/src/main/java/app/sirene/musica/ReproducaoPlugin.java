@@ -82,6 +82,7 @@ public class ReproducaoPlugin extends Plugin {
     }
 
     private static void encerrarServico() {
+        ServicoReproducao.estado = null;
         if (ServicoReproducao.atual != null) ServicoReproducao.atual.encerrar();
     }
 

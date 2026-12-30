@@ -113,7 +113,11 @@ public class ServicoReproducao extends Service {
     public int onStartCommand(Intent pedido, int opcoes, int numero) {
         String acao = pedido == null ? null : pedido.getAction();
         if (acao != null) enviar(acao, -1);
+        // Um pedido novo pode chegar à mesma instância logo depois de ela decidir parar.
+        atual = this;
+        // O Android exige a notificação depois de cada início, mesmo quando a música já acabou.
         aplicar();
+        if (estado == null) encerrar();
         return START_NOT_STICKY;
     }
 
