@@ -199,4 +199,26 @@ describe('Padrões do Sirène', () => {
       expect(recurso.ligadoPorPadrao, recurso.id).toBe(true)
     }
   })
+
+  it('mantém a identidade do app Android, de que dependem os dados e as atualizações', () => {
+    const config = JSON.parse(readFileSync(new URL('../../capacitor.config.json', import.meta.url), 'utf8'))
+    expect(config).toMatchObject({ appId: 'app.sirene.musica', webDir: 'dist-android' })
+    expect(config.server?.hostname ?? 'localhost').toBe('localhost')
+    expect(config.server?.androidScheme ?? 'https').toBe('https')
+    const gradle = readFileSync(new URL('../../android/app/build.gradle', import.meta.url), 'utf8')
+    expect(gradle).toMatch(/applicationId ['"]app\.sirene\.musica['"]/)
+  })
+
+  it('mantém a chave de assinatura fora do repositório', () => {
+    const ignorados = readFileSync(new URL('../../.gitignore', import.meta.url), 'utf8').split('\n')
+    expect(ignorados).toEqual(expect.arrayContaining(['*.jks', '*.keystore']))
+    const workflow = readFileSync(new URL('../../.github/workflows/android.yml', import.meta.url), 'utf8')
+    expect(workflow).toContain('secrets.SIRENE_KEYSTORE_SENHA')
+  })
+
+  it('liga por padrão os betas de tablet, progressões e Caderno', () => {
+    for (const beta of ['layout-tablet', 'tocar-progressoes', 'caderno']) {
+      expect(recursosBeta.find(({ id }) => id === beta)?.ligadoPorPadrao).toBe(true)
+    }
+  })
 })

@@ -4,11 +4,17 @@ import { prepararTexto } from '../lib/cifras'
 
 const ordenar = (folhas: FolhaCaderno[]) => [...folhas].sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'))
 
-function Folha({ folha, voltar, editar, salvarTom, excluir }: {
+function descreverTom(tom: number) {
+  if (tom === 0) return 'Tom original'
+  const semitons = tom > 6 ? 12 - tom : tom
+  return `${tom > 6 ? '−' : '+'}${semitons} ${semitons === 1 ? 'semitom' : 'semitons'}`
+}
+
+function Folha({ folha, voltar, editar, mudarTom, excluir }: {
   folha: FolhaCaderno
   voltar: () => void
   editar: () => void
-  salvarTom: (tom: number) => void
+  mudarTom: (semitons: number) => void
   excluir: () => void
 }) {
   const [tamanho, definirTamanho] = useState(1.15)
@@ -45,9 +51,9 @@ function Folha({ folha, voltar, editar, salvarTom, excluir }: {
       <h1 ref={titulo} tabIndex={-1}>{folha.titulo}</h1>
       <div className="painel ferramentas-caderno">
         {temCifra && <div className="acoes" role="group" aria-label="Tom">
-          <button type="button" aria-label="Baixar meio tom" onClick={() => salvarTom((folha.tom + 11) % 12)}>−</button>
-          <output>{folha.tom === 0 ? 'Tom original' : `${folha.tom > 6 ? `−${12 - folha.tom}` : `+${folha.tom}`} semitons`}</output>
-          <button type="button" aria-label="Subir meio tom" onClick={() => salvarTom((folha.tom + 1) % 12)}>+</button>
+          <button type="button" aria-label="Baixar meio tom" onClick={() => mudarTom(11)}>−</button>
+          <output>{descreverTom(folha.tom)}</output>
+          <button type="button" aria-label="Subir meio tom" onClick={() => mudarTom(1)}>+</button>
           <button type="button" aria-pressed={bemol} onClick={() => definirBemol(!bemol)}>Usar bemóis</button>
         </div>}
         <div className="acoes" role="group" aria-label="Leitura">
@@ -79,6 +85,8 @@ export function Caderno() {
   const [rascunho, definirRascunho] = useState<Pick<FolhaCaderno, 'titulo' | 'texto'> & { id?: string }>()
   const [aviso, definirAviso] = useState('')
   const folha = folhas.find(({ id }) => id === aberta)
+  const atuais = useRef(folhas)
+  useEffect(() => { atuais.current = folhas }, [folhas])
 
   useEffect(() => {
     let ativo = true
@@ -99,6 +107,16 @@ export function Caderno() {
       definirAviso('Não foi possível salvar. Confira o espaço do aparelho e tente de novo.')
       return false
     }
+  }
+
+  // A tela muda antes de gravar, para dois toques seguidos somarem dois semitons.
+  function mudarTom(id: string, semitons: number) {
+    const atual = atuais.current.find((item) => item.id === id)
+    if (!atual) return
+    const nova = { ...atual, tom: (atual.tom + semitons) % 12 }
+    atuais.current = atuais.current.map((item) => item.id === id ? nova : item)
+    definirFolhas(atuais.current)
+    void guardarFolha(nova).catch(() => definirAviso('Não foi possível guardar o tom escolhido.'))
   }
 
   async function salvar(evento: FormEvent) {
@@ -150,7 +168,7 @@ export function Caderno() {
       {retorno}
       <Folha key={folha.id} folha={folha} voltar={() => definirAberta(undefined)}
         editar={() => definirRascunho({ id: folha.id, titulo: folha.titulo, texto: folha.texto })}
-        salvarTom={(tom) => void guardar({ ...folha, tom })} excluir={() => void excluir(folha.id)} />
+        mudarTom={(semitons) => mudarTom(folha.id, semitons)} excluir={() => void excluir(folha.id)} />
     </>
   )
 

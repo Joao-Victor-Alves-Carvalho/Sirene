@@ -53,6 +53,17 @@ O microfone oferece detecção monofônica no aparelho. Use a mão direita nos t
 
 - **Ode à Alegria.** Tema da Nona Sinfonia de Ludwig van Beethoven, publicada em 1826. O acervo consultado identifica partituras de domínio público. [IMSLP — Nona Sinfonia](https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van))
 - **Brilha, brilha, estrelinha.** Melodia tradicional francesa do século XVIII, documentada no tema das variações K. 265 de Mozart. A fonte lista as partituras de domínio público. [IMSLP — Ah, vous dirai-je maman](https://imslp.org/wiki/12_Variations_on_%22Ah%2C_vous_dirai-je_maman%22%2C_K.265%2F300e_(Mozart%2C_Wolfgang_Amadeus))
+- **Frère Jacques.** Melodia francesa do século XVIII, presente em manuscritos da década de 1770. [IMSLP — Frère Jacques](https://imslp.org/wiki/Fr%C3%A8re_Jacques_(Rameau%2C_Jean-Philippe))
+- **Noite feliz.** Melodia de Franz Xaver Gruber, de 1818. [IMSLP — Stille Nacht](https://imslp.org/wiki/Stille_Nacht,_heilige_Nacht,_H.145_(Gruber,_Franz_Xaver))
+- **Minueto em Sol.** Christian Petzold, copiado no caderno de Anna Magdalena Bach em 1725. [IMSLP — BWV Anh. 114](https://imslp.org/wiki/Minuet_in_G_major,_BWV_Anh.114_(Pezold,_Christian))
+- **Cânone em Ré.** Johann Pachelbel, século XVII. [IMSLP — P. 37](https://imslp.org/wiki/Canon_and_Gigue_in_D_major,_P.37_(Pachelbel,_Johann))
+- **Für Elise.** Ludwig van Beethoven, publicada em 1867. [IMSLP — WoO 59](https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van))
+
+As progressões I–IV–V–I, I–V–vi–IV e ii–V–I são exercícios gerados pelo app em Dó, Sol e Fá, em blocos e arpejos. Cada tom e formato é uma habilidade com revisão própria.
+
+## Etapa 6 — App Android e tablet
+
+O APK abre o mesmo app da web, com o Galaxy Tab S6 Lite como referência. Os plugins próprios cobrem o que a WebView não oferece: teclado MIDI USB sem pedido de permissão, reprodução com a tela apagada e controles na tela bloqueada, arquivos recebidos por Compartilhar ou Abrir com, backup pelo seletor do sistema e tela acesa durante a prática. No tablet, a navegação fica na lateral e a prática ocupa a tela inteira.
 
 ## Histórico de decisões
 
@@ -80,3 +91,7 @@ O microfone oferece detecção monofônica no aparelho. Use a mão direita nos t
 - **Sustentação e extensão vocal.** As tentativas de sustentação usam uma referência tocada antes da escuta e registram apenas resultados observáveis. O retorno é qualitativo. A extensão confortável é medida em duas notas separadas, pode ser confirmada e fica no progresso e no backup. Na mesclagem, uma extensão já salva no aparelho tem prioridade. As referências ficam próximas do centro da faixa salva.
 - **Trilha de Voz.** Os guias cobrem respiração, postura, aquecimento, afinação e saúde vocal. Sirene, vibração de lábios e escala soam com referências geradas no aparelho e adaptadas à extensão vocal salva. A trilha é beta e pode ser usada sem abrir o microfone.
 - **Início guiado.** A primeira abertura oferece pontos de partida. Uma sessão curta combina a revisão mais antiga, a próxima lição com prática inédita e uma atividade de voz quando habilitada. O mapa separa reconhecimento de execução e mantém resultados próprios à Pauta e à Cascata. As descrições indicam domínio e revisão sem usar pontos ou percentuais.
+- **App Android com Capacitor.** O João pediu um APK para o tablet. O Capacitor reaproveita todo o app da web e mantém o PWA nos celulares. A versão 8 acompanha o Node 22 do projeto. Os plugins são próprios e pequenos porque os existentes não juntam MIDI, segundo plano e arquivos do jeito que o Sirène precisa.
+- **Dados do app Android.** O APK e o PWA guardam dados separados no mesmo aparelho. O backup JSON leva o progresso de um para o outro. A assinatura do APK precisa ser sempre a mesma, porque o Android só atualiza por cima quando ela confere.
+- **Atualização do APK.** Ajustes consulta a versão publicada no GitHub só quando o João pede, e a instalação passa pelo Android.
+- **Caderno.** Letras e cifras coladas pelo João ficam no IndexedDB do aparelho e fora do backup. A transposição muda só as linhas formadas por acordes.
