@@ -13,6 +13,7 @@ import android.media.session.MediaController;
 import android.net.Uri;
 import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.view.WindowInsets;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -69,6 +70,22 @@ public class AppTest {
                 assertEquals(pagina, "true", js("document.documentElement.scrollWidth <= innerWidth"));
             }
         }
+    }
+
+    @Test
+    public void mantemOCabecalhoForaDaBarraDeStatus() throws Exception {
+        double margem = Double.parseDouble(js(
+            "(() => { const e = document.createElement('div'); e.style.paddingTop = 'env(safe-area-inset-top)'; document.body.append(e);" +
+            " const m = parseFloat(getComputedStyle(e).paddingTop) * devicePixelRatio; e.remove(); return m })()"
+        ));
+        tela.onActivity((atividade) -> {
+            WindowInsets bordas = atividade.getWindow().getDecorView().getRootWindowInsets();
+            int barra = bordas.getInsets(WindowInsets.Type.statusBars()).top;
+            int[] lugar = new int[2];
+            atividade.getBridge().getWebView().getLocationInWindow(lugar);
+            assertTrue("barra " + barra + ", página " + lugar[1] + ", margem " + margem, lugar[1] + margem >= barra - 1);
+            assertTrue("A margem foi aplicada duas vezes.", lugar[1] + margem <= barra * 1.5 + 1);
+        });
     }
 
     @Test
