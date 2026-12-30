@@ -74,23 +74,25 @@ public class MidiPlugin extends Plugin {
     private void abrir(MidiDeviceInfo aparelho) {
         if (aparelho.getOutputPortCount() == 0 || abertos.containsKey(aparelho.getId())) return;
 
-        midi.openDevice(
-            aparelho,
-            (conexao) -> {
-                if (conexao == null) return;
-                if (!ligado || abertos.containsKey(aparelho.getId())) {
-                    fechar(conexao);
-                    return;
-                }
-                abertos.put(aparelho.getId(), conexao);
-                for (int porta = 0; porta < aparelho.getOutputPortCount(); porta++) {
-                    MidiOutputPort saida = conexao.openOutputPort(porta);
-                    if (saida != null) saida.connect(new Leitor(aparelho.getId() + "." + porta));
-                }
-                avisar();
-            },
-            principal
-        );
+        try {
+            midi.openDevice(aparelho, (conexao) -> escutar(aparelho, conexao), principal);
+        } catch (IllegalArgumentException | SecurityException falha) {
+            // O teclado saiu entre o aviso e a abertura, como num cabo com mau contato. Ao voltar, há novo aviso.
+        }
+    }
+
+    private void escutar(MidiDeviceInfo aparelho, MidiDevice conexao) {
+        if (conexao == null) return;
+        if (!ligado || abertos.containsKey(aparelho.getId())) {
+            fechar(conexao);
+            return;
+        }
+        abertos.put(aparelho.getId(), conexao);
+        for (int porta = 0; porta < aparelho.getOutputPortCount(); porta++) {
+            MidiOutputPort saida = conexao.openOutputPort(porta);
+            if (saida != null) saida.connect(new Leitor(aparelho.getId() + "." + porta));
+        }
+        avisar();
     }
 
     private void encerrar() {
