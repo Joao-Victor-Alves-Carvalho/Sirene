@@ -10,4 +10,7 @@ adb install -g apk/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 saida=$(adb shell am instrument -w app.sirene.musica.teste.test/androidx.test.runner.AndroidJUnitRunner | tee telas/resultado.txt)
 adb pull /sdcard/Android/data/app.sirene.musica.teste/files/telas/. telas/ || true
 echo "$saida"
-grep -q '^OK (' <<< "$saida"
+if ! grep -q '^OK (' <<< "$saida"; then
+  adb logcat -d -b crash | tail -60
+  exit 1
+fi
