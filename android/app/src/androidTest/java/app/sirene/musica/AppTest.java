@@ -215,7 +215,9 @@ public class AppTest {
         while (!condicao.vale()) {
             if (SystemClock.uptimeMillis() > limite) {
                 fotografar("falha-" + SystemClock.uptimeMillis());
-                throw new AssertionError("Não aconteceu: " + nome);
+                throw new AssertionError("Não aconteceu: " + nome + "\nPágina: " +
+                    js("[location.hash, history.length, JSON.stringify(history.state), document.visibilityState].join(' ')") +
+                    "\nTela: " + textosNaTela());
             }
             SystemClock.sleep(150);
         }
