@@ -1,0 +1,56 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// A versão do APK acompanha o package.json.
+def versao = new JsonSlurper().parse(rootProject.file('../package.json')).version as String
+def (maior, menor, correcao) = versao.tokenize('-+')[0].tokenize('.')*.toInteger()
+def cofre = System.getenv('SIRENE_KEYSTORE')
+
+android {
+    namespace = "app.sirene.musica"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "app.sirene.musica"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode maior * 1000000 + menor * 1000 + correcao
+        versionName versao
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        if (cofre) {
+            sirene {
+                storeFile file(cofre)
+                storePassword System.getenv('SIRENE_KEYSTORE_SENHA')
+                keyAlias 'sirene'
+                keyPassword System.getenv('SIRENE_KEYSTORE_SENHA')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            // Instala ao lado da versão assinada, sem tocar nos dados dela.
+            applicationIdSuffix ".teste"
+        }
+        release {
+            minifyEnabled false
+            if (cofre) signingConfig signingConfigs.sirene
+        }
+    }
+    lint {
+        textReport true
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.uiautomator:uiautomator:2.3.0"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

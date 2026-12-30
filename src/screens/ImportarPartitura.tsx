@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { MusicaTocar } from '../content/repertorioTocar'
 import { formatosPartitura, montarMusicaImportada, sugerirMaosPartitura, type ArquivoPartitura, type MaosImportadas, type PistaImportada } from '../lib/partituraImportada'
 import type { RespostaLeituraPartitura } from '../lib/leituraPartitura.worker'
+import { noAndroid } from '../lib/nativo'
 import { guardarMusicaLocal } from '../lib/repertorioLocal'
 
 interface Preparacao {
@@ -11,18 +12,24 @@ interface Preparacao {
 }
 
 interface Propriedades {
+  recebida?: File
+  aoAbrirRecebida: () => void
   aoImportar: (musica: MusicaTocar) => void
   pedirPersistencia: () => Promise<void>
 }
+
+// O seletor do Android não conhece .musicxml nem .mxl e deixaria esses arquivos desativados.
+const tiposAceitos = noAndroid ? '*/*' : formatosPartitura.join(',')
 
 function opcaoPista({ id, nome, notas }: PistaImportada) {
   return <option value={id} key={id}>{nome} · {notas.length} {notas.length === 1 ? 'nota' : 'notas'}</option>
 }
 
-export function ImportarPartitura({ aoImportar, pedirPersistencia }: Propriedades) {
+export function ImportarPartitura({ recebida, aoAbrirRecebida, aoImportar, pedirPersistencia }: Propriedades) {
   const [preparacao, definirPreparacao] = useState<Preparacao>()
   const [ocupado, definirOcupado] = useState(false)
   const [aviso, definirAviso] = useState('')
+  const [aberto, definirAberto] = useState(false)
   const cancelarLeitura = useRef<() => void>(undefined)
 
   useEffect(() => () => cancelarLeitura.current?.(), [])
@@ -30,7 +37,11 @@ export function ImportarPartitura({ aoImportar, pedirPersistencia }: Propriedade
   function selecionar(evento: ChangeEvent<HTMLInputElement>) {
     const arquivo = evento.currentTarget.files?.[0]
     evento.currentTarget.value = ''
-    if (!arquivo) return
+    if (arquivo) ler(arquivo)
+  }
+
+  function ler(arquivo: File) {
+    cancelarLeitura.current?.()
     definirPreparacao(undefined)
     definirAviso('')
     if (arquivo.size > 2_000_000) {
@@ -76,6 +87,13 @@ export function ImportarPartitura({ aoImportar, pedirPersistencia }: Propriedade
     }
   }
 
+  const abrirRecebida = useEffectEvent((arquivo: File) => {
+    definirAberto(true)
+    ler(arquivo)
+    aoAbrirRecebida()
+  })
+  useEffect(() => { if (recebida) abrirRecebida(recebida) }, [recebida])
+
   async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     if (!preparacao || !preparacao.titulo.trim()) return
@@ -97,12 +115,12 @@ export function ImportarPartitura({ aoImportar, pedirPersistencia }: Propriedade
   }
 
   return (
-    <details className="painel importar-partitura">
+    <details className="painel importar-partitura" open={aberto} onToggle={(evento) => definirAberto(evento.currentTarget.open)}>
       <summary>Importar partitura <small className="beta">beta</small></summary>
       <div className="importar-partitura-conteudo">
         <p>Toque na Cascata ou na Pauta com arquivos MusicXML (.musicxml, .mxl, .xml) ou MIDI (.mid, .midi). A partitura fica neste aparelho.</p>
         <label className="campo">Arquivo de partitura
-          <input type="file" accept={formatosPartitura.join(',')} disabled={ocupado} onChange={selecionar} />
+          <input type="file" accept={tiposAceitos} disabled={ocupado} onChange={selecionar} />
         </label>
         {preparacao && (
           <form className="importar-partitura-conteudo" onSubmit={(evento) => void salvar(evento)}>

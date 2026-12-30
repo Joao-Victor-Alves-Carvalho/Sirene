@@ -5,11 +5,13 @@ import {
   listarArquivosCompartilhados, listarFaixas, renomearFaixa, type Faixa,
 } from '../lib/biblioteca'
 import { formatosAudio, prepararArquivoAudio } from '../lib/formatosAudio'
+import { noAndroid } from '../lib/nativo'
 import { useReproducao } from '../lib/useReproducao'
 import { Minirreprodutor, ReprodutorAcervo } from './ReprodutorAcervo'
 import { FerramentasAcervo } from './FerramentasAcervo'
 
 interface Propriedades {
+  loteRecebido: number
   visivel: boolean
   pausarParaVoz: boolean
   reprodutorNovo: boolean
@@ -25,7 +27,7 @@ const errosCompartilhamento: Record<string, string> = {
   falhou: 'Não foi possível receber os áudios. Compartilhe de novo ou selecione os arquivos no Acervo.',
 }
 
-export function Acervo({ visivel, pausarParaVoz, reprodutorNovo, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
+export function Acervo({ loteRecebido, visivel, pausarParaVoz, reprodutorNovo, compartilhamentoAtivo, ferramentasAtivas, pedirPersistencia, persistenciaNegada }: Propriedades) {
   const [faixas, definirFaixas] = useState<Faixa[]>([])
   const [situacao, definirSituacao] = useState<'lendo' | 'pronto' | 'falhou'>('lendo')
   const [ocupado, definirOcupado] = useState(false)
@@ -86,7 +88,7 @@ export function Acervo({ visivel, pausarParaVoz, reprodutorNovo, compartilhament
       },
     )
     return () => { ativo = false }
-  }, [visivel, compartilhamentoAtivo, situacao, buscarCompartilhados])
+  }, [visivel, compartilhamentoAtivo, situacao, buscarCompartilhados, loteRecebido])
 
   const importarArquivos = useCallback(async (
     entradas: readonly { id?: string; arquivo: File }[],
@@ -232,7 +234,7 @@ export function Acervo({ visivel, pausarParaVoz, reprodutorNovo, compartilhament
           </label>
         </details>
         {compartilhamentoAtivo && <p>
-          No Android com o Sirène instalado, você também pode selecionar uma música no gerenciador de arquivos e usar <strong>Compartilhar → Sirène</strong> <small className="beta">beta</small>.
+          {noAndroid ? 'Você' : 'No Android com o Sirène instalado, você'} também pode selecionar uma música no gerenciador de arquivos e usar <strong>Compartilhar → Sirène</strong> <small className="beta">beta</small>.
         </p>}
         {!compartilhamentoAtivo && retornoCompartilhamento === 'recebido' && <p role="status">
           Áudios recebidos. Ative o recebimento em Ajustes para importá-los.
@@ -252,7 +254,7 @@ export function Acervo({ visivel, pausarParaVoz, reprodutorNovo, compartilhament
             }}>Tentar abrir o Acervo novamente</button>
           </>
         )}
-        {persistenciaNegada && <p role="status">O navegador não concedeu armazenamento persistente. No iPhone, o sistema pode apagar dados após um período sem uso.</p>}
+        {persistenciaNegada && !noAndroid && <p role="status">O navegador não concedeu armazenamento persistente. No iPhone, o sistema pode apagar dados após um período sem uso.</p>}
         <output className="mensagem-acervo">{mensagem}</output>
       </section>
 

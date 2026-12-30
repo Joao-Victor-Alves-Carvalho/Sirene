@@ -1,0 +1,120 @@
+name: Android
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build:android
+      - name: Compilar o APK de teste
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-de-teste
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            android/app/build/reports/lint-results-debug.txt
+          if-no-files-found: error
+
+  emulador:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-de-teste
+          path: apk
+      - name: Liberar a aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Testar no emulador com a tela do Galaxy Tab S6 Lite
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/testar-no-emulador.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas-do-tablet
+          path: telas
+
+  publicar:
+    # A publicação espera a chave de assinatura nos secrets do repositório.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: emulador
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CHAVE: ${{ secrets.SIRENE_KEYSTORE_BASE64 }}
+      SIRENE_KEYSTORE_SENHA: ${{ secrets.SIRENE_KEYSTORE_SENHA }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: versao
+        run: |
+          versao="v$(node -p "require('./package.json').version")"
+          echo "nome=$versao" >> "$GITHUB_OUTPUT"
+          if [ -z "$CHAVE" ]; then
+            echo "::warning::Sem SIRENE_KEYSTORE_BASE64 nos secrets, o APK assinado não foi publicado."
+            echo "publicar=nao" >> "$GITHUB_OUTPUT"
+          elif gh release view "$versao" > /dev/null 2>&1; then
+            echo "publicar=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "publicar=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.versao.outputs.publicar == 'sim'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: steps.versao.outputs.publicar == 'sim'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Assinar e publicar
+        if: steps.versao.outputs.publicar == 'sim'
+        run: |
+          npm ci
+          npm run build:android
+          export SIRENE_KEYSTORE="$RUNNER_TEMP/sirene.jks"
+          printf '%s' "$CHAVE" | base64 --decode > "$SIRENE_KEYSTORE"
+          (cd android && ./gradlew --no-daemon :app:assembleRelease)
+          rm "$SIRENE_KEYSTORE"
+          cp android/app/build/outputs/apk/release/app-release.apk sirene.apk
+          gh release create "${{ steps.versao.outputs.nome }}" sirene.apk --title "Sirène ${{ steps.versao.outputs.nome }}" --generate-notes

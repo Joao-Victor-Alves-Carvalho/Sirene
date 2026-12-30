@@ -1,7 +1,9 @@
 import { useState, type ChangeEvent } from 'react'
 import { betaAtivo, recursosBeta } from '../lib/beta'
+import { noAndroid, sistemaNativo } from '../lib/nativo'
 import { importarProgresso, mergeProgress, type Progresso, type Tema } from '../lib/progresso'
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
+import { SobreAndroid } from './SobreAndroid'
 import { Teclado } from './Teclado'
 
 interface Propriedades {
@@ -16,8 +18,19 @@ export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) 
   const [mensagem, definirMensagem] = useState('')
   const [backup, definirBackup] = useState<Record<string, unknown>>()
 
-  function exportar() {
-    const arquivo = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })
+  async function exportar() {
+    const conteudo = JSON.stringify(dados, null, 2)
+    if (noAndroid) {
+      try {
+        const { salvo } = await sistemaNativo.salvarTexto({ nome: 'sirene-backup.json', tipo: 'application/json', conteudo })
+        definirMensagem(salvo ? 'Backup salvo.' : '')
+      } catch {
+        definirMensagem('Não foi possível salvar o backup nesse lugar. Escolha outra pasta.')
+      }
+      return
+    }
+
+    const arquivo = new Blob([conteudo], { type: 'application/json' })
     const url = URL.createObjectURL(arquivo)
     const link = document.createElement('a')
     link.href = url
@@ -81,7 +94,7 @@ export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) 
       <section className="painel">
         <h2>Backup</h2>
         <p>O arquivo JSON inclui progresso e ajustes. Os áudios do Acervo e as partituras importadas ficam fora do backup.</p>
-        <button type="button" onClick={exportar}>Exportar backup</button>
+        <button type="button" onClick={() => void exportar()}>Exportar backup</button>
         <label className="campo">
           Selecionar backup para importar
           <input type="file" accept=".json,application/json" onChange={(evento) => void lerBackup(evento)} />
@@ -101,6 +114,7 @@ export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) 
         )}
         <output>{mensagem}</output>
       </section>
+      {noAndroid && <SobreAndroid />}
     </>
   )
 }

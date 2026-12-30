@@ -15,8 +15,10 @@ const pacote = JSON.parse(readFileSync(new URL('./package.json', import.meta.url
 
 export const modoAtualizacaoPwa = 'autoUpdate'
 
-export default defineConfig({
-  base,
+export default defineConfig(({ mode }) => ({
+  base: mode === 'android' ? './' : base,
+  // O APK leva os arquivos do app dentro dele e dispensa o service worker.
+  build: { outDir: mode === 'android' ? 'dist-android' : 'dist' },
   define: { __VERSAO_APP__: JSON.stringify(pacote.version) },
   // O Pages pode usar a capitalização do nome do repositório na rota pública.
   experimental: { renderBuiltUrl: () => ({ relative: true }) },
@@ -32,7 +34,7 @@ export default defineConfig({
         },
       },
     },
-    VitePWA({
+    mode !== 'android' && VitePWA({
       registerType: modoAtualizacaoPwa,
       injectRegister: false,
       strategies: 'injectManifest',
@@ -57,4 +59,4 @@ export default defineConfig({
       injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,png,svg,webp}'] },
     }),
   ],
-})
+}))

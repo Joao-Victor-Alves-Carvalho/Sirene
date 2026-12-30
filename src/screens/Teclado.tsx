@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { nomeNotaMidi, notasUnicas } from '../lib/entradaNotas'
+import { noAndroid } from '../lib/nativo'
 import { tocarNota } from '../lib/sintese'
 import type { EntradaNotas } from '../lib/usarEntradaNotas'
 import { TecladoNotas } from './TecladoNotas'
@@ -26,8 +27,10 @@ export function Teclado({ entrada, midiAtivo }: Propriedades) {
       <h2 id="titulo-teclado">Teclado {midiAtivo && <small className="beta">beta</small>}</h2>
       {midiAtivo && disponivel && (
         <>
-          <p>Conecte um teclado MIDI por USB e permita o acesso para testar as teclas aqui.</p>
-          {situacao !== 'autorizado' && (
+          <p>{noAndroid
+            ? 'Ligue o teclado MIDI ao aparelho por USB. A conexão é automática, e as teclas aparecem aqui.'
+            : 'Conecte um teclado MIDI por USB e permita o acesso para testar as teclas aqui.'}</p>
+          {!noAndroid && situacao !== 'autorizado' && (
             <button type="button" onClick={() => void entrada.conectar()} disabled={situacao === 'pedindo'}>
               {situacao === 'pedindo' ? 'Conectando…' : 'Conectar MIDI'}
             </button>
@@ -39,7 +42,7 @@ export function Teclado({ entrada, midiAtivo }: Propriedades) {
           </div>
         </>
       )}
-      {midiAtivo && !disponivel && <p>Este navegador não oferece Web MIDI. Você pode tocar aqui na tela.</p>}
+      {midiAtivo && !disponivel && <p>{noAndroid ? 'Este aparelho não oferece MIDI.' : 'Este navegador não oferece Web MIDI.'} Você pode tocar aqui na tela.</p>}
       <TecladoNotas entrada={entrada} seguirMidi={midiAtivo} />
       <p>Notas pressionadas <strong>{notas.length ? notas.join(', ') : '—'}</strong></p>
     </section>

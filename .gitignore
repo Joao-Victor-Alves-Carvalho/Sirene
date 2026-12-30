@@ -3,3 +3,6 @@ dist/
 .env*
 *.log
 logs/
+dist-android/
+*.jks
+*.keystore

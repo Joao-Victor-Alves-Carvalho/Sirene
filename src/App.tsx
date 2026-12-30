@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { usarEntradaNotas } from './lib/usarEntradaNotas'
+import { usarArquivosRecebidos } from './lib/usarArquivosRecebidos'
 import { usarAtualizacao } from './lib/usarAtualizacao'
+import { usarTelaAcesa } from './lib/usarTelaAcesa'
+import { ajustarBarrasDoSistema, noAndroid } from './lib/nativo'
 import { carregarProgresso, registrarTentativa, salvarProgresso, type Progresso } from './lib/progresso'
 import { betaAtivo } from './lib/beta'
 import { Acervo } from './screens/Acervo'
@@ -46,6 +49,8 @@ export function App() {
   const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
   const entrada = usarEntradaNotas(midiAtivo)
   const versaoInstalada = usarAtualizacao()
+  const recebidos = usarArquivosRecebidos()
+  usarTelaAcesa(pagina === 'tocar' || pagina === 'voz' || pagina === 'estudo')
 
   useEffect(() => {
     const mudarPagina = () => definirRota(window.location.hash)
@@ -72,6 +77,7 @@ export function App() {
       const tema = dados.ajustes.tema === 'sistema' ? (sistema.matches ? 'escuro' : 'claro') : dados.ajustes.tema
       document.documentElement.dataset.theme = tema
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'escuro' ? '#0B0B0F' : '#F5F0E6')
+      ajustarBarrasDoSistema(tema)
     }
     aplicar()
     sistema.addEventListener('change', aplicar)
@@ -107,6 +113,7 @@ export function App() {
         <p role="status" className={versaoInstalada ? 'aviso-versao' : 'somente-leitor'}>
           {versaoInstalada ? 'Nova versão instalada' : ''}
         </p>
+        {recebidos.aviso && <p role="status" className="aviso">{recebidos.aviso}</p>}
         {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
         {pagina === 'inicio' && <Inicio guiado={inicioGuiado} dados={dados} estudo={estudoAtivo} tocar={tocarAtivo}
           importarAtivo={importarPartituraAtivo} cascata={cascataAtiva} sustentacao={sustentacaoAtiva} trilhaVoz={trilhaVozAtiva}
@@ -123,7 +130,7 @@ export function App() {
           </>
         )}
         {pagina === 'tocar' && (tocarAtivo ? (
-          <Tocar entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva} importarPartituraAtivo={importarPartituraAtivo} pedirPersistencia={protegerDados}
+          <Tocar partituraRecebida={recebidos.partitura} aoAbrirPartitura={recebidos.limparPartitura} entrada={entrada} tentativas={dados.tentativas} cascataAtiva={cascataAtiva} importarPartituraAtivo={importarPartituraAtivo} pedirPersistencia={protegerDados}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))} />
         ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'voz' && (vozAtiva ? (
@@ -132,18 +139,18 @@ export function App() {
             salvarExtensao={(extensao) => atualizar((atual) => ({ ...atual, extensaoVocal: extensao }))} />
         ) : <EmPreparo titulo="Voz" texto="As ferramentas de Voz podem ser ligadas em Ajustes." />)}
         {acervoAtivo
-          ? <Acervo reprodutorNovo={betaAtivo('acervo-reprodutor', dados.ajustes.betas)} compartilhamentoAtivo={betaAtivo('acervo-compartilhar', dados.ajustes.betas)} ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pausarParaVoz={pagina === 'voz' && vozAtiva} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
+          ? <Acervo loteRecebido={recebidos.lote} reprodutorNovo={betaAtivo('acervo-reprodutor', dados.ajustes.betas)} compartilhamentoAtivo={betaAtivo('acervo-compartilhar', dados.ajustes.betas)} ferramentasAtivas={betaAtivo('acervo-estudo', dados.ajustes.betas)} visivel={pagina === 'acervo'} pausarParaVoz={pagina === 'voz' && vozAtiva} pedirPersistencia={protegerDados} persistenciaNegada={espaco === 'negado'} />
           : pagina === 'acervo' && <EmPreparo titulo="Acervo" texto="O Acervo está desligado. Você pode ligá-lo em Ajustes." />}
         {pagina === 'ajustes' && (
           <>
             <Ajustes dados={dados} atualizar={atualizar} entrada={entrada} midiAtivo={midiAtivo} />
-            <section className="painel">
+            {!noAndroid && <section className="painel">
               <h2>Armazenamento no aparelho</h2>
               <p>Peça ao navegador para preservar seus dados locais.</p>
               <button type="button" onClick={() => void protegerDados()}>Pedir armazenamento persistente</button>
               {espaco === 'concedido' && <p role="status">Armazenamento persistente concedido.</p>}
               {espaco === 'negado' && <p role="status">O navegador não concedeu armazenamento persistente. No iPhone, o sistema pode apagar os dados após um período sem uso.</p>}
-            </section>
+            </section>}
           </>
         )}
       </main>

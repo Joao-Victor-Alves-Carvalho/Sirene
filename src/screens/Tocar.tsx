@@ -16,6 +16,8 @@ interface Propriedades {
   tentativas: readonly Tentativa[]
   cascataAtiva: boolean
   importarPartituraAtivo: boolean
+  partituraRecebida?: File
+  aoAbrirPartitura: () => void
   pedirPersistencia: () => Promise<void>
   registrar: (tentativa: Tentativa) => void
 }
@@ -352,7 +354,7 @@ export function Tocar(propriedades: Propriedades) {
     <>
       <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>
       <h1>Tocar <small className="beta">beta</small></h1>
-      {propriedades.importarPartituraAtivo && <ImportarPartitura pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
+      {propriedades.importarPartituraAtivo && <ImportarPartitura recebida={propriedades.partituraRecebida} aoAbrirRecebida={propriedades.aoAbrirPartitura} pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
         definirLocais((lista) => [...lista.filter(({ id }) => id !== nova.id), nova])
         selecionar(nova.id)
       }} />}

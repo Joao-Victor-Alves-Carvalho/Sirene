@@ -1,0 +1,11 @@
+{
+  "appId": "app.sirene.musica",
+  "appName": "Sirène",
+  "webDir": "dist-android",
+  "backgroundColor": "#0B0B0F",
+  "loggingBehavior": "debug",
+  "server": { "androidScheme": "https", "hostname": "localhost" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}
