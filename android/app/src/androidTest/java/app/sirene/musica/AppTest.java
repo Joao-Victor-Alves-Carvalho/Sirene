@@ -98,6 +98,10 @@ public class AppTest {
         esperar("document.querySelector('.tela-cheia') !== null");
         esperar("document.querySelector('.tela-cheia').innerText.includes('Toque a próxima nota.')");
         SystemClock.sleep(800);
+        // Na primeira tela cheia, o Android mostra um aviso próprio que fica com o gesto de voltar até ser fechado.
+        UiObject2 aviso = aparelho.wait(Until.findObject(By.res("android", "ok")), 5_000);
+        if (aviso != null) aviso.click();
+        SystemClock.sleep(500);
         fotografar("pratica");
         aparelho.pressBack();
         esperar("document.querySelector('.tela-cheia') === null && location.hash === '#tocar'");
