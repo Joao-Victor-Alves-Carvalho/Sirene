@@ -5,8 +5,8 @@ mkdir -p telas
 trap 'adb logcat -d > telas/logcat.txt || true' EXIT
 adb shell wm size 1200x2000
 adb shell wm density 240
-adb install -g apk/apk/debug/app-debug.apk
-adb install -g apk/apk/androidTest/debug/app-debug-androidTest.apk
+adb install -g apk/outputs/apk/debug/app-debug.apk
+adb install -g apk/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 saida=$(adb shell am instrument -w app.sirene.musica.teste.test/androidx.test.runner.AndroidJUnitRunner | tee telas/resultado.txt)
 adb pull /sdcard/Android/data/app.sirene.musica.teste/files/telas/. telas/ || true
 echo "$saida"

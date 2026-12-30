@@ -62,13 +62,27 @@ public class AppTest {
             if (orientacao.equals("retrato")) aparelho.setOrientationPortrait();
             else aparelho.setOrientationLandscape();
             SystemClock.sleep(1500);
-            for (String pagina : new String[] { "inicio", "estudo", "tocar", "voz", "acervo", "ajustes" }) {
+            for (String pagina : new String[] { "inicio", "estudo", "tocar", "caderno", "voz", "acervo", "ajustes" }) {
                 js("location.hash = '" + pagina + "'");
                 SystemClock.sleep(900);
                 fotografar(orientacao + "-" + pagina);
                 assertEquals(pagina, "true", js("document.documentElement.scrollWidth <= innerWidth"));
             }
         }
+    }
+
+    @Test
+    public void praticaEmTelaCheiaESaiPeloGestoDeVoltar() throws Exception {
+        js("location.hash = 'tocar'");
+        esperar("document.querySelector('.area-tocar .acao-principal') !== null");
+        js("document.querySelector('.area-tocar .acao-principal').click()");
+        esperar("document.querySelector('.tela-cheia') !== null");
+        esperar("document.querySelector('.tela-cheia').innerText.includes('Toque a próxima nota.')");
+        SystemClock.sleep(800);
+        fotografar("pratica");
+        // Sem as barras do sistema, o primeiro gesto pode só trazê-las de volta.
+        aparelho.pressBack();
+        esperar("document.querySelector('.tela-cheia') === null && location.hash === '#tocar'");
     }
 
     @Test

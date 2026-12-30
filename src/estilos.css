@@ -687,3 +687,106 @@ input[type='text'] {
 .mapa-habilidades dl { margin: .45rem 0 0; color: var(--discreto); font-size: .88rem; }
 .mapa-habilidades dl > div { display: flex; flex-wrap: wrap; gap: .15rem .65rem; padding: .15rem 0; }
 .mapa-habilidades dd { margin: 0; }
+
+textarea {
+  width: 100%;
+  padding: .7rem .8rem;
+  resize: vertical;
+  font: 1rem/1.5 ui-monospace, 'Roboto Mono', monospace;
+  color: inherit;
+  background: var(--fundo);
+  border: 1px solid var(--controle);
+  border-radius: .55rem;
+}
+.editor-caderno .campo { width: 100%; }
+.ferramentas-caderno .acoes { align-items: center; }
+.ferramentas-caderno button { min-width: 44px; }
+.ferramentas-caderno button[aria-pressed='true'] { color: var(--destaque); border-color: var(--destaque); }
+.folha-caderno { display: block; overflow-x: auto; white-space: pre; font-family: ui-monospace, 'Roboto Mono', monospace; line-height: 1.5; }
+.linha-cifra { color: var(--destaque); font-weight: 700; }
+
+.tocar { display: grid; gap: 1rem; min-width: 0; }
+
+/* Tablet: a altura mínima deixa de fora o celular deitado. A mesma medida está em usarTablet.ts. */
+@media (min-width: 44rem) and (min-height: 36rem) {
+  .adaptavel {
+    display: grid;
+    grid-template: auto 1fr / calc(6.25rem + env(safe-area-inset-left)) minmax(0, 1fr);
+  }
+  .adaptavel .cabecalho {
+    padding: max(1.1rem, env(safe-area-inset-top)) .3rem .8rem env(safe-area-inset-left);
+    border: 0;
+    border-right: 1px solid var(--linha);
+  }
+  .adaptavel .cabecalho a { flex-direction: column; gap: .3rem; font-size: 1.35rem; }
+  .adaptavel .cabecalho img { width: 48px; height: 48px; }
+  .adaptavel .navegacao {
+    grid-area: 2 / 1;
+    bottom: auto;
+    top: 0;
+    align-self: stretch;
+    align-content: start;
+    grid-template-columns: 1fr;
+    gap: .5rem;
+    padding: .5rem .55rem 1rem calc(.55rem + env(safe-area-inset-left));
+    border: 0;
+    border-right: 1px solid var(--linha);
+  }
+  .adaptavel .navegacao a { min-height: 66px; font-size: .88rem; border-radius: .9rem; }
+  .adaptavel main {
+    grid-area: 1 / 2 / 3 / 3;
+    width: min(100%, 78rem);
+    padding: max(1.6rem, env(safe-area-inset-top)) max(1.6rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) 1.6rem;
+  }
+  .adaptavel .painel { padding: 1.4rem; }
+  .adaptavel .minirreprodutor {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    inset-inline: calc(7.85rem + env(safe-area-inset-left)) calc(1.6rem + env(safe-area-inset-right));
+  }
+  .adaptavel:has(.minirreprodutor) main { padding-bottom: 6rem; }
+  .adaptavel .lista-licoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adaptavel .cascata-tocar { height: min(38vh, 24rem); }
+  .adaptavel .piano-tocar { height: 8.5rem; }
+  .adaptavel .piano-tocar button { font-size: .82rem; }
+  .adaptavel .pauta-tocar { max-height: 19rem; }
+  .adaptavel .teclado-teclas { grid-template-rows: 4rem 6.5rem; }
+  .adaptavel .cascata-tocar text { font-size: 15px; }
+  .adaptavel .opcoes-tocar-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .area-tocar.tela-cheia {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    border: 0;
+    border-radius: 0;
+    padding: max(.8rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(.8rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tela-cheia .barra-tocar p { font-size: 1.15rem; }
+  .tela-cheia .visual-tocar { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tela-cheia .pauta-tocar { max-height: 32vh; flex: none; }
+  .tela-cheia .pauta-tocar:has(+ .trilho-tocar .piano-tocar:first-child) { max-height: none; flex: 1; min-height: 0; }
+  .tela-cheia .trilho-tocar { flex: 1; min-height: 0; }
+  .tela-cheia .trilho-tocar:has(.piano-tocar:first-child) { flex: none; }
+  .tela-cheia .trilho-interno { height: 100%; display: flex; flex-direction: column; }
+  .tela-cheia .cascata-tocar { flex: 1; min-height: 0; }
+  .adaptavel .tela-cheia .piano-tocar { flex: none; height: clamp(9rem, 26vh, 14rem); }
+}
+
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .adaptavel .acervo:not([hidden]) { grid-template-columns: minmax(20rem, 5fr) 7fr; align-items: start; }
+  .adaptavel .acervo > * { grid-column: 2; }
+  .adaptavel .acervo > h1 { grid-column: 1 / -1; }
+  .adaptavel .acervo > .reprodutor-acervo { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 1.6rem; }
+  .adaptavel[data-pagina='ajustes'] main { display: block; columns: 2; column-gap: 1rem; }
+  .adaptavel[data-pagina='ajustes'] main > * { break-inside: avoid; margin-bottom: 1rem; }
+  .adaptavel[data-pagina='ajustes'] main > :is(h1, p) { column-span: all; }
+  .adaptavel[data-pagina='inicio'] main { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .adaptavel[data-pagina='inicio'] main > :is(.capa, p) { grid-column: 1 / -1; }
+  .adaptavel .capa { padding-block: 1.3rem 1.7rem; }
+  .adaptavel .tocar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .adaptavel .tocar > :is(h1, .voltar-tocar, .area-tocar, .opcoes-tocar) { grid-column: 1 / -1; }
+  .adaptavel .tocar > h1 + .catalogo-tocar { grid-column: 1 / -1; }
+}

@@ -85,11 +85,20 @@ export function posicaoNaCascata(alvo: number, pulso: number, altura: number, ho
 
 const pretas = new Set([1, 3, 6, 8, 10])
 
-export function teclasDoTrecho(notas: readonly number[]) {
+/** Em telas largas, `brancasMinimas` completa o teclado em volta do trecho para as teclas não ficarem enormes. */
+export function teclasDoTrecho(notas: readonly number[], brancasMinimas = 0) {
   if (!notas.length) return { largura: 0, teclas: [] }
 
-  const grave = Math.min(...notas)
-  const aguda = Math.max(...notas)
+  let grave = Math.min(...notas)
+  let aguda = Math.max(...notas)
+  const branca = (nota: number) => !pretas.has(nota % 12)
+  let brancas = 0
+  for (let nota = grave; nota <= aguda; nota++) brancas += Number(branca(nota))
+  for (let paraCima = true; brancas < brancasMinimas && aguda - grave < 87; paraCima = !paraCima) {
+    if (paraCima ? aguda < 108 : grave <= 21) do aguda += 1; while (!branca(aguda))
+    else do grave -= 1; while (!branca(grave))
+    brancas += 1
+  }
   let borda = 0
   const teclas = Array.from({ length: aguda - grave + 1 }, (_, indice) => {
     const nota = grave + indice
