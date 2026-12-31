@@ -16,8 +16,9 @@ interface Propriedades {
   errada?: number
 }
 
-const ALTURA = 205
 const HORIZONTE = 4
+// Largura confortável de uma tecla branca. Em telas maiores, o teclado ganha teclas em vez de esticá-las.
+const LARGURA_TECLA = 72
 const graus = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
 const sustenidos = [1, 3, 6, 8, 10]
 
@@ -68,11 +69,15 @@ function PautaDaMusica({ ataques, indice, cores }: { ataques: readonly AtaqueToc
 export function VisualizadorTocar({ ataques, estado, entrada, visualizacao, nomes, cores, reduzido, destaque, errada }: Propriedades) {
   const viewport = useRef<HTMLDivElement>(null)
   const interior = useRef<HTMLDivElement>(null)
+  const cascata = useRef<SVGSVGElement>(null)
   const [larguraVisivel, definirLarguraVisivel] = useState(0)
+  const [larguraTela, definirLarguraTela] = useState(0)
+  const [altura, definirAltura] = useState(205)
   const dedos = useRef(new Map<string, number>())
   const { tocarNaTela } = entrada
   const { largura, teclas } = useMemo(
-    () => teclasDoTrecho(ataques.flatMap(({ notas }) => notas.map(({ nota }) => nota))), [ataques],
+    () => teclasDoTrecho(ataques.flatMap(({ notas }) => notas.map(({ nota }) => nota)), Math.floor(larguraTela / LARGURA_TECLA)),
+    [ataques, larguraTela],
   )
   const centroPorNota = useMemo(() => new Map(teclas.map((tecla) => [tecla.nota, tecla.x + tecla.largura / 2])), [teclas])
   const alvo = ataques[estado.indice]
@@ -86,12 +91,18 @@ export function VisualizadorTocar({ ataques, estado, entrada, visualizacao, nome
   useEffect(() => {
     const painel = interior.current
     if (!painel) return
-    const medir = () => definirLarguraVisivel(painel.clientWidth)
+    const medir = () => {
+      definirLarguraVisivel(painel.clientWidth)
+      definirLarguraTela(viewport.current?.clientWidth ?? 0)
+      const medida = cascata.current?.clientHeight
+      if (medida) definirAltura(medida)
+    }
     const observador = new ResizeObserver(medir)
     observador.observe(painel)
+    if (cascata.current) observador.observe(cascata.current)
     medir()
     return () => observador.disconnect()
-  }, [])
+  }, [visualizacao])
 
   useEffect(() => {
     const pressionadas = dedos.current
@@ -129,17 +140,17 @@ export function VisualizadorTocar({ ataques, estado, entrada, visualizacao, nome
       <div className="trilho-tocar" ref={viewport} style={{ '--largura-teclas': `${largura}px` } as CSSProperties}>
         <div className="trilho-interno" ref={interior}>
           {visualizacao !== 'pauta' && (
-            <svg className="cascata-tocar" viewBox={`0 0 ${larguraSvg} ${ALTURA}`} preserveAspectRatio="none"
+            <svg className="cascata-tocar" ref={cascata} viewBox={`0 0 ${larguraSvg} ${altura}`} preserveAspectRatio="none"
               role="img" aria-label="Cascata de notas alinhada às teclas">
               {teclas.filter(({ preta }) => !preta).map(({ nota, x }) => (
-                <path key={nota} d={`M${x * escalaX} 0v${ALTURA}`} className="guia-cascata" />
+                <path key={nota} d={`M${x * escalaX} 0v${altura}`} className="guia-cascata" />
               ))}
               {ataques.slice(Math.max(0, estado.indice - 1)).filter(({ pulso: p }) => p >= pulso - 0.3 && p <= pulso + HORIZONTE)
                 .map((grupo) => grupo.notas.map(({ nota, mao, duracao }) => {
                   const x = (centroPorNota.get(nota) ?? 0) * escalaX
                   const larguraBloco = Math.min(50, 26 * escalaX)
-                  const base = Math.min(ALTURA, posicaoNaCascata(grupo.pulso, pulso, ALTURA, HORIZONTE))
-                  const h = Math.min(70, Math.max(19, duracao * 30))
+                  const base = Math.min(altura, posicaoNaCascata(grupo.pulso, pulso, altura, HORIZONTE))
+                  const h = Math.max(19, Math.min(70, duracao * 30) * altura / 205)
                   const classe = grupo === alvo && destaque === 'esperando' ? 'bloque-cascata esperando'
                     : grupo.pulso < (alvo?.pulso ?? Infinity) && destaque === 'acerto' ? 'bloque-cascata aceso' : 'bloque-cascata'
                   return (
@@ -149,7 +160,7 @@ export function VisualizadorTocar({ ataques, estado, entrada, visualizacao, nome
                     </g>
                   )
                 }))}
-              <path d={`M0 ${ALTURA - 1}H${larguraSvg}`} className="linha-cascata" />
+              <path d={`M0 ${altura - 1}H${larguraSvg}`} className="linha-cascata" />
             </svg>
           )}
           <div className="piano-tocar" role="group" aria-label="Teclado do trecho">

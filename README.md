@@ -2,7 +2,7 @@
 
 *The Art of Music*
 
-Seu espaço pessoal de prática musical. Uma PWA para celular, em português do Brasil, com dados no aparelho e funcionamento offline após a primeira abertura com internet.
+Seu espaço pessoal de prática musical. Uma PWA e um app Android, em português do Brasil, com dados no aparelho e funcionamento offline após a primeira abertura com internet.
 
 ## Rodar localmente
 
@@ -20,5 +20,14 @@ Abra a rota `/sirene/` no endereço mostrado pelo Vite. Para testar offline, rod
 No GitHub, abra **Settings → Pages → Source → GitHub Actions**. Cada merge na `main` dispara o Deploy. Acompanhe o resultado em **Actions → Deploy**. Para uma execução manual, use **Run workflow** na `main`.
 
 Em **Settings → Branches**, adicione proteção para `main`. Exija pull request, o status check `check` e branches atualizadas antes do merge. Aplique as regras também a administradores e mantenha force-push e exclusão desabilitados.
+
+## App Android
+
+O workflow **Android** compila o APK, testa num emulador com a tela do Galaxy Tab S6 Lite e, na `main`, publica o arquivo assinado em **Releases**. Para a publicação funcionar, cadastre em **Settings → Secrets and variables → Actions**:
+
+- `SIRENE_KEYSTORE_BASE64`, o arquivo da chave em Base64;
+- `SIRENE_KEYSTORE_SENHA`, a senha da chave.
+
+Guarde uma cópia da chave fora do GitHub. Sem ela, uma versão nova só entra depois de desinstalar o app, o que apaga os dados.
 
 Veja a [visão](docs/VISAO.md), o [plano](docs/PLANO.md) e o [guia de colaboração](AGENTS.md).

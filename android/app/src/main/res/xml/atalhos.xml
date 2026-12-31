@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="tocar" android:enabled="true"
+        android:icon="@drawable/atalho_tocar" android:shortcutShortLabel="@string/atalho_tocar">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="app.sirene.musica" android:targetClass="app.sirene.musica.MainActivity">
+            <extra android:name="destino" android:value="tocar" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="voz" android:enabled="true"
+        android:icon="@drawable/atalho_voz" android:shortcutShortLabel="@string/atalho_voz">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="app.sirene.musica" android:targetClass="app.sirene.musica.MainActivity">
+            <extra android:name="destino" android:value="voz" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="acervo" android:enabled="true"
+        android:icon="@drawable/atalho_acervo" android:shortcutShortLabel="@string/atalho_acervo">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="app.sirene.musica" android:targetClass="app.sirene.musica.MainActivity">
+            <extra android:name="destino" android:value="acervo" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,7 +1,7 @@
 {
   "name": "sirene",
   "private": true,
-  "version": "0.17.0",
+  "version": "0.18.0",
   "type": "module",
   "engines": {
     "node": "^22.13.0 || >=24"
@@ -11,9 +11,12 @@
     "check": "eslint . && tsc -b",
     "test": "vitest run",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:android": "tsc -b && vite build --mode android && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
     "@xmldom/xmldom": "^0.9.12",
     "fflate": "^0.8.4",
     "midi-file": "^1.2.4",
@@ -22,6 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
     "@types/node": "^22",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

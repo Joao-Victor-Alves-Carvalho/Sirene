@@ -1,7 +1,9 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { progressoesTocar } from '../content/progressoesTocar'
 import { repertorioTocar, type MusicaTocar, type TrechoTocar } from '../content/repertorioTocar'
 import type { FonteTentativa, MaoPratica, Tentativa, VisualizacaoTocar } from '../lib/aprendizado'
 import { criarTentativa } from '../lib/aparelho'
+import { esconderBarrasDoSistema } from '../lib/nativo'
 import { excluirMusicaLocal, listarMusicasLocais } from '../lib/repertorioLocal'
 import { pararSonsGerados, prepararAudioPratica, somNota, sonsMetronomo, tocarSons, tocarVozesPratica, type SomAgendado } from '../lib/sintese'
 import { ataquesDaMao, avancarTocar, responderTocar, type EstadoTocar, type ModoTocar } from '../lib/tocar'
@@ -15,7 +17,11 @@ interface Propriedades {
   entrada: EntradaNotas
   tentativas: readonly Tentativa[]
   cascataAtiva: boolean
+  telaCheiaAtiva: boolean
+  progressoesAtivas: boolean
   importarPartituraAtivo: boolean
+  partituraRecebida?: File
+  aoAbrirPartitura: () => void
   pedirPersistencia: () => Promise<void>
   registrar: (tentativa: Tentativa) => void
 }
@@ -48,7 +54,7 @@ function usarMovimentoReduzido() {
 }
 
 function PraticarTrecho({
-  entrada, trecho, bpmInicial, bpmDaMusica, pulsosPorCompasso, tentativas, cascataAtiva, registrar,
+  entrada, trecho, bpmInicial, bpmDaMusica, pulsosPorCompasso, tentativas, cascataAtiva, telaCheiaAtiva, registrar,
 }: Propriedades & { trecho: TrechoTocar; bpmInicial: number; bpmDaMusica: number; pulsosPorCompasso: number }) {
   const temDireita = trecho.notas.some(({ mao }) => mao === 'direita')
   const temEsquerda = trecho.notas.some(({ mao }) => mao === 'esquerda')
@@ -66,6 +72,7 @@ function PraticarTrecho({
   const [errada, definirErrada] = useState<number>()
   const relogio = useRef<Sessao>(undefined)
   const area = useRef<HTMLElement>(null)
+  const [cheia, definirCheia] = useState(false)
   const pedido = useRef(0)
   const temporizadores = useRef({ acerto: 0, erro: 0 })
   const reduzido = usarMovimentoReduzido()
@@ -176,6 +183,27 @@ function PraticarTrecho({
     else definirEstado(atual.estado)
   })
 
+  const fecharTelaCheia = useEffectEvent(() => {
+    definirCheia(false)
+    if (ocupado) interromper()
+  })
+  // A tela cheia ocupa um passo no histórico, para o gesto de voltar do Android sair dela sem deixar o Tocar.
+  useEffect(() => {
+    if (!cheia) return
+    window.history.pushState({ telaCheia: true }, '')
+    esconderBarrasDoSistema(true)
+    const fechar = () => fecharTelaCheia()
+    const tecla = (evento: KeyboardEvent) => { if (evento.key === 'Escape') fecharTelaCheia() }
+    window.addEventListener('popstate', fechar)
+    window.addEventListener('keydown', tecla)
+    return () => {
+      window.removeEventListener('popstate', fechar)
+      window.removeEventListener('keydown', tecla)
+      esconderBarrasDoSistema(false)
+      if ((window.history.state as { telaCheia?: boolean } | null)?.telaCheia) window.history.back()
+    }
+  }, [cheia])
+
   const { assinar } = entrada
   useEffect(() => assinar((evento, pressionadas) => responder(evento, pressionadas)), [assinar])
 
@@ -194,6 +222,7 @@ function PraticarTrecho({
     definirErro('')
     definirEstado(inicial)
     definirFase('preparando')
+    if (telaCheiaAtiva) definirCheia(true)
     let som: SomAgendado | undefined
     try {
       if (modo === 'tempo') {
@@ -219,7 +248,7 @@ function PraticarTrecho({
         som,
       }
       definirFase('tocando')
-      area.current?.scrollIntoView({ block: 'center', behavior: reduzido ? 'instant' : 'smooth' })
+      if (!area.current?.classList.contains('tela-cheia')) area.current?.scrollIntoView({ block: 'center', behavior: reduzido ? 'instant' : 'smooth' })
     } catch {
       if (numero !== pedido.current) return
       definirErro('O áudio não ficou pronto. Toque em iniciar para tentar de novo.')
@@ -236,9 +265,12 @@ function PraticarTrecho({
 
   return (
     <>
-      <section className="painel area-tocar" aria-label="Prática musical" ref={area}>
+      <section className={cheia ? 'painel area-tocar tela-cheia' : 'painel area-tocar'} aria-label="Prática musical" ref={area}>
         <div className="barra-tocar">
           <p role="status">{status}</p>
+          {telaCheiaAtiva && !ocupado && <button type="button" className="alternar-tela-cheia" onClick={() => definirCheia(!cheia)}>
+            {cheia ? 'Sair da tela cheia' : 'Tela cheia'}
+          </button>}
           {ocupado
             ? <button type="button" onClick={interromper}>Encerrar prática</button>
             : <button type="button" className="acao-principal" onClick={() => void iniciar()}>{fase === 'concluido' ? 'Tocar de novo' : 'Iniciar trecho'}</button>}
@@ -322,7 +354,11 @@ export function Tocar(propriedades: Propriedades) {
     return () => { ativo = false }
   }, [propriedades.importarPartituraAtivo])
 
-  const musicas = propriedades.importarPartituraAtivo ? [...repertorioTocar, ...locais] : repertorioTocar
+  const musicas = [
+    ...repertorioTocar,
+    ...(propriedades.progressoesAtivas ? progressoesTocar : []),
+    ...(propriedades.importarPartituraAtivo ? locais : []),
+  ]
   const musica = musicas.find(({ id }) => id === musicaId) ?? repertorioTocar[0]
   const local = locais.some(({ id }) => id === musica.id)
   const trecho = musica.trechos[indice] ?? musica.trechos[0]
@@ -349,10 +385,10 @@ export function Tocar(propriedades: Propriedades) {
   }
 
   return (
-    <>
-      <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>
+    <div className="tocar">
+      {!propriedades.telaCheiaAtiva && <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>}
       <h1>Tocar <small className="beta">beta</small></h1>
-      {propriedades.importarPartituraAtivo && <ImportarPartitura pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
+      {propriedades.importarPartituraAtivo && <ImportarPartitura recebida={propriedades.partituraRecebida} aoAbrirRecebida={propriedades.aoAbrirPartitura} pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
         definirLocais((lista) => [...lista.filter(({ id }) => id !== nova.id), nova])
         selecionar(nova.id)
       }} />}
@@ -363,6 +399,9 @@ export function Tocar(propriedades: Propriedades) {
             <optgroup label="Catálogo do Sirène">
               {repertorioTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
             </optgroup>
+            {propriedades.progressoesAtivas && <optgroup label="Progressões de acordes (beta)">
+              {progressoesTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
+            </optgroup>}
             {propriedades.importarPartituraAtivo && locais.length > 0 && (
               <optgroup label="Minhas partituras">
                 {locais.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
@@ -386,6 +425,6 @@ export function Tocar(propriedades: Propriedades) {
       <PraticarTrecho key={trecho.habilidade} {...propriedades} trecho={trecho}
         bpmInicial={local ? Math.min(76, musica.bpm) : musica.bpm}
         bpmDaMusica={musica.bpm} pulsosPorCompasso={musica.pulsosPorCompasso ?? 4} />
-    </>
+    </div>
   )
 }

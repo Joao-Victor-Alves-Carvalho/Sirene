@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { atualizarNotas, medirRitmo, nomeNotaMidi, notasUnicas, reconhecerAcorde, reconhecerIntervalo, type EventoNota } from './entradaNotas'
-import { interpretarMensagemMidi } from './midi'
+import { interpretarMensagemMidi, separarMensagensMidi } from './midi'
 
 describe('Entrada MIDI', () => {
   it('lê ataque, soltura, canal, intensidade e o note on com intensidade zero', () => {
@@ -34,5 +34,18 @@ describe('Entrada MIDI', () => {
     expect(pressionadas).toEqual([tela])
     expect(notasUnicas([tela, midi])).toEqual([60])
     expect(medirRitmo([midi, tela, fim], 1000)).toEqual([0, 500])
+  })
+})
+
+describe('Blocos MIDI do Android', () => {
+  it('separa teclas que chegam juntas e aceita comando omitido', () => {
+    expect(separarMensagensMidi([0x90, 60, 80, 64, 82, 0x80, 60, 0])).toEqual({
+      mensagens: [[0x90, 60, 80], [0x90, 64, 82], [0x80, 60, 0]], comando: 0x80,
+    })
+    expect(separarMensagensMidi([67, 90], 0x90).mensagens).toEqual([[0x90, 67, 90]])
+  })
+
+  it('respeita mensagens de um dado e pula relógio e SysEx', () => {
+    expect(separarMensagensMidi([0xc0, 5, 0xf0, 1, 2, 3, 0xf7, 0x90, 0xf8, 60, 0xfe, 70]).mensagens).toEqual([[0xc0, 5], [0x90, 60, 70]])
   })
 })

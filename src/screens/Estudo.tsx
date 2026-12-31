@@ -19,6 +19,7 @@ interface Propriedades {
   ativo: boolean
   destino?: string
   tocarAtivo: boolean
+  cadernoAtivo: boolean
   dados: Progresso
   entrada: EntradaNotas
   registrar: (tentativa: Tentativa) => void
@@ -168,7 +169,7 @@ function MostrarPratica({ pratica: modelo, tentativas, entrada, registrar, proxi
   )
 }
 
-export function Estudo({ ativo, destino, tocarAtivo, dados, entrada, registrar }: Propriedades) {
+export function Estudo({ ativo, destino, tocarAtivo, cadernoAtivo, dados, entrada, registrar }: Propriedades) {
   const [sessao, definirSessao] = useState<{ licao: Licao; praticas: Pratica[]; etapa: 'leitura' | 'pratica'; indice: number }>()
   const [concluida, definirConcluida] = useState(false)
   const foco = useRef<HTMLHeadingElement>(null)
@@ -204,7 +205,10 @@ export function Estudo({ ativo, destino, tocarAtivo, dados, entrada, registrar }
     return (
       <>
         <h1 ref={foco} tabIndex={-1}>Estudo <small className="beta">beta</small></h1>
-        {tocarAtivo && <a className="acao" href="#tocar">Tocar <small className="beta">beta</small></a>}
+        <div className="acoes">
+          {tocarAtivo && <a className="acao" href="#tocar">Tocar <small className="beta">beta</small></a>}
+          {cadernoAtivo && <a className="acao" href="#caderno">Caderno <small className="beta">beta</small></a>}
+        </div>
         <section className="painel">
           <h2>Fundamentos</h2>
           {concluida && <p role="status">Prática concluída. Volte quando quiser rever ou explorar outra lição.</p>}

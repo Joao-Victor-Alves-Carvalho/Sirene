@@ -3,6 +3,7 @@ import { comandosMidia, type AcoesMidia } from './controlesMidia'
 import { obterAudio, salvarDetalhesFaixa, type Faixa } from './biblioteca'
 import { alternarRepeticao, embaralharFila, inserirAseguir, organizarFila, vizinhasNaFila, type Repeticao } from './filaReproducao'
 import { caminhoCapaSirene, lerDetalhesAudio } from './metadadosAudio'
+import { criarMetadados, sessaoMidia } from './sessaoMidia'
 import { destinoDoLoop, DURACAO_MINIMA_LOOP, marcarFimLoop, type Trecho } from './loop'
 
 export function useReproducao(
@@ -244,13 +245,13 @@ export function useReproducao(
   }, [idAgora, tocar, pausar, parar, anterior, avancar, buscar])
 
   useEffect(() => {
-    const sessao = navigator.mediaSession
+    const sessao = sessaoMidia
     if (!sessao || !sessaoAtiva) return
 
     const comandos = comandosMidia(() => acoesMidia.current!)
     function definirComando(acao: MediaSessionAction, funcao: MediaSessionActionHandler | null) {
       try {
-        sessao.setActionHandler(acao, funcao)
+        sessao!.setActionHandler(acao, funcao)
       } catch {
         // O navegador pode oferecer apenas parte dos controles.
       }
@@ -266,11 +267,11 @@ export function useReproducao(
   }, [sessaoAtiva])
 
   useEffect(() => {
-    if (!navigator.mediaSession || !agora || typeof MediaMetadata !== 'function') return
+    const sessao = sessaoMidia
+    if (!sessao || !agora) return
 
-    const sessao = navigator.mediaSession
     try {
-      sessao.metadata = new MediaMetadata({
+      sessao.metadata = criarMetadados({
         title: agora.titulo,
         artist: agora.artista ?? 'Sirène',
         album: agora.album ?? 'Acervo do Sirène',
@@ -278,7 +279,7 @@ export function useReproducao(
       })
     } catch {
       // Alguns navegadores limitam o formato da capa fornecida ao sistema.
-      sessao.metadata = new MediaMetadata({
+      sessao.metadata = criarMetadados({
         title: agora.titulo, artist: agora.artista ?? 'Sirène',
         artwork: [{ src: new URL(caminhoCapaSirene, document.baseURI).href }],
       })
@@ -286,8 +287,8 @@ export function useReproducao(
   }, [agora, capaAtual])
 
   useEffect(() => {
-    if (!navigator.mediaSession || !sessaoAtiva) return
-    navigator.mediaSession.playbackState = tocando ? 'playing' : 'paused'
+    if (!sessaoMidia || !sessaoAtiva) return
+    sessaoMidia.playbackState = tocando ? 'playing' : 'paused'
   }, [sessaoAtiva, tocando])
 
   function atualizarPosicao() {
@@ -301,7 +302,7 @@ export function useReproducao(
 
     definirPosicao(audio.currentTime)
     try {
-      navigator.mediaSession?.setPositionState?.({
+      sessaoMidia?.setPositionState?.({
         duration: audio.duration,
         position: Math.max(0, Math.min(audio.currentTime, audio.duration)),
         playbackRate: audio.playbackRate,

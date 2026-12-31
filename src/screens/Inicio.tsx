@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { progressoesTocar } from '../content/progressoesTocar'
 import { repertorioTocar, type MusicaTocar } from '../content/repertorioTocar'
 import { montarMapa } from '../lib/mapaHabilidades'
 import type { Progresso } from '../lib/progresso'
@@ -11,6 +12,7 @@ interface Propriedades {
   estudo: boolean
   tocar: boolean
   importarAtivo: boolean
+  progressoes: boolean
   cascata: boolean
   sustentacao: boolean
   trilhaVoz: boolean
@@ -18,7 +20,7 @@ interface Propriedades {
   acolher: () => void
 }
 
-export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, cascata, sustentacao, trilhaVoz, acervo, acolher }: Propriedades) {
+export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, progressoes, cascata, sustentacao, trilhaVoz, acervo, acolher }: Propriedades) {
   const foco = useRef<HTMLHeadingElement>(null)
   const [locais, definirLocais] = useState<MusicaTocar[]>([])
   const agora = Date.now()
@@ -36,7 +38,7 @@ export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, cascata, s
   const sessao = guiado ? montarSessao(dados.tentativas, agora, { estudo, tocar, sustentacao, trilhaVoz, acervo }) : []
   const minutos = sessao.reduce((tempo, etapa) => tempo + etapa.minutos, 0)
   const habilidadeTocada = new Set(dados.tentativas.map(({ habilidade }) => habilidade))
-  const musicas = tocar ? [...repertorioTocar, ...(importarAtivo ? locais.filter(
+  const musicas = tocar ? [...repertorioTocar, ...(progressoes ? progressoesTocar : []), ...(importarAtivo ? locais.filter(
     ({ trechos }) => trechos.some(({ habilidade }) => habilidadeTocada.has(habilidade)),
   ) : [])] : []
   const mapa = guiado ? montarMapa(dados.tentativas, agora, { estudo, sustentacao, musicas, cascata }) : []

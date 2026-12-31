@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sirène</string>
+    <string name="canal_reproducao">Reprodução do Acervo</string>
+    <string name="acao_anterior">Faixa anterior</string>
+    <string name="acao_tocar">Reproduzir</string>
+    <string name="acao_pausar">Pausar</string>
+    <string name="acao_proxima">Próxima faixa</string>
+    <string name="atalho_tocar">Tocar</string>
+    <string name="atalho_voz">Voz</string>
+    <string name="atalho_acervo">Acervo</string>
+</resources>

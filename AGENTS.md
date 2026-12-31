@@ -2,7 +2,7 @@
 
 ## O projeto
 
-Sirène é o espaço pessoal de aprendizado musical do João, em português do Brasil, para o celular. É um PWA offline com React 19, Vite e TypeScript estrito, sem login, backend ou IA. Aprender jogando pode incluir sons e movimento, com liberdade para experimentar. O progresso é um mapa de habilidades dominadas. Não há metas cobrando, pontos, ranking, sequência de dias ou punição por errar. Acessibilidade vem antes da estética. Visão e plano em [docs/VISAO.md](docs/VISAO.md) e [docs/PLANO.md](docs/PLANO.md).
+Sirène é o espaço pessoal de aprendizado musical do João, em português do Brasil, para celular e tablet. É um PWA offline com React 19, Vite e TypeScript estrito, também empacotado como app Android com Capacitor, sem login, backend ou IA. Aprender jogando pode incluir sons e movimento, com liberdade para experimentar. O progresso é um mapa de habilidades dominadas. Não há metas cobrando, pontos, ranking, sequência de dias ou punição por errar. Acessibilidade vem antes da estética. Visão e plano em [docs/VISAO.md](docs/VISAO.md) e [docs/PLANO.md](docs/PLANO.md).
 
 ## Mapa do código
 
@@ -20,6 +20,14 @@ Atualize esta seção em cada PR.
 | `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
 | `src/lib/sintese.ts`, `src/lib/timbrePiano.ts` | Síntese local de piano, agendamento de notas e clique do metrônomo |
 | `src/content/` | Lições e revisões de Fundamentos e repertório de domínio público do modo Tocar |
+| `src/content/progressoesTocar.ts` | Progressões de acordes geradas em três tons, com inversões próximas |
+| `src/screens/Caderno.tsx`, `src/lib/caderno.ts`, `src/lib/cifras.ts` | Letras e cifras coladas pelo João, transposição e rolagem |
+| `src/lib/nativo.ts`, `src/lib/sessaoMidia.ts` | Ponte com os plugins Android e controles de mídia do sistema |
+| `src/lib/usarArquivosRecebidos.ts`, `src/lib/usarTelaAcesa.ts`, `src/lib/usarTablet.ts` | Arquivos compartilhados com o app, tela acesa na prática e layout de tablet |
+| `src/screens/SobreAndroid.tsx`, `src/lib/versaoNova.ts` | Versão instalada e busca de APK novo em Ajustes |
+| `android/app/src/main/java/` | Plugins de MIDI, reprodução em segundo plano, arquivos e tela |
+| `android/app/src/androidTest/`, `android/testar-no-emulador.sh` | Teste do APK num emulador com a tela do Galaxy Tab S6 Lite |
+| `capacitor.config.json` | Identidade do app Android. Mudar `appId` ou a origem apaga os dados do João |
 | `src/lib/variarEscolha.ts` | Sorteio com semente para as práticas de reconhecimento e suas correções sonoras |
 | `src/screens/Tocar.tsx`, `src/screens/VisualizadorTocar.tsx`, `src/lib/tocar.ts` | Sessão comum à Pauta e à Cascata, tempo, acordes e geometria do teclado |
 | `src/screens/ImportarPartitura.tsx`, `src/lib/leituraPartitura.worker.ts`, `src/lib/repertorioLocal.ts` | Seletor de partituras, leitura offline e armazenamento no aparelho |
@@ -54,6 +62,15 @@ npm run build
 npm run dev
 ```
 
+Para o app Android, com Java 21 e o Android SDK 36:
+
+```sh
+npm run build:android
+cd android && ./gradlew :app:assembleDebug
+```
+
+O arquivo sai em `android/app/build/outputs/apk/debug/`. O workflow Android compila e testa o APK num emulador a cada PR.
+
 `npm run check` roda lint e verificação de tipos. `npm run preview` serve o build de produção em `/sirene/` para testar o service worker.
 
 ## Fluxo de trabalho
@@ -62,14 +79,14 @@ npm run dev
 2. Parta da `origin/main`. Uma ideia = uma branch (`codex/<assunto>` ou `claude/<assunto>`) = um PR.
 3. Faça commits convencionais em pt-BR. Use staging por caminhos explícitos. Nunca use `git add .` ou `git add -A`.
 4. Suba a versão em `package.json` e `package-lock.json`. Use minor para novidade e patch para correção.
-5. Rode os comandos de verificação, confira mudanças visuais a 390 px e abra o PR com o modelo.
+5. Rode os comandos de verificação, confira mudanças visuais a 390 px, 800 × 1333 e 1333 × 800 e abra o PR com o modelo.
 6. Antes do merge, atualize a branch com a `main` e aguarde o job `check` verde para o commit atual. O squash merge do próprio PR está autorizado.
 7. Nunca faça push direto na `main` nem force-push na branch de outro agente. A proteção da `main` deve exigir PR, `check` e branch atualizada. Cada merge na `main` dispara o Deploy. Confira se a execução terminou verde e informe o link. O disparo manual permanece disponível no GitHub.
 
 ## Checklist de padrões
 
 - [ ] O PR explica qual método a funcionalidade atende e o que conferir no celular.
-- [ ] O app funciona offline, com foco visível, teclado, rótulos, contraste e layout a 390 px.
+- [ ] O app funciona offline, com foco visível, teclado, rótulos, contraste e layout a 390 px e no tablet.
 - [ ] O recurso nasce ligado, com selo beta e interruptor em Ajustes.
 - [ ] A mudança preserva dados antigos, direitos autorais e segredos.
 - [ ] O mapa do código e a versão foram atualizados. Os comandos de validação passaram.
@@ -82,7 +99,7 @@ Toda funcionalidade deve apoiar repetição espaçada, prática de recuperação
 
 ## Progresso e salvamentos
 
-A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Use `mergeProgress` ao importar, unindo tentativas por UUID. Cada registro é imutável e inclui o instante, o UUID do aparelho, a habilidade, a modalidade e a fonte. Calcule domínio e próximas revisões a partir do histórico. Informe na tela que áudios do Acervo e partituras locais ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
+A chave fixa do localStorage é `sirene.progress`. A versão está dentro do documento e a chave nunca muda. `normalizeProgress` lê formatos antigos e preserva os dados. Salve automaticamente e ofereça exportação e importação de arquivo JSON com progresso e ajustes. Use `mergeProgress` ao importar, unindo tentativas por UUID. Cada registro é imutável e inclui o instante, o UUID do aparelho, a habilidade, a modalidade e a fonte. Calcule domínio e próximas revisões a partir do histórico. Informe na tela que áudios do Acervo, partituras locais e Caderno ficam fora do backup. Solicite `navigator.storage.persist()` e avise, se negado ou indisponível, que o iPhone pode apagar dados após um período sem uso.
 
 ## Recursos beta
 
@@ -94,7 +111,7 @@ Nenhuma letra, cifra, partitura ou gravação protegida entra no repositório. C
 
 ## Segurança e segredos
 
-Chaves só em secrets do GitHub. Nunca grave ou mostre chaves no código ou em logs. Ignore `node_modules/`, `dist/`, `.env*` e logs.
+Chaves só em secrets do GitHub. Nunca grave ou mostre chaves no código ou em logs. A chave de assinatura do APK fica com o João e nos secrets `SIRENE_KEYSTORE_BASE64` e `SIRENE_KEYSTORE_SENHA`. Ignore `node_modules/`, `dist/`, `dist-android/`, `*.jks`, `.env*` e logs.
 
 ## Qualidade
 
@@ -102,7 +119,7 @@ Mantenha a lógica em funções puras em `src/lib/`, com testes. Isole chamadas 
 
 ## Específico de cada ferramenta
 
-Nesta fase, só o Codex implementa. O Claude só revisa PRs quando o João pedir. Na revisão, rode os testes, confira a interface a 390 px e comente no PR, sem reescrever a branch.
+Codex e Claude implementam quando o João pedir, um de cada vez sobre a mesma ideia. Quando o João pedir uma revisão, rode os testes, confira a interface a 390 px e comente no PR, sem reescrever a branch.
 
 ## Saúde vocal
 
