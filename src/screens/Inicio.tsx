@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { progressoesTocar } from '../content/progressoesTocar'
 import { repertorioTocar, type MusicaTocar } from '../content/repertorioTocar'
+import { habilidadeDeCanto, temMelodiaCantavel } from '../lib/cantar'
 import { montarMapa } from '../lib/mapaHabilidades'
 import type { Progresso } from '../lib/progresso'
 import { listarMusicasLocais } from '../lib/repertorioLocal'
@@ -14,34 +15,39 @@ interface Propriedades {
   importarAtivo: boolean
   progressoes: boolean
   cascata: boolean
+  cantar: boolean
+  eco: boolean
   sustentacao: boolean
   trilhaVoz: boolean
   acervo: boolean
   acolher: () => void
 }
 
-export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, progressoes, cascata, sustentacao, trilhaVoz, acervo, acolher }: Propriedades) {
+export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, progressoes, cascata, cantar, eco, sustentacao, trilhaVoz, acervo, acolher }: Propriedades) {
   const foco = useRef<HTMLHeadingElement>(null)
   const [locais, definirLocais] = useState<MusicaTocar[]>([])
   const agora = Date.now()
 
   useEffect(() => foco.current?.focus(), [])
   useEffect(() => {
-    if (!guiado || !tocar || !importarAtivo) return
+    if (!guiado || (!tocar && !cantar) || !importarAtivo) return
     let ativa = true
     listarMusicasLocais().then((musicas) => {
       if (ativa) definirLocais(musicas)
     }, () => {})
     return () => { ativa = false }
-  }, [guiado, tocar, importarAtivo])
+  }, [guiado, tocar, cantar, importarAtivo])
 
-  const sessao = guiado ? montarSessao(dados.tentativas, agora, { estudo, tocar, sustentacao, trilhaVoz, acervo }) : []
+  const sessao = guiado ? montarSessao(dados.tentativas, agora, { estudo, tocar, cantar, eco, sustentacao, trilhaVoz, acervo }) : []
   const minutos = sessao.reduce((tempo, etapa) => tempo + etapa.minutos, 0)
   const habilidadeTocada = new Set(dados.tentativas.map(({ habilidade }) => habilidade))
   const musicas = tocar ? [...repertorioTocar, ...(progressoes ? progressoesTocar : []), ...(importarAtivo ? locais.filter(
     ({ trechos }) => trechos.some(({ habilidade }) => habilidadeTocada.has(habilidade)),
   ) : [])] : []
-  const mapa = guiado ? montarMapa(dados.tentativas, agora, { estudo, sustentacao, musicas, cascata }) : []
+  const canto = cantar ? [...repertorioTocar.filter(temMelodiaCantavel), ...(importarAtivo ? locais.filter(
+    ({ trechos }) => trechos.some(({ habilidade }) => habilidadeTocada.has(habilidadeDeCanto(habilidade))),
+  ) : [])] : []
+  const mapa = guiado ? montarMapa(dados.tentativas, agora, { estudo, sustentacao, eco, canto, musicas, cascata }) : []
 
   return (
     <>
@@ -58,7 +64,7 @@ export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, progressoe
             <div className="acoes">
               {estudo && <a className="acao" href="#estudo" onClick={acolher}>Aprender em Estudo</a>}
               {tocar && <a className="acao" href="#tocar" onClick={acolher}>Tocar uma partitura</a>}
-              {(sustentacao || trilhaVoz) && <a className="acao" href={trilhaVoz ? '#voz/trilha' : '#voz/sustentar'} onClick={acolher}>Cantar em Voz</a>}
+              {(cantar || eco || sustentacao || trilhaVoz) && <a className="acao" href={trilhaVoz ? '#voz/trilha' : '#voz'} onClick={acolher}>Cantar em Voz</a>}
               {acervo && <a className="acao" href="#acervo" onClick={acolher}>Ouvir no Acervo</a>}
               <button type="button" onClick={acolher}>Escolher depois</button>
             </div>

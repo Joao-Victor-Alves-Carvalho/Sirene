@@ -15,6 +15,8 @@ export const recursosBeta: readonly RecursoBeta[] = [
   { id: 'afinador-voz', nome: 'Afinador de Voz', ligadoPorPadrao: true },
   { id: 'voz-sustentar', nome: 'Sustente a nota', ligadoPorPadrao: true },
   { id: 'voz-extensao', nome: 'Extensão vocal', ligadoPorPadrao: true },
+  { id: 'voz-cantar', nome: 'Cantar melodias', ligadoPorPadrao: true },
+  { id: 'voz-eco', nome: 'Eco', ligadoPorPadrao: true },
   { id: 'voz-trilha', nome: 'Trilha de Voz', ligadoPorPadrao: true },
   { id: 'teclado-midi', nome: 'Teclado MIDI', ligadoPorPadrao: true },
   { id: 'layout-tablet', nome: 'Layout para tablet e prática em tela cheia', ligadoPorPadrao: true },

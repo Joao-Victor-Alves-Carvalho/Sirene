@@ -27,6 +27,27 @@ describe('Início guiado', () => {
       .toEqual(['#voz/trilha', '#tocar'])
   })
 
+  it('intercala as práticas de voz pela que ficou mais tempo sem aparecer', () => {
+    const voz = { ...recursos, estudo: false, cantar: true, eco: true }
+    const destino = (tentativas: Tentativa[]) => montarSessao(tentativas, DIA, voz)[0].destino
+    const sustentou = tentativa({ habilidade: 'voz.sustentar', em: 3 }, 1)
+    const ecoou = tentativa({ habilidade: 'voz.eco-3', em: 5 }, 2)
+    const cantou = tentativa({ habilidade: 'cantar.ode-alegria.frase-1', em: 4 }, 3)
+    expect(destino([])).toBe('#voz/sustentar')
+    expect(destino([sustentou])).toBe('#voz/eco')
+    expect(destino([sustentou, ecoou])).toBe('#voz/cantar')
+    expect(destino([sustentou, ecoou, cantou])).toBe('#voz/sustentar')
+  })
+
+  it('mostra no mapa o Eco e o canto separado do que foi tocado', () => {
+    const habilidade = repertorioTocar[0].trechos[0].habilidade
+    const mapa = montarMapa([tentativa({ habilidade, modalidade: 'executar' })], DIA, {
+      estudo: false, sustentacao: false, eco: true, canto: [repertorioTocar[0]], musicas: [], cascata: true,
+    })
+    expect(mapa.map(({ id }) => id)).toEqual(['Voz', 'Cantar'])
+    expect(mapa[1].entradas[0].linhas.map(({ nivel }) => nivel)).toEqual(['Ainda não praticada', 'Ainda não praticada'])
+  })
+
   it('considera reconhecimento, execução e visuais de Tocar em históricos separados', () => {
     const habilidade = repertorioTocar[0].trechos[0].habilidade
     const dados = [

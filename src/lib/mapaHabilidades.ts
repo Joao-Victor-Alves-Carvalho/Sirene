@@ -1,6 +1,7 @@
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
 import type { MusicaTocar } from '../content/repertorioTocar'
 import { modalidadePratica } from '../content/revisao'
+import { habilidadeDeCanto, habilidadeDeEco, TAMANHOS_ECO } from './cantar'
 import { resumirHabilidade, type IdHabilidade, type Modalidade, type Tentativa, type VisualizacaoTocar } from './aprendizado'
 
 interface LinhaHabilidade {
@@ -33,7 +34,7 @@ const praticas = licoesFundamentos.flatMap((licao) => licao.praticas)
 export function montarMapa(
   tentativas: readonly Tentativa[],
   agora: number,
-  opcoes: { estudo: boolean; sustentacao: boolean; musicas: readonly MusicaTocar[]; cascata: boolean },
+  opcoes: { estudo: boolean; sustentacao: boolean; eco?: boolean; canto?: readonly MusicaTocar[]; musicas: readonly MusicaTocar[]; cascata: boolean },
 ) {
   const historico = new Map<IdHabilidade, Tentativa[]>()
   for (const tentativa of tentativas) {
@@ -50,6 +51,20 @@ export function montarMapa(
     id: 'voz.sustentar', nome: 'Sustentação vocal',
     linhas: [descrever(resumirHabilidade(historico.get('voz.sustentar') ?? [], 'voz.sustentar', 'executar'), modalidades.executar, agora)],
   }] : []
+  if (opcoes.eco) voz.push({
+    id: 'voz.eco', nome: 'Eco de ouvido',
+    linhas: TAMANHOS_ECO.map((tamanho) => {
+      const id = habilidadeDeEco(tamanho)
+      return descrever(resumirHabilidade(historico.get(id) ?? [], id), `${tamanho} notas`, agora)
+    }),
+  })
+  const cantar = (opcoes.canto ?? []).flatMap((musica) => musica.trechos.map((trecho): EntradaMapa => ({
+    id: habilidadeDeCanto(trecho.habilidade), nome: `${musica.titulo} · ${trecho.nome}`,
+    linhas: [false, true].map((memoria) => {
+      const id = habilidadeDeCanto(trecho.habilidade, memoria)
+      return descrever(resumirHabilidade(historico.get(id) ?? [], id), memoria ? 'Canta de memória' : 'Canta com as notas', agora)
+    }),
+  })))
   const tocar = opcoes.musicas.flatMap((musica) => musica.trechos.map((trecho): EntradaMapa => {
     const modos: VisualizacaoTocar[] = opcoes.cascata ? ['cascata', 'pauta', 'ambos'] : ['pauta']
     // O histórico de uma visualização continua acessível mesmo com o beta correspondente desligado.
@@ -63,6 +78,7 @@ export function montarMapa(
   return [
     { id: 'Fundamentos', entradas: fundamentos },
     { id: 'Voz', entradas: voz },
+    { id: 'Cantar', entradas: cantar },
     { id: 'Tocar', entradas: tocar },
   ].filter(({ entradas }) => entradas.length > 0)
 }

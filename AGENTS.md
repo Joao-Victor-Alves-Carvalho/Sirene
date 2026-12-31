@@ -34,6 +34,8 @@ Atualize esta seção em cada PR.
 | `src/lib/importarMidi.ts`, `src/lib/importarMusicXml.ts`, `src/lib/partituraImportada.ts` | Leitura de MIDI e MusicXML e montagem dos trechos em comum |
 | `src/lib/pitch.ts`, `src/lib/usarMicrofonePitch.ts`, `src/lib/usarMicrofoneNotas.ts` | Detecção monofônica, captura local e entrada de notas por microfone |
 | `src/screens/Voz.tsx`, `src/screens/PraticasVoz.tsx`, `src/lib/exerciciosVoz.ts` | Afinador, exercícios vocais, extensão confortável e geração de referências |
+| `src/screens/Cantar.tsx`, `src/screens/Eco.tsx`, `src/screens/VisualizadorVoz.tsx` | Cantar melodias em espera, com tempo ou de memória, frases de ouvido e linha da voz |
+| `src/lib/cantar.ts`, `src/lib/usarSessaoDeCanto.ts` | Melodia, transposição para a voz, avaliação do canto e sessão de microfone com referências |
 | `src/content/trilhaVoz.ts`, `src/screens/TrilhaVoz.tsx` | Guias de respiração, postura, aquecimento, afinação e saúde vocal |
 | `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx`, `src/content/revisao.ts` | Trilha de Estudo, pauta SVG, domínio por lição e revisões |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |

@@ -636,6 +636,7 @@ input[type='text'] {
 
 @media (orientation: landscape) and (max-height: 560px) {
   .cascata-tocar { height: 9.5rem; }
+  .visual-voz { height: 9.5rem; }
   .piano-tocar { height: 4.6rem; }
   .pauta-tocar { max-height: 7rem; }
 }
@@ -705,6 +706,32 @@ textarea {
 .folha-caderno { display: block; overflow-x: auto; white-space: pre; font-family: ui-monospace, 'Roboto Mono', monospace; line-height: 1.5; }
 .linha-cifra { color: var(--destaque); font-weight: 700; }
 
+.visual-voz {
+  width: 100%;
+  height: 15rem;
+  overflow: hidden;
+  border-radius: .65rem;
+  border: 1px solid #52627a;
+  background: #101c32;
+}
+.visual-voz svg { display: block; width: 100%; height: 100%; }
+.visual-voz text { font: 700 14px system-ui, sans-serif; fill: #101622; }
+.guia-voz-linha { stroke: #303f58; stroke-width: 1; }
+.cursor-voz { stroke: #d2dae8; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.nota-voz rect { fill: #a5c9ee; }
+.nota-voz.passada rect { fill: #6f8db0; }
+.nota-voz.atual rect { fill: #f6cd6d; stroke: #ffeead; stroke-width: 2; }
+.nota-voz.centro rect { fill: #a8dcb5; }
+.nota-voz:is(.abaixo, .acima) rect { fill: #eac188; }
+.nota-voz.pouco-som rect { fill: #aab3c2; }
+.visual-voz .marca-voz { fill: #f5f0e6; text-anchor: middle; }
+.linha-voz { fill: none; stroke: #f5f0e6; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ponto-voz { fill: #f5f0e6; stroke: #101c32; stroke-width: 2; }
+.dica-voz { font-weight: 700; }
+
+.catalogo-tocar .faixa-voz .campo { width: auto; flex: 0 1 18rem; }
+.faixa-voz { width: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+
 .tocar { display: grid; gap: 1rem; min-width: 0; }
 
 /* Tablet: a altura mínima deixa de fora o celular deitado. A mesma medida está em usarTablet.ts. */
@@ -747,6 +774,8 @@ textarea {
   .adaptavel .lista-licoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adaptavel .cascata-tocar { height: min(38vh, 24rem); }
   .adaptavel .piano-tocar { height: 8.5rem; }
+  .adaptavel .visual-voz { height: min(42vh, 27rem); }
+  .adaptavel .visual-voz text { font-size: 17px; }
   .adaptavel .piano-tocar button { font-size: .82rem; }
   .adaptavel .pauta-tocar { max-height: 19rem; }
   .adaptavel .teclado-teclas { grid-template-rows: 4rem 6.5rem; }

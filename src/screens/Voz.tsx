@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Tentativa } from '../lib/aprendizado'
 import type { ExtensaoVocal } from '../lib/exerciciosVoz'
+import { Cantar } from './Cantar'
+import { Eco } from './Eco'
 import { DescobrirExtensao, SustentarNota } from './PraticasVoz'
 import { TrilhaVoz } from './TrilhaVoz'
 import { nomeNotaMidi } from '../lib/entradaNotas'
@@ -56,15 +58,21 @@ interface VozProps {
   sustentacaoAtiva: boolean
   extensaoAtiva: boolean
   trilhaAtiva: boolean
+  cantarAtivo: boolean
+  ecoAtivo: boolean
+  importarAtivo: boolean
+  tentativas: readonly Tentativa[]
   extensao?: ExtensaoVocal
   registrar: (tentativa: Tentativa) => void
   salvarExtensao: (extensao: ExtensaoVocal) => void
 }
 
-export function Voz({ ferramentaInicial, afinadorAtivo, sustentacaoAtiva, extensaoAtiva, trilhaAtiva, extensao, registrar, salvarExtensao }: VozProps) {
+export function Voz({ ferramentaInicial, afinadorAtivo, sustentacaoAtiva, extensaoAtiva, trilhaAtiva, cantarAtivo, ecoAtivo, importarAtivo, tentativas, extensao, registrar, salvarExtensao }: VozProps) {
   const foco = useRef<HTMLHeadingElement>(null)
-  const [escolhida, definirEscolhida] = useState(ferramentaInicial ?? 'afinador')
+  const [escolhida, definirEscolhida] = useState(ferramentaInicial ?? 'cantar')
   const ferramentas = [
+    { id: 'cantar', nome: 'Cantar', ativa: cantarAtivo },
+    { id: 'eco', nome: 'Eco', ativa: ecoAtivo },
     { id: 'afinador', nome: 'Afinador', ativa: afinadorAtivo },
     { id: 'sustentar', nome: 'Sustente a nota', ativa: sustentacaoAtiva },
     { id: 'extensao', nome: 'Extensão vocal', ativa: extensaoAtiva },
@@ -78,7 +86,7 @@ export function Voz({ ferramentaInicial, afinadorAtivo, sustentacaoAtiva, extens
     <>
       <h1 ref={foco} tabIndex={-1}>Voz <small className="beta">beta</small></h1>
       <div className="painel">
-        <p>Afinador, sustentação e medição de extensão pedem acesso ao microfone para ouvir uma nota por vez. O som é analisado no aparelho. Ao entrar em Voz, o Acervo pausa.</p>
+        <p>Só a trilha de aquecimento dispensa o microfone. As outras ferramentas pedem acesso ao microfone para ouvir uma nota por vez. O som é analisado no aparelho e nada é gravado. Ao entrar em Voz, o Acervo pausa.</p>
         <p>Aqueça a voz e cante sem forçar. Pare se sentir dor ou rouquidão. Esta prática não substitui um professor de canto.</p>
         {ferramentas.length > 1 && <div className="acoes" role="group" aria-label="Ferramentas de Voz">
           {ferramentas.map(({ id, nome }) => (
@@ -86,6 +94,10 @@ export function Voz({ ferramentaInicial, afinadorAtivo, sustentacaoAtiva, extens
           ))}
         </div>}
       </div>
+      {atual === 'cantar' && <Cantar extensao={extensao} importarAtivo={importarAtivo} tentativas={tentativas} registrar={registrar}
+        medirExtensao={extensaoAtiva ? () => definirEscolhida('extensao') : undefined} />}
+      {atual === 'eco' && <Eco extensao={extensao} tentativas={tentativas} registrar={registrar}
+        medirExtensao={extensaoAtiva ? () => definirEscolhida('extensao') : undefined} />}
       {atual === 'afinador' && <Afinador />}
       {atual === 'sustentar' && <SustentarNota extensao={extensao} registrar={registrar} />}
       {atual === 'trilha' && <TrilhaVoz extensao={extensao} abrirAfinador={afinadorAtivo ? () => definirEscolhida('afinador') : undefined} />}
