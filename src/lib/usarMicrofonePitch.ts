@@ -22,8 +22,10 @@ export function usarMicrofonePitch(
     return desligar
   }, [permitido, desligar])
 
-  async function ligar() {
-    if (!permitido || encerrar.current) return
+  /** Responde se o microfone ficou ouvindo, para uma prática começar no mesmo toque. */
+  async function ligar(): Promise<boolean> {
+    if (encerrar.current) return situacao === 'ouvindo'
+    if (!permitido) return false
     const numero = ++pedido.current
     definirSituacao('pedindo')
     let audio: AudioContext | undefined
@@ -44,7 +46,7 @@ export function usarMicrofonePitch(
       await retomada
       if (numero !== pedido.current) {
         liberar()
-        return
+        return false
       }
 
       const fonte = audio.createMediaStreamSource(stream)
@@ -65,11 +67,13 @@ export function usarMicrofonePitch(
         liberar()
       }
       definirSituacao('ouvindo')
+      return true
     } catch {
       liberar()
-      if (numero !== pedido.current) return
+      if (numero !== pedido.current) return false
       encerrar.current = undefined
       definirSituacao('falhou')
+      return false
     }
   }
 

@@ -50,7 +50,9 @@ export function App() {
   const sustentacaoAtiva = betaAtivo('voz-sustentar', dados.ajustes.betas)
   const extensaoAtiva = betaAtivo('voz-extensao', dados.ajustes.betas)
   const trilhaVozAtiva = betaAtivo('voz-trilha', dados.ajustes.betas)
-  const vozAtiva = afinadorAtivo || sustentacaoAtiva || extensaoAtiva || trilhaVozAtiva
+  const cantarAtivo = betaAtivo('voz-cantar', dados.ajustes.betas)
+  const ecoAtivo = betaAtivo('voz-eco', dados.ajustes.betas)
+  const vozAtiva = cantarAtivo || ecoAtivo || afinadorAtivo || sustentacaoAtiva || extensaoAtiva || trilhaVozAtiva
   const midiAtivo = betaAtivo('teclado-midi', dados.ajustes.betas)
   const entrada = usarEntradaNotas(midiAtivo)
   const progressoesAtivas = betaAtivo('tocar-progressoes', dados.ajustes.betas)
@@ -127,7 +129,7 @@ export function App() {
         {recebidos.aviso && <p role="status" className="aviso">{recebidos.aviso}</p>}
         {salvamento.aviso && <p role="status" className="aviso">{salvamento.aviso}</p>}
         {pagina === 'inicio' && <Inicio guiado={inicioGuiado} dados={dados} estudo={estudoAtivo} tocar={tocarAtivo}
-          importarAtivo={importarPartituraAtivo} progressoes={progressoesAtivas} cascata={cascataAtiva} sustentacao={sustentacaoAtiva} trilhaVoz={trilhaVozAtiva}
+          importarAtivo={importarPartituraAtivo} progressoes={progressoesAtivas} cascata={cascataAtiva} cantar={cantarAtivo} eco={ecoAtivo} sustentacao={sustentacaoAtiva} trilhaVoz={trilhaVozAtiva}
           acervo={acervoAtivo} acolher={() => atualizar((atual) => ({ ...atual, ajustes: { ...atual.ajustes, boasVindasVistas: true } }))} />}
         {estudoAtivo ? (
           <div className="estudo-tela" hidden={pagina !== 'estudo'}>
@@ -147,7 +149,8 @@ export function App() {
         ) : <EmPreparo titulo="Tocar" texto="O modo Tocar está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'caderno' && (cadernoAtivo ? <Caderno /> : <EmPreparo titulo="Caderno" texto="O Caderno está desligado. Você pode ligá-lo em Ajustes." />)}
         {pagina === 'voz' && (vozAtiva ? (
-          <Voz key={rota} ferramentaInicial={destino} afinadorAtivo={afinadorAtivo} sustentacaoAtiva={sustentacaoAtiva} extensaoAtiva={extensaoAtiva} trilhaAtiva={trilhaVozAtiva} extensao={dados.extensaoVocal}
+          <Voz key={rota} ferramentaInicial={destino} afinadorAtivo={afinadorAtivo} sustentacaoAtiva={sustentacaoAtiva} extensaoAtiva={extensaoAtiva} trilhaAtiva={trilhaVozAtiva}
+            cantarAtivo={cantarAtivo} ecoAtivo={ecoAtivo} importarAtivo={importarPartituraAtivo} tentativas={dados.tentativas} extensao={dados.extensaoVocal}
             registrar={(tentativa) => atualizar((atual) => registrarTentativa(atual, tentativa))}
             salvarExtensao={(extensao) => atualizar((atual) => ({ ...atual, extensaoVocal: extensao }))} />
         ) : <EmPreparo titulo="Voz" texto="As ferramentas de Voz podem ser ligadas em Ajustes." />)}

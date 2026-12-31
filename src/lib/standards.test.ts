@@ -131,8 +131,8 @@ describe('Padrões do Sirène', () => {
     expect(estilos).toContain('[tabindex="-1"]:focus { outline: none; }')
   })
 
-  it('oferece afinador, sustentação e extensão vocal como betas independentes', () => {
-    for (const voz of ['afinador-voz', 'voz-sustentar', 'voz-extensao']) {
+  it('oferece afinador, sustentação, extensão, canto e eco como betas independentes', () => {
+    for (const voz of ['afinador-voz', 'voz-sustentar', 'voz-extensao', 'voz-cantar', 'voz-eco']) {
       expect(recursosBeta.find(({ id }) => id === voz)).toMatchObject({ ligadoPorPadrao: true })
     }
   })
