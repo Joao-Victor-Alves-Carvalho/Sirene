@@ -1,6 +1,6 @@
 # Sirene
 
-*The Art of Music*
+*O ouvido e a mão*
 
 Seu espaço pessoal de prática musical. Uma PWA e um app Android, em português do Brasil, com dados no aparelho e funcionamento offline após a primeira abertura com internet.
 
@@ -30,4 +30,4 @@ O workflow **Android** compila o APK, testa num emulador com a tela do Galaxy Ta
 
 Guarde uma cópia da chave fora do GitHub. Sem ela, uma versão nova só entra depois de desinstalar o app, o que apaga os dados.
 
-Veja a [visão](docs/VISAO.md), o [plano](docs/PLANO.md) e o [guia de colaboração](AGENTS.md).
+Veja a [visão](docs/VISAO.md), o [plano](docs/PLANO.md), a [pedagogia](docs/PEDAGOGIA.md) e o [guia de colaboração](AGENTS.md).

@@ -19,9 +19,18 @@ Atualize esta seção em cada PR.
 | `src/lib/entradaNotas.ts`, `src/lib/midi.ts`, `src/lib/usarEntradaNotas.ts` | Entrada comum de notas, interpretação MIDI e conexão USB |
 | `src/screens/Teclado.tsx`, `src/screens/TecladoNotas.tsx` | Teclado acessível e teste de conexão em Ajustes |
 | `src/lib/sintese.ts`, `src/lib/timbrePiano.ts` | Síntese local de piano, agendamento de notas e clique do metrônomo |
-| `src/content/` | Lições e revisões de Fundamentos e repertório de domínio público do modo Tocar |
+| `src/content/` | Lições, modelo de práticas e repertório de domínio público do modo Tocar |
+| `src/content/percursos.ts`, `src/content/licoes-*.ts` | Percursos independentes de teclado, violão e teoria. Fundamentos mantém os identificadores originais |
+| `src/lib/acordes.ts`, `src/lib/violao.ts` | Acordes, cifras, posições no braço e leitura das cordas soltas |
+| `src/screens/MostrarPratica.tsx`, `src/screens/BracoViolao.tsx`, `src/screens/DiagramaAcorde.tsx`, `src/screens/GradeRitmo.tsx` | Prática comum às lições e à Prática livre, braço tocável, diagramas e grade de ritmo |
+| `src/screens/PraticaCoordenacao.tsx`, `src/screens/PraticaRoteiro.tsx`, `src/lib/usarEnsaio.ts` | Duas mãos, atividades fora da tela e contagem de entrada |
+| `src/screens/Pratica.tsx`, `src/screens/pratica/`, `src/lib/ferramentasPratica.ts` | Prática livre e endereços das ferramentas, como `#pratica/metronomo-50-6x8` |
+| `src/lib/perguntasLivres.ts`, `src/lib/gerarRitmo.ts`, `src/lib/improviso.ts` | Perguntas, ritmos e bases gerados com semente |
+| `src/lib/metronomo.ts`, `src/lib/usarMetronomo.ts` | Compassos, acentos, silêncio, aceleração e laço de áudio |
+| `src/screens/Repertorio.tsx`, `src/screens/repertorio/`, `src/lib/repertorioPessoal.ts` | Fichas, partes, anotações e evolução, dentro do progresso e do backup |
+| `src/lib/referenciaExterna.ts`, `docs/REFERENCIAS-SERENITY.md` | Formato para praticar projetos do Serenity no futuro, sem integração |
 | `src/content/progressoesTocar.ts` | Progressões de acordes geradas em três tons, com inversões próximas |
-| `src/screens/Caderno.tsx`, `src/lib/caderno.ts`, `src/lib/cifras.ts` | Letras e cifras coladas pelo João, transposição e rolagem |
+| `src/screens/Caderno.tsx`, `src/lib/caderno.ts`, `src/lib/cifras.ts`, `src/lib/importarFolha.ts` | Letras e cifras do João, leitura de texto e ChordPro, transposição e rolagem |
 | `src/lib/nativo.ts`, `src/lib/sessaoMidia.ts` | Ponte com os plugins Android e controles de mídia do sistema |
 | `src/lib/usarArquivosRecebidos.ts`, `src/lib/usarTelaAcesa.ts`, `src/lib/usarTablet.ts` | Arquivos compartilhados com o app, tela acesa na prática e layout de tablet |
 | `src/screens/SobreAndroid.tsx`, `src/lib/versaoNova.ts` | Versão instalada e busca de APK novo em Ajustes |
@@ -37,7 +46,7 @@ Atualize esta seção em cada PR.
 | `src/screens/Cantar.tsx`, `src/screens/Eco.tsx`, `src/screens/VisualizadorVoz.tsx` | Cantar melodias em espera, com tempo ou de memória, frases de ouvido e linha da voz |
 | `src/lib/cantar.ts`, `src/lib/usarSessaoDeCanto.ts` | Melodia, transposição para a voz, avaliação do canto e sessão de microfone com referências |
 | `src/content/trilhaVoz.ts`, `src/screens/TrilhaVoz.tsx` | Guias de respiração, postura, aquecimento, afinação e saúde vocal |
-| `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx`, `src/content/revisao.ts` | Trilha de Estudo, pauta SVG, domínio por lição e revisões |
+| `src/screens/Estudo.tsx`, `src/screens/Pauta.tsx`, `src/content/revisao.ts` | Percursos de Estudo, pauta SVG nas claves de sol e fá, domínio por lição e revisões |
 | `src/screens/PraticaAcorde.tsx`, `src/screens/EscutaGuiada.tsx` | Prática de tríades e escuta com o Acervo |
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/screens/ReprodutorAcervo.tsx` | Biblioteca, player, fila visível e minirreprodutor |
@@ -48,8 +57,9 @@ Atualize esta seção em cada PR.
 | `src/sw.ts` | Cache offline e recebimento local pelo menu Compartilhar |
 | `src/lib/beta.ts` | Catálogo e padrões dos recursos em teste |
 | `src/lib/standards.test.ts` | Contratos de versão, ícones e betas |
-| `vite.config.ts`, `public/icones/`, `src/fontes/` | Manifesto, cache offline, ícones e tipografia local |
-| `docs/VISAO.md`, `docs/PLANO.md` | Visão fundadora e escopo das entregas aprovadas |
+| `public/renaissance/` | Identidade oficial copiada pelo script do Renaissance Design System. Nunca edite à mão |
+| `vite.config.ts`, `src/screens/Simbolo.tsx` | Manifesto, cache offline e símbolo embutido |
+| `docs/VISAO.md`, `docs/PLANO.md`, `docs/PEDAGOGIA.md` | Visão fundadora, entregas aprovadas e progressão pedagógica |
 | `.github/` | CI, Deploy automático e modelo de PR |
 
 ## Comandos
