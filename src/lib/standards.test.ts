@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
+import { licoesDoPercurso, percursos } from '../content/percursos'
 import { validarConteudo } from '../content/validar'
 import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
 import { formatosPartitura, identificarFormatoPartitura } from './partituraImportada'
@@ -97,7 +98,8 @@ describe('Padrões do Sirene', () => {
       'sétima menor': [10], 'sétima maior': [11], 'oitava justa': [12],
     }
     const fundamentais = new Map([['dó', 0], ['ré', 2], ['mi', 4], ['fá', 5], ['sol', 7], ['lá', 9], ['si', 11]])
-    const exemplos = licoesFundamentos.flatMap(({ paginas }) => paginas.flatMap(({ exemplos }) => exemplos ?? []))
+    // No violão, “quarta corda” não é intervalo. Os acordes de lá são conferidos em percursos.test.ts.
+    const exemplos = percursos.filter(({ id }) => id !== 'violao').flatMap(licoesDoPercurso).flatMap(({ paginas }) => paginas.flatMap(({ exemplos }) => exemplos ?? []))
     for (const exemplo of exemplos) {
       const { rotulo, passos } = exemplo
       const notas = passos.flatMap((passo) => passo.notas)

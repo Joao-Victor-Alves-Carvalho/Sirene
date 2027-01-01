@@ -1,6 +1,7 @@
-import { licoesFundamentos } from '../content/fundamentos'
+import { licoesAtivas, licoesDoPercurso, percursos } from '../content/percursos'
 import { modalidadePratica, praticasDisponiveis, selecionarRevisao } from '../content/revisao'
 import { resumirHabilidade, type Tentativa } from './aprendizado'
+import { evolucaoDaPeca, type RepertorioPessoal } from './repertorioPessoal'
 
 export interface EtapaDaSessao {
   titulo: string
@@ -10,6 +11,9 @@ export interface EtapaDaSessao {
 
 interface RecursosDaSessao {
   estudo: boolean
+  /** Percurso escolhido em Estudo. Sem ele, a sessão fica em Fundamentos. */
+  percurso?: string
+  repertorio?: RepertorioPessoal
   cantar?: boolean
   eco?: boolean
   sustentacao: boolean
@@ -33,16 +37,27 @@ function proximaPraticaVocal(tentativas: readonly Tentativa[], recursos: Recurso
   return { titulo, destino, minutos }
 }
 
+/** A música em estudo que ficou mais tempo sem prática. */
+function proximaPeca(repertorio: RepertorioPessoal): EtapaDaSessao | undefined {
+  const [peca] = repertorio.pecas.filter(({ estado }) => estado === 'estudando' || estado === 'revisar')
+    .map((item) => ({ ...item, ultima: evolucaoDaPeca(repertorio, item.id).ultimaPratica ?? 0 })).sort((a, b) => a.ultima - b.ultima)
+  return peca && { titulo: `Praticar ${peca.titulo}`, destino: `#repertorio/${peca.id}`, minutos: 3 }
+}
+
 export function montarSessao(tentativas: readonly Tentativa[], agora: number, recursos: RecursosDaSessao): EtapaDaSessao[] {
   const etapas: EtapaDaSessao[] = []
   if (recursos.estudo) {
-    const revisao = selecionarRevisao(licoesFundamentos, tentativas, agora)
+    const licoes = licoesAtivas(recursos.percurso !== undefined)
+    const escolhido = percursos.find(({ id }) => id === recursos.percurso)
+    const revisao = selecionarRevisao(licoes, tentativas, agora)
     if (revisao) etapas.push({ titulo: `Rever ${revisao.licao.titulo}`, destino: '#estudo/revisar', minutos: 2 })
-    const nova = licoesFundamentos.find((licao) => licao.id !== revisao?.licao.id &&
+    const nova = (escolhido ? licoesDoPercurso(escolhido) : licoes).find((licao) => licao.id !== revisao?.licao.id &&
       praticasDisponiveis(licao, tentativas).some((pratica) =>
         resumirHabilidade(tentativas, pratica.habilidade, modalidadePratica(pratica)).tentativas === 0))
     if (nova) etapas.push({ titulo: nova.titulo, destino: `#estudo/${nova.id}`, minutos: 3 })
   }
+  const peca = recursos.repertorio && proximaPeca(recursos.repertorio)
+  if (peca) etapas.push(peca)
   const voz = proximaPraticaVocal(tentativas, recursos)
   if (voz) etapas.push(voz)
   else if (recursos.trilhaVoz) etapas.push({ titulo: 'Aquecimento e cuidados', destino: '#voz/trilha', minutos: 2 })

@@ -1,8 +1,10 @@
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
+import { licoesDoPercurso, percursos, todasAsHabilidades } from '../content/percursos'
 import type { MusicaTocar } from '../content/repertorioTocar'
 import { modalidadePratica } from '../content/revisao'
 import { habilidadeDeCanto, habilidadeDeEco, TAMANHOS_ECO } from './cantar'
 import { resumirHabilidade, type IdHabilidade, type Modalidade, type Tentativa, type VisualizacaoTocar } from './aprendizado'
+import { habilidadesLivres } from './perguntasLivres'
 
 interface LinhaHabilidade {
   nome: string
@@ -29,12 +31,14 @@ function descrever(dados: ReturnType<typeof resumirHabilidade>, nome: string, ag
   return { nome, nivel, revisao: dados.proximaRevisao !== null && dados.proximaRevisao <= agora }
 }
 
-const praticas = licoesFundamentos.flatMap((licao) => licao.praticas)
+const fundamentos = [{ nome: 'Fundamentos', habilidades: habilidadesFundamentos, licoes: licoesFundamentos }]
+const trilhas = percursos.map((percurso) => ({ ...percurso, licoes: licoesDoPercurso(percurso) }))
+const dasLicoes = new Set(todasAsHabilidades.map(({ id }) => id))
 
 export function montarMapa(
   tentativas: readonly Tentativa[],
   agora: number,
-  opcoes: { estudo: boolean; sustentacao: boolean; eco?: boolean; canto?: readonly MusicaTocar[]; musicas: readonly MusicaTocar[]; cascata: boolean },
+  opcoes: { estudo: boolean; percursos?: boolean; livre?: boolean; sustentacao: boolean; eco?: boolean; canto?: readonly MusicaTocar[]; musicas: readonly MusicaTocar[]; cascata: boolean },
 ) {
   const historico = new Map<IdHabilidade, Tentativa[]>()
   for (const tentativa of tentativas) {
@@ -42,11 +46,17 @@ export function montarMapa(
     atual.push(tentativa)
     historico.set(tentativa.habilidade, atual)
   }
-  const fundamentos = opcoes.estudo ? habilidadesFundamentos.map(({ id, nome }): EntradaMapa => {
-    const modos = new Set(praticas.filter(({ habilidade }) => habilidade === id).map(modalidadePratica))
+  const estudo = !opcoes.estudo ? [] : (opcoes.percursos ? trilhas : fundamentos).map(({ nome, habilidades, licoes }) => ({ id: nome, entradas: habilidades.map(({ id, nome }): EntradaMapa => {
+    const modos = new Set(licoes.flatMap(({ praticas }) => praticas).filter(({ habilidade }) => habilidade === id).map(modalidadePratica))
     const linhas = [...modos].map((modo) => descrever(resumirHabilidade(historico.get(id) ?? [], id, modo), modalidades[modo], agora))
     return { id, nome, linhas }
-  }) : []
+  }) }))
+  // São muitas variações, então a prática livre só mostra o que já foi experimentado.
+  const livre = !opcoes.livre ? [] : habilidadesLivres.filter(({ id }) => historico.has(id) && !(opcoes.percursos && dasLicoes.has(id)) && !(opcoes.estudo && habilidadesFundamentos.some((item) => item.id === id)))
+    .map(({ id, nome }): EntradaMapa => {
+      const tentativasDela = historico.get(id)!
+      return { id, nome, linhas: [...new Set(tentativasDela.map(({ modalidade }) => modalidade))].map((modo) => descrever(resumirHabilidade(tentativasDela, id, modo), modalidades[modo], agora)) }
+    })
   const voz: EntradaMapa[] = opcoes.sustentacao ? [{
     id: 'voz.sustentar', nome: 'Sustentação vocal',
     linhas: [descrever(resumirHabilidade(historico.get('voz.sustentar') ?? [], 'voz.sustentar', 'executar'), modalidades.executar, agora)],
@@ -76,7 +86,8 @@ export function montarMapa(
     return { id: trecho.habilidade, nome: `${musica.titulo} · ${trecho.nome}`, linhas }
   }))
   return [
-    { id: 'Fundamentos', entradas: fundamentos },
+    ...estudo,
+    { id: 'Prática livre', entradas: livre },
     { id: 'Voz', entradas: voz },
     { id: 'Cantar', entradas: cantar },
     { id: 'Tocar', entradas: tocar },

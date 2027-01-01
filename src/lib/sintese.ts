@@ -1,7 +1,7 @@
-import { parciaisPiano } from './timbrePiano'
+import { parciaisCorda, parciaisPiano } from './timbrePiano'
 
 export interface Som {
-  timbre: 'piano' | 'pulso'
+  timbre: 'piano' | 'corda' | 'pulso'
   frequencia: number
   inicio: number
   duracao: number
@@ -14,6 +14,10 @@ export function frequenciaMidi(nota: number): number {
 
 export function somNota(nota: number, inicio = 0, duracao = 0.5, volume = 0.18): Som {
   return { timbre: 'piano', frequencia: frequenciaMidi(nota), inicio, duracao, volume }
+}
+
+export function somCorda(nota: number, inicio = 0, duracao = 0.9, volume = 0.18): Som {
+  return { ...somNota(nota, inicio, duracao, volume), timbre: 'corda' }
 }
 
 export function sonsIntervalo(base: number, semitons: number): Som[] {
@@ -46,6 +50,7 @@ export interface SomAgendado {
 
 let contexto: AudioContext | undefined
 let sessao: SomAgendado | undefined
+let laco: { parar: () => void } | undefined
 const teclas = new Set<SomAgendado>()
 const LIMITE_TECLAS = 8
 
@@ -56,14 +61,17 @@ async function obterAudio(): Promise<AudioContext> {
 }
 
 export function pararSonsGerados(): void {
+  laco?.parar()
   sessao?.parar()
   for (const tecla of teclas) tecla.parar()
 }
 
+/** Enquanto o app soa, o microfone ouviria o próprio exemplo como se fosse a resposta. */
+export const haSomGerado = () => laco !== undefined || sessao !== undefined || teclas.size > 0
+
 function agendarSons(
-  audio: AudioContext, sons: readonly Som[], atraso: number, aoEncerrar: (agendamento: SomAgendado) => void,
+  audio: AudioContext, sons: readonly Som[], inicio: number, aoEncerrar: (agendamento: SomAgendado) => void,
 ): SomAgendado {
-  const inicio = audio.currentTime + atraso
   const inicioEm = performance.now() + (inicio - audio.currentTime) * 1000
   const saida = audio.createGain()
   saida.connect(audio.destination)
@@ -113,7 +121,7 @@ function agendarSons(
     }
 
     const soltura = 0.07
-    for (const parcial of parciaisPiano(som.frequencia, audio.sampleRate)) {
+    for (const parcial of (som.timbre === 'corda' ? parciaisCorda : parciaisPiano)(som.frequencia, audio.sampleRate)) {
       agendarParcial(parcial.frequencia, comeco, fim + soltura, (ganho) => {
         const pico = som.volume * parcial.intensidade
         const ataque = Math.min(parcial.ataque, som.duracao / 2)
@@ -134,7 +142,7 @@ export async function tocarSons(sons: readonly Som[]): Promise<SomAgendado> {
 
   const audio = await obterAudio()
   pararSonsGerados()
-  sessao = agendarSons(audio, sons, 0.04, (encerrada) => {
+  sessao = agendarSons(audio, sons, audio.currentTime + 0.04, (encerrada) => {
     if (sessao === encerrada) sessao = undefined
   })
   return sessao
@@ -149,14 +157,63 @@ export async function tocarVozesPratica(sons: readonly Som[], interromperSessao 
   if (interromperSessao) sessao?.parar()
   if (teclas.size >= LIMITE_TECLAS) teclas.values().next().value?.parar()
 
-  const tecla = agendarSons(audio, sons, 0.012, (encerrada) => {
+  const tecla = agendarSons(audio, sons, audio.currentTime + 0.012, (encerrada) => {
     teclas.delete(encerrada)
   })
   teclas.add(tecla)
   return tecla
 }
 
-export const tocarNota = (nota: number) => tocarVozesPratica([somNota(nota, 0, 0.62)], true)
+export const tocarNota = (nota: number, timbre: 'piano' | 'corda' = 'piano') =>
+  tocarVozesPratica([timbre === 'corda' ? somCorda(nota) : somNota(nota, 0, 0.62)], true)
+
+export interface CompassoDoLaco {
+  sons: readonly Som[]
+  duracao: number
+}
+
+/**
+ * Toca compassos em sequência até alguém parar. Cada compasso entra no relógio do áudio pouco antes de soar, então
+ * mudar o andamento vale já no seguinte e a contagem não deriva. As teclas continuam soando por cima.
+ */
+export async function iniciarLaco(
+  gerar: (indice: number) => CompassoDoLaco, aoAgendar: (indice: number, inicioEm: number) => void, aoParar: () => void,
+): Promise<{ parar: () => void }> {
+  const audio = await obterAudio()
+  pararSonsGerados()
+  const ativos = new Set<SomAgendado>()
+  let indice = 0
+  let proximo = audio.currentTime + 0.08
+
+  function agendar() {
+    // Com a tela escondida, o navegador acorda os temporizadores só uma vez por segundo.
+    const folga = document.hidden ? 2.2 : 0.3
+    if (proximo < audio.currentTime) proximo = audio.currentTime + 0.05
+    while (proximo < audio.currentTime + folga) {
+      const { sons, duracao } = gerar(indice)
+      if (sons.length) ativos.add(agendarSons(audio, sons, proximo, (encerrado) => { ativos.delete(encerrado) }))
+      aoAgendar(indice, performance.now() + (proximo - audio.currentTime) * 1000)
+      indice += 1
+      proximo += Math.max(0.1, duracao)
+    }
+  }
+
+  const relogio = window.setInterval(agendar, 60)
+  document.addEventListener('visibilitychange', agendar)
+  const atual = {
+    parar() {
+      if (laco !== atual) return
+      laco = undefined
+      window.clearInterval(relogio)
+      document.removeEventListener('visibilitychange', agendar)
+      for (const som of [...ativos]) som.parar()
+      aoParar()
+    },
+  }
+  laco = atual
+  agendar()
+  return atual
+}
 
 export const tocarIntervalo = (base: number, semitons: number) => tocarSons(sonsIntervalo(base, semitons))
 export const tocarAcorde = (base: number, maior: boolean) => tocarSons(sonsAcorde(base, [maior ? 4 : 3, 7]))

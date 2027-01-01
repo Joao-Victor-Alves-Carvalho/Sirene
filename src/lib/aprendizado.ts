@@ -70,6 +70,23 @@ export function unirTentativas(...colecoes: unknown[]): Tentativa[] {
   return [...unicas.values()].sort((a, b) => a.em - b.em || a.id.localeCompare(b.id))
 }
 
+// Uma coleção nunca muda depois de criada, então a leitura por habilidade pode ser reaproveitada entre telas.
+const porHabilidade = new WeakMap<readonly Tentativa[], Map<IdHabilidade, Tentativa[]>>()
+
+function agrupar(tentativas: readonly Tentativa[]): Map<IdHabilidade, Tentativa[]> {
+  let grupos = porHabilidade.get(tentativas)
+  if (!grupos) {
+    grupos = new Map()
+    for (const tentativa of unirTentativas(tentativas)) {
+      const grupo = grupos.get(tentativa.habilidade)
+      if (grupo) grupo.push(tentativa)
+      else grupos.set(tentativa.habilidade, [tentativa])
+    }
+    porHabilidade.set(tentativas, grupos)
+  }
+  return grupos
+}
+
 export function resumirHabilidade(
   tentativas: readonly Tentativa[],
   habilidade: IdHabilidade,
@@ -80,8 +97,8 @@ export function resumirHabilidade(
   let proximaRevisao: number | null = null
   let proximoAvanco = 0
   let total = 0
-  for (const tentativa of unirTentativas(tentativas)) {
-    if (tentativa.habilidade !== habilidade || (modalidade && tentativa.modalidade !== modalidade) ||
+  for (const tentativa of agrupar(tentativas).get(habilidade) ?? []) {
+    if ((modalidade && tentativa.modalidade !== modalidade) ||
         (visualizacao && tentativa.visualizacao !== visualizacao)) continue
 
     total += 1

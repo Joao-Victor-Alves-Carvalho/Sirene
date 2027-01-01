@@ -1,4 +1,4 @@
-interface ParcialPiano {
+export interface Parcial {
   frequencia: number
   intensidade: number
   ataque: number
@@ -14,7 +14,7 @@ const harmonicos = [
   { ordem: 6, intensidade: 0.025, decaimento: 0.045 },
 ]
 
-export function parciaisPiano(fundamental: number, taxaAmostragem: number): ParcialPiano[] {
+export function parciaisPiano(fundamental: number, taxaAmostragem: number): Parcial[] {
   const registro = Math.max(-2, Math.min(3, Math.log2(fundamental / 261.63)))
   // Os agudos perdem energia mais rápido. A rigidez da corda estica levemente os parciais.
   const duracaoRelativa = 2 ** (-registro * 0.27)
@@ -30,4 +30,13 @@ export function parciaisPiano(fundamental: number, taxaAmostragem: number): Parc
   })
 
   return parciais.filter(({ frequencia }) => frequencia < taxaAmostragem / 2)
+}
+
+/** Corda dedilhada: ataque quase instantâneo, mais harmônicos médios que o piano e cauda que escurece logo. */
+export function parciaisCorda(fundamental: number, taxaAmostragem: number): Parcial[] {
+  const registro = Math.max(-2, Math.min(3, Math.log2(fundamental / 196)))
+  const cauda = 2 ** (-registro * 0.35)
+  return [0.46, 0.3, 0.2, 0.11, 0.07, 0.04, 0.025].map((intensidade, i) => ({
+    frequencia: fundamental * (i + 1) * Math.sqrt(1 + 0.00008 * ((i + 1) ** 2 - 1)), intensidade, ataque: 0.002, decaimento: cauda * 0.85 / (i + 1) ** 0.9,
+  })).filter(({ frequencia }) => frequencia < taxaAmostragem / 2)
 }

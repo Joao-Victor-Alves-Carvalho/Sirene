@@ -93,7 +93,7 @@ export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) 
       </details>
       <section className="painel">
         <h2>Backup</h2>
-        <p>O arquivo JSON inclui progresso e ajustes. Os áudios do Acervo, as partituras importadas e o Caderno ficam fora do backup.</p>
+        <p>O arquivo JSON inclui progresso, repertório e ajustes. Os áudios do Acervo, as partituras importadas e o Caderno ficam fora do backup.</p>
         <button type="button" onClick={() => void exportar()}>Exportar backup</button>
         <label className="campo">
           Selecionar backup para importar
@@ -101,7 +101,7 @@ export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) 
         </label>
         {backup && (
           <>
-            <p>As tentativas deste aparelho e do backup serão reunidas. Os ajustes que vierem no arquivo serão aplicados.</p>
+            <p>As tentativas e o repertório deste aparelho e do backup serão reunidos. Os ajustes que vierem no arquivo serão aplicados.</p>
             <div className="acoes">
               <button type="button" onClick={() => {
                 atualizar((atual) => mergeProgress(atual, backup))

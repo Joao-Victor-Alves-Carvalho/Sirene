@@ -1,4 +1,6 @@
+import type { QualidadeAcorde } from '../lib/acordes'
 import type { IdHabilidade } from '../lib/aprendizado'
+import type { FormaViolao } from '../lib/violao'
 
 export interface Habilidade {
   id: IdHabilidade
@@ -12,11 +14,16 @@ export interface ExemploSonoro {
     tempo?: number
     duracao?: number
   }[]
+  timbre?: 'piano' | 'corda'
 }
+
+export type Clave = 'sol' | 'fa'
 
 export interface PaginaLicao {
   titulo: string
   texto: string
+  /** Posições de violão desenhadas junto do texto. */
+  formas?: readonly { cifra: string; forma: FormaViolao }[]
   exemplos?: readonly ExemploSonoro[]
 }
 
@@ -26,6 +33,10 @@ interface PraticaBase {
   pergunta: string
   explicacao: string
   depoisDe?: readonly IdHabilidade[]
+  /** Nota desenhada na pauta. No violão, a escrita fica uma oitava acima do som. */
+  notaNaPauta?: number
+  clave?: Clave
+  diagrama?: FormaViolao
 }
 
 export interface EscolhaPreparada extends PraticaBase {
@@ -34,12 +45,15 @@ export interface EscolhaPreparada extends PraticaBase {
   resposta: string
   exemplo?: ExemploSonoro
   respostaSonora?: ExemploSonoro
-  notaNaPauta?: number
 }
+
+/** Sem direção definida, o intervalo sobe até ser dominado e depois varia. */
+export type DirecaoIntervalo = 'subindo' | 'descendo' | 'juntas'
 
 type VariacaoEscolha =
   | { tipo: 'altura' | 'tom-semitom' | 'acorde' }
-  | { tipo: 'intervalo'; semitons: number; graus: number; nome: string; opcoes: readonly string[] }
+  | { tipo: 'intervalo'; semitons: number; graus: number; nome: string; opcoes: readonly string[]; direcao?: DirecaoIntervalo }
+  | { tipo: 'qualidade'; qualidades: readonly QualidadeAcorde[] }
 
 export type PraticaEscolha = EscolhaPreparada | (Omit<PraticaBase, 'explicacao'> & {
   tipo: 'escolha'
@@ -50,7 +64,8 @@ export interface PraticaNotas extends PraticaBase {
   tipo: 'notas'
   resposta: readonly number[]
   exemplo?: ExemploSonoro
-  notaNaPauta?: number
+  /** Onde a pessoa toca quando não usa MIDI ou microfone. O padrão é o teclado. */
+  instrumento?: 'teclado' | 'violao'
 }
 
 export interface PraticaRitmo extends PraticaBase {
@@ -58,6 +73,31 @@ export interface PraticaRitmo extends PraticaBase {
   bpm: number
   pulso: readonly number[]
   acompanhar: boolean
+  /** Partes de cada batida mostradas na grade. */
+  partes?: number
+  /** Direção da mão em cada ataque, para batidas de violão. */
+  movimentos?: readonly ('baixo' | 'cima')[]
+  /** Acordes que trocam durante o padrão. */
+  acordes?: readonly { pulso: number; cifra: string }[]
+}
+
+export interface PraticaCoordenacao extends PraticaBase {
+  tipo: 'coordenacao'
+  bpm: number
+  direita: readonly number[]
+  esquerda: readonly number[]
+}
+
+/** Atividade feita no instrumento, longe da tela, com o que observar em cada passo. */
+export interface PraticaRoteiro extends PraticaBase {
+  tipo: 'roteiro'
+  passos: readonly string[]
+  atalhos?: readonly Atalho[]
+}
+
+export interface Atalho {
+  rotulo: string
+  destino: `#${string}`
 }
 
 export interface PraticaAcorde extends PraticaBase {
@@ -71,7 +111,7 @@ export interface PraticaEscuta extends PraticaBase {
   passos: readonly string[]
 }
 
-export type Pratica = PraticaEscolha | PraticaNotas | PraticaRitmo | PraticaAcorde | PraticaEscuta
+export type Pratica = PraticaEscolha | PraticaNotas | PraticaRitmo | PraticaAcorde | PraticaEscuta | PraticaCoordenacao | PraticaRoteiro
 
 export interface Licao {
   id: string
@@ -79,4 +119,6 @@ export interface Licao {
   habilidade: IdHabilidade
   paginas: readonly PaginaLicao[]
   praticas: readonly Pratica[]
+  /** Lugares para continuar com variação depois da lição. */
+  continuar?: readonly Atalho[]
 }

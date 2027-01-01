@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { excluirFolha, guardarFolha, listarFolhas, type FolhaCaderno } from '../lib/caderno'
 import { prepararTexto } from '../lib/cifras'
+import { extensoesFolha, lerFolha } from '../lib/importarFolha'
 
 const ordenar = (folhas: FolhaCaderno[]) => [...folhas].sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'))
 
@@ -79,9 +80,9 @@ function Folha({ folha, voltar, editar, mudarTom, excluir }: {
   )
 }
 
-export function Caderno() {
+export function Caderno({ folhaInicial }: { folhaInicial?: string }) {
   const [folhas, definirFolhas] = useState<FolhaCaderno[]>([])
-  const [aberta, definirAberta] = useState<string>()
+  const [aberta, definirAberta] = useState(folhaInicial)
   const [rascunho, definirRascunho] = useState<Pick<FolhaCaderno, 'titulo' | 'texto'> & { id?: string }>()
   const [aviso, definirAviso] = useState('')
   const folha = folhas.find(({ id }) => id === aberta)
@@ -141,6 +142,18 @@ export function Caderno() {
     }
   }
 
+  async function importar(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivo = evento.currentTarget.files?.[0]
+    evento.currentTarget.value = ''
+    if (!arquivo) return
+    try {
+      definirRascunho(lerFolha(arquivo.name, await arquivo.text()))
+      definirAviso('Confira o texto antes de salvar.')
+    } catch {
+      definirAviso('Não consegui ler esse arquivo. Use um texto simples ou ChordPro.')
+    }
+  }
+
   const retorno = aviso && <p role="status" className="aviso">{aviso}</p>
 
   if (rascunho) return (
@@ -174,7 +187,6 @@ export function Caderno() {
 
   return (
     <>
-      <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>
       <h1>Caderno <small className="beta">beta</small></h1>
       {retorno}
       <section className="painel">
@@ -184,6 +196,10 @@ export function Caderno() {
           definirAviso('')
           definirRascunho({ titulo: '', texto: '' })
         }}>Nova folha</button>
+        <label className="campo">Importar de um arquivo
+          <input type="file" accept={[...extensoesFolha, 'text/plain'].join(',')} onChange={(e) => void importar(e)} />
+        </label>
+        <p>Aceita texto simples e ChordPro, com os acordes entre colchetes.</p>
         {folhas.length > 0 && <ul className="lista-licoes">
           {folhas.map(({ id, titulo }) => <li key={id}><button type="button" onClick={() => {
             definirAviso('')

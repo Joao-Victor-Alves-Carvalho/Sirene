@@ -1,9 +1,11 @@
 import { unirTentativas, type Tentativa } from './aprendizado'
 
 import { normalizarExtensaoVocal, type ExtensaoVocal } from './exerciciosVoz'
+import { unirRepertorios, type RepertorioPessoal } from './repertorioPessoal'
 
 export const CHAVE_PROGRESSO = 'sirene.progress'
-const VERSAO_PROGRESSO = 3
+// A versão 4 acrescentou o repertório pessoal. Os formatos anteriores continuam sendo lidos.
+const VERSAO_PROGRESSO = 4
 export type Tema = 'sistema' | 'claro' | 'escuro'
 
 export interface Progresso extends Record<string, unknown> {
@@ -11,6 +13,7 @@ export interface Progresso extends Record<string, unknown> {
   habilidades: Record<string, unknown>
   tentativas: readonly Tentativa[]
   extensaoVocal?: ExtensaoVocal
+  repertorio: RepertorioPessoal
   ajustes: Record<string, unknown> & {
     tema: Tema
     betas: Record<string, unknown>
@@ -41,6 +44,7 @@ export function normalizeProgress(valor: unknown): Progresso {
     habilidades: registro(dados.habilidades) ?? {},
     tentativas: unirTentativas(dados.tentativas),
     extensaoVocal,
+    repertorio: unirRepertorios(dados.repertorio),
     ajustes: {
       ...ajustes,
       tema: tema === 'claro' || tema === 'escuro' ? tema : 'sistema',
@@ -75,6 +79,7 @@ export function mergeProgress(a: unknown, b: unknown): Progresso {
     ajustes,
     tentativas: unirTentativas(atual.tentativas, backup.tentativas),
     extensaoVocal: normalizarExtensaoVocal(atual.extensaoVocal) ?? normalizarExtensaoVocal(backup.extensaoVocal),
+    repertorio: unirRepertorios(atual.repertorio, backup.repertorio),
   })
 }
 
