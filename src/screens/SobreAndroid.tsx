@@ -21,7 +21,7 @@ export function SobreAndroid() {
   return (
     <section className="painel">
       <h2>App Android</h2>
-      <p>Versão {versaoDoApp}. Progresso, músicas e partituras ficam guardados no app. Desinstalar o Sirène apaga esses dados, então exporte um backup antes.</p>
+      <p>Versão {versaoDoApp}. Progresso, músicas e partituras ficam guardados no app. Desinstalar o Sirene apaga esses dados, então exporte um backup antes.</p>
       <button type="button" disabled={busca === 'buscando'} onClick={() => void procurar()}>
         {busca === 'buscando' ? 'Procurando…' : 'Procurar atualização'}
       </button>

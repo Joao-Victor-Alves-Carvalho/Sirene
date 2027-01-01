@@ -85,7 +85,7 @@ export function registrarTentativa(progresso: Progresso, tentativa: Tentativa): 
 export function importarProgresso(texto: string): Record<string, unknown> {
   const dados = registro(JSON.parse(texto))
   if (!dados || (!registro(dados.habilidades) && !registro(dados.ajustes) && !Array.isArray(dados.tentativas))) {
-    throw new Error('Este arquivo não é um backup do Sirène.')
+    throw new Error('Este arquivo não é um backup do Sirene.')
   }
   return dados
 }

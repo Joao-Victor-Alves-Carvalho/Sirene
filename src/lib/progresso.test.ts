@@ -26,7 +26,7 @@ describe('Progresso', () => {
     })
   })
 
-  it('faz ida e volta em JSON e rejeita arquivos sem dados do Sirène', () => {
+  it('faz ida e volta em JSON e rejeita arquivos sem dados do Sirene', () => {
     const dados = normalizeProgress(null)
     expect(importarProgresso(JSON.stringify(dados))).toEqual(dados)
     expect(() => importarProgresso('{"assunto":"outro app"}')).toThrow()

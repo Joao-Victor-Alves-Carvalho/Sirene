@@ -1,4 +1,4 @@
-# Sirène
+# Sirene
 
 *The Art of Music*
 

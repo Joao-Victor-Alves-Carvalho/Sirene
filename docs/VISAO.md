@@ -1,8 +1,10 @@
-# Visão fundadora do Sirène
+# Visão fundadora do Sirene
 
-**Sirène · The Art of Music**
+**Sirene · O ouvido e a mão**
 
 ## O nome
+
+O app nasceu como *Sirène*. Desde a entrada no ecossistema Renaissance, o nome oficial é **Sirene**, sem acento.
 
 Em francês, *sirène* evoca uma criatura das águas cujo canto atrai quem a ouve. No app, essa imagem aproxima voz, escuta e ondas sonoras. A sirene também é um exercício vocal em que a voz desliza entre alturas confortáveis.
 
@@ -23,8 +25,8 @@ Apresente uma ideia de cada vez, com uma explicação curta e um exemplo audíve
 
 ## Identidade visual
 
-A estética clássica e contemporânea combina preto, azul profundo, marfim e dourado. Títulos serifados, texto legível e formas discretas de onda e lira remetem à água e ao som. Contraste, foco visível e preferência por movimento reduzido orientam as escolhas. Referências criativas ficam no processo interno do projeto.
+O Sirene segue a identidade oficial do Renaissance. O símbolo é uma voluta que sai de um ponto e desce como a haste de uma nota. O azul marca as ações, sobre papel claro ou carvão. Títulos usam Marcellus e textos usam Hanken Grotesk. Contraste, foco visível e preferência por movimento reduzido orientam as escolhas.
 
 ## Visão de longo prazo e requisitos atuais
 
-A visão orienta a evolução do Sirène. O [plano](PLANO.md) registra as entregas aprovadas, a ordem e as decisões de implementação. O escopo atual é pessoal, offline e sem login, backend ou IA.
+A visão orienta a evolução do Sirene. O [plano](PLANO.md) registra as entregas aprovadas, a ordem e as decisões de implementação. O escopo atual é pessoal, offline e sem login, backend ou IA.

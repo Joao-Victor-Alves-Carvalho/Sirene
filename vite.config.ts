@@ -4,10 +4,13 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { destinoCompartilhamento } from './src/lib/formatosAudio.ts'
 
+// Ícones e cores vêm de public/renaissance/marca/manifest.partial.json, o recorte oficial do Renaissance.
 export const iconesPwa = [
-  { src: 'icones/icone-192.png', sizes: '192x192', type: 'image/png' },
-  { src: 'icones/icone-512.png', sizes: '512x512', type: 'image/png' },
-  { src: 'icones/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  { src: 'renaissance/marca/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+  { src: 'renaissance/marca/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+  { src: 'renaissance/marca/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+  { src: 'renaissance/marca/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  { src: 'renaissance/marca/monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
 ]
 
 const base = '/sirene/'
@@ -44,15 +47,15 @@ export default defineConfig(({ mode }) => ({
       scope: './',
       manifest: {
         id: './',
-        name: 'Sirène',
-        short_name: 'Sirène',
-        description: 'Meu espaço de prática musical.',
+        name: 'Sirene',
+        short_name: 'Sirene',
+        description: 'Aprendizado musical e prática de instrumentos.',
         lang: 'pt-BR',
         start_url: './',
         scope: './',
         display: 'standalone',
-        theme_color: '#0B0B0F',
-        background_color: '#0B0B0F',
+        theme_color: '#FFFDF8',
+        background_color: '#FAF6ED',
         icons: iconesPwa,
         share_target: destinoCompartilhamento,
       },

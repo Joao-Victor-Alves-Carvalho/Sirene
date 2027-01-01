@@ -49,7 +49,7 @@ export function Ajustes({ dados, atualizar, entrada, midiAtivo }: Propriedades) 
     try {
       definirBackup(importarProgresso(await arquivo.text()))
     } catch {
-      definirMensagem('Não foi possível abrir esse arquivo. Escolha um backup JSON do Sirène.')
+      definirMensagem('Não foi possível abrir esse arquivo. Escolha um backup JSON do Sirene.')
     }
   }
 

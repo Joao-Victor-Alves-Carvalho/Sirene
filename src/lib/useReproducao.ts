@@ -273,14 +273,14 @@ export function useReproducao(
     try {
       sessao.metadata = criarMetadados({
         title: agora.titulo,
-        artist: agora.artista ?? 'Sirène',
-        album: agora.album ?? 'Acervo do Sirène',
+        artist: agora.artista ?? 'Sirene',
+        album: agora.album ?? 'Acervo do Sirene',
         artwork: [{ src: new URL(capaAtual, document.baseURI).href }],
       })
     } catch {
       // Alguns navegadores limitam o formato da capa fornecida ao sistema.
       sessao.metadata = criarMetadados({
-        title: agora.titulo, artist: agora.artista ?? 'Sirène',
+        title: agora.titulo, artist: agora.artista ?? 'Sirene',
         artwork: [{ src: new URL(caminhoCapaSirene, document.baseURI).href }],
       })
     }

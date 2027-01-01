@@ -14,6 +14,7 @@ import { Estudo } from './screens/Estudo'
 import { EmPreparo } from './screens/EmPreparo'
 import { Inicio } from './screens/Inicio'
 import { Tocar } from './screens/Tocar'
+import { Simbolo } from './screens/Simbolo'
 import { Voz } from './screens/Voz'
 
 const paginas = [
@@ -88,8 +89,8 @@ export function App() {
     const sistema = window.matchMedia('(prefers-color-scheme: dark)')
     const aplicar = () => {
       const tema = dados.ajustes.tema === 'sistema' ? (sistema.matches ? 'escuro' : 'claro') : dados.ajustes.tema
-      document.documentElement.dataset.theme = tema
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'escuro' ? '#0B0B0F' : '#F5F0E6')
+      document.documentElement.dataset.renTheme = tema === 'escuro' ? 'dark' : 'light'
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', tema === 'escuro' ? '#1F2124' : '#FFFDF8')
       ajustarBarrasDoSistema(tema)
     }
     aplicar()
@@ -117,9 +118,9 @@ export function App() {
         document.getElementById('conteudo')?.focus()
       }}>Ir para o conteúdo</a>
       <header className="cabecalho">
-        <a href="#inicio" aria-label="Sirène, início">
-          <img src="./icones/lira.svg" alt="" width="40" height="40" />
-          Sirène
+        <a href="#inicio" aria-label="Sirene, início">
+          <Simbolo tamanho={38} />
+          Sirene
         </a>
       </header>
       <main id="conteudo" tabIndex={-1} data-operacao-pendente={pagina === 'ajustes' || pagina === 'caderno' || (pagina === 'tocar' && tocarAtivo) || (pagina === 'estudo' && estudoAtivo) || (pagina === 'voz' && vozAtiva) || undefined}>

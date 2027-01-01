@@ -396,7 +396,7 @@ export function Tocar(propriedades: Propriedades) {
         <div><h2>{musica.titulo}</h2><p>{musica.compositor ?? 'Música do aparelho'}</p></div>
         <label className="campo">Música
           <select value={musica.id} disabled={excluindo} onChange={(e) => selecionar(e.currentTarget.value)}>
-            <optgroup label="Catálogo do Sirène">
+            <optgroup label="Catálogo do Sirene">
               {repertorioTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
             </optgroup>
             {propriedades.progressoesAtivas && <optgroup label="Progressões de acordes (beta)">

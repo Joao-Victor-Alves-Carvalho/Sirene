@@ -1,8 +1,8 @@
-# Sirène — guia para Codex e Claude
+# Sirene — guia para Codex e Claude
 
 ## O projeto
 
-Sirène é o espaço pessoal de aprendizado musical do João, em português do Brasil, para celular e tablet. É um PWA offline com React 19, Vite e TypeScript estrito, também empacotado como app Android com Capacitor, sem login, backend ou IA. Aprender jogando pode incluir sons e movimento, com liberdade para experimentar. O progresso é um mapa de habilidades dominadas. Não há metas cobrando, pontos, ranking, sequência de dias ou punição por errar. Acessibilidade vem antes da estética. Visão e plano em [docs/VISAO.md](docs/VISAO.md) e [docs/PLANO.md](docs/PLANO.md).
+Sirene é o espaço pessoal de aprendizado musical do João, em português do Brasil, para celular e tablet. É um PWA offline com React 19, Vite e TypeScript estrito, também empacotado como app Android com Capacitor, sem login, backend ou IA. Aprender jogando pode incluir sons e movimento, com liberdade para experimentar. O progresso é um mapa de habilidades dominadas. Não há metas cobrando, pontos, ranking, sequência de dias ou punição por errar. Acessibilidade vem antes da estética. Visão e plano em [docs/VISAO.md](docs/VISAO.md) e [docs/PLANO.md](docs/PLANO.md).
 
 ## Mapa do código
 
@@ -42,7 +42,7 @@ Atualize esta seção em cada PR.
 | `src/screens/PraticaRitmo.tsx`, `src/lib/praticaRitmo.ts` | Contagem de entrada, toques MIDI ou tela e avaliação de ritmo |
 | `src/screens/Acervo.tsx`, `src/screens/ReprodutorAcervo.tsx` | Biblioteca, player, fila visível e minirreprodutor |
 | `src/lib/useReproducao.ts`, `src/lib/filaReproducao.ts`, `src/lib/controlesMidia.ts` | Reprodução, modos da fila e controles nativos estáveis |
-| `src/lib/metadadosAudio.ts`, `public/imagens/` | Metadados locais e capa padrão do Sirène |
+| `src/lib/metadadosAudio.ts`, `public/imagens/` | Metadados locais e capa padrão do Sirene |
 | `src/screens/FerramentasAcervo.tsx`, `src/lib/loop.ts` | Loop A–B e velocidades de estudo |
 | `src/lib/biblioteca.ts`, `src/lib/audio.ts`, `src/lib/formatosAudio.ts` | IndexedDB, fila de importação, formatos, metadados e duração |
 | `src/sw.ts` | Cache offline e recebimento local pelo menu Compartilhar |

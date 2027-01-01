@@ -67,7 +67,7 @@ export function ImportarPartitura({ recebida, aoAbrirRecebida, aoImportar, pedir
 
       const prazo = window.setTimeout(() => falhar('A leitura demorou demais. Tente exportar só as faixas que quer estudar.'), 10_000)
       cancelarLeitura.current = encerrar
-      leitor.onerror = () => falhar('O leitor de partituras não abriu. Reabra o Sirène para tentar de novo.')
+      leitor.onerror = () => falhar('O leitor de partituras não abriu. Reabra o Sirene para tentar de novo.')
       leitor.onmessage = ({ data }: MessageEvent<RespostaLeituraPartitura>) => {
         if ('erro' in data) return falhar(data.erro)
 

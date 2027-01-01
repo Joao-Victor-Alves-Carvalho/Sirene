@@ -1,0 +1,26 @@
+/* Renaissance Design System 0.2.0. Arquivo gerado: edite src/ e rode "npm run build". */
+@layer ren.tokens, ren.base, ren.components;
+@layer ren.tokens {
+  :root[data-ren-app='sirene'], [data-ren-app='sirene'] {
+    --ren-l-accent: #336994;
+    --ren-l-accent-hover: #245B85;
+    --ren-l-accent-active: #174F78;
+    --ren-l-on-accent: #FFFDF8;
+    --ren-l-accent-soft: #EBEEEE;
+    --ren-l-on-accent-soft: #336994;
+    --ren-l-accent-line: #B8C9D5;
+    --ren-l-plate: #336994;
+    --ren-l-on-plate: #FBF8F1;
+    --ren-l-plate-line: #92BCE0;
+    --ren-d-accent: #92BCE0;
+    --ren-d-accent-hover: #A2CCF1;
+    --ren-d-accent-active: #83ACD0;
+    --ren-d-on-accent: #17181A;
+    --ren-d-accent-soft: #2F373E;
+    --ren-d-on-accent-soft: #92BCE0;
+    --ren-d-accent-line: #4B5C6B;
+    --ren-d-plate: #245479;
+    --ren-d-on-plate: #FBF8F1;
+    --ren-d-plate-line: #92BCE0;
+  }
+}

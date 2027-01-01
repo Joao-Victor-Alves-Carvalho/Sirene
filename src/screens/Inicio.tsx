@@ -6,6 +6,7 @@ import { montarMapa } from '../lib/mapaHabilidades'
 import type { Progresso } from '../lib/progresso'
 import { listarMusicasLocais } from '../lib/repertorioLocal'
 import { montarSessao } from '../lib/sessaoInicio'
+import { Simbolo } from './Simbolo'
 
 interface Propriedades {
   guiado: boolean
@@ -52,9 +53,9 @@ export function Inicio({ guiado, dados, estudo, tocar, importarAtivo, progressoe
   return (
     <>
       <section className="capa" aria-labelledby="titulo">
-        <img className="emblema" src="./icones/lira.svg" alt="" width="112" height="112" />
-        <h1 ref={foco} tabIndex={-1} id="titulo">Sirène</h1>
-        <p className="slogan" lang="en">The Art of Music</p>
+        <Simbolo className="emblema" tamanho={112} />
+        <h1 ref={foco} tabIndex={-1} id="titulo">Sirene</h1>
+        <p className="slogan">O ouvido e a mão</p>
       </section>
       {guiado ? (
         <>
