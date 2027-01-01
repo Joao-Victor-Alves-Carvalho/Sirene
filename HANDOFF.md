@@ -3,8 +3,8 @@
 ## Estado
 
 - Branch: `claude/modest-mendel-lwtosn`, a partir da `main` em `dc02f0d`.
-- Sem PR, merge, publicação no Pages ou lançamento de APK. O João decide os próximos passos.
-- Documentos: [relatório técnico](docs/RELATORIO-RENAISSANCE.md), [pedagogia](docs/PEDAGOGIA.md), [referências do Serenity](docs/REFERENCIAS-SERENITY.md) e [capturas](docs/capturas/).
+- PR aberto para a `main`. Sem merge, publicação no Pages ou lançamento de APK. O João decide os próximos passos.
+- Documentos: [relatório técnico](docs/RELATORIO-RENAISSANCE.md), [pedagogia](docs/PEDAGOGIA.md), [referências do Serenity](docs/REFERENCIAS-SERENITY.md), [roteiro de validação](docs/VALIDACAO-0.20.0.md) e [capturas](docs/capturas/).
 
 ## O que entrou
 
@@ -30,10 +30,10 @@ Abra `/sirene/`. Para o APK de teste, que convive com o app instalado, use `npm 
 ## Antes de publicar
 
 - [ ] Decidir sobre os arquivos de marca em repositório público (relatório, decisão 1).
-- [ ] Conferir no iPhone, no Tab S6 Lite, no violão e no Casio os itens do relatório.
-- [ ] Exportar um backup em cada aparelho.
+- [ ] Proteger os materiais de cada aparelho. Áudios, partituras e Caderno **não entram no backup**. Siga o [roteiro](docs/VALIDACAO-0.20.0.md).
+- [ ] Validar tablet, Casio, violão e microfone com o APK de teste. O iPhone só pode ser validado depois da publicação.
 - [ ] Cadastrar `SIRENE_KEYSTORE_BASE64` e `SIRENE_KEYSTORE_SENHA` nos secrets, se o APK for lançado, e guardar uma cópia da chave fora do GitHub.
-- [ ] Abrir o PR. **O merge na `main` publica o Pages. Com os secrets cadastrados, ele também lança o APK.**
+- [ ] Decidir sobre o merge. **O merge na `main` publica o Pages. Com os secrets cadastrados, ele também lança o APK.**
 
 ## Para quem continuar
 
