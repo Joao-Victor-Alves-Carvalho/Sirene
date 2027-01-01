@@ -34,6 +34,6 @@ export const trilhaVoz: readonly GuiaVoz[] = [
   },
   {
     id: 'saude', titulo: 'Saúde vocal',
-    texto: 'Faça pausas, beba água se sentir sede e evite empurrar o volume ou a altura. Pare se aparecer dor ou rouquidão. A prática no Sirène não substitui um professor de canto.',
+    texto: 'Faça pausas, beba água se sentir sede e evite empurrar o volume ou a altura. Pare se aparecer dor ou rouquidão. A prática no Sirene não substitui um professor de canto.',
   },
 ]

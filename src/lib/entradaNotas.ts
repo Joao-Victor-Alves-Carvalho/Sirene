@@ -29,6 +29,18 @@ export function nomeNotaMidi(nota: number): string {
   return `${notasDaOitava[nota % 12]} ${oitavaMidi(nota)}`
 }
 
+const nomesNaturais = ['dó', 'ré', 'mi', 'fá', 'sol', 'lá', 'si']
+export const alturasNaturais = [0, 2, 4, 5, 7, 9, 11]
+
+/** Escreve a nota pelo grau da escala natural, para uma terça de dó menor sair mi bemol, e não ré sustenido. */
+export function nomeDoGrau(grau: number, nota: number) {
+  const indice = grau % 7
+  const classe = nota % 12
+  const alteracao = (classe - alturasNaturais[indice] + 18) % 12 - 6
+  const sufixo = ['', ' sustenido', ' dobrado sustenido'][alteracao] ?? (alteracao === -1 ? ' bemol' : ' dobrado bemol')
+  return nomesNaturais[indice] + sufixo
+}
+
 export function notasUnicas(pressionadas: readonly EventoNota[]): number[] {
   return [...new Set(pressionadas.map(({ nota }) => nota))].sort((a, b) => a - b)
 }

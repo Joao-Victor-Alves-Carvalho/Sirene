@@ -1,8 +1,8 @@
 {
   "appId": "app.sirene.musica",
-  "appName": "Sirène",
+  "appName": "Sirene",
   "webDir": "dist-android",
-  "backgroundColor": "#0B0B0F",
+  "backgroundColor": "#17181A",
   "loggingBehavior": "debug",
   "server": { "androidScheme": "https", "hostname": "localhost" },
   "plugins": {

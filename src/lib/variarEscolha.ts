@@ -1,7 +1,8 @@
-import type { EscolhaPreparada, PraticaEscolha } from '../content/modelo'
-import { nomeNotaMidi } from './entradaNotas'
+import type { DirecaoIntervalo, EscolhaPreparada, PraticaEscolha } from '../content/modelo'
+import { cifraDoAcorde, nomesDoAcorde, notasDoAcorde, qualidadesAcorde, type QualidadeAcorde } from './acordes'
+import { alturasNaturais, nomeDoGrau, nomeNotaMidi } from './entradaNotas'
 
-function sorteador(semente: number) {
+export function sorteador(semente: number) {
   let estado = semente >>> 0
   return (minimo: number, maximo: number) => {
     estado = (estado + 0x6d2b79f5) >>> 0
@@ -49,8 +50,8 @@ function tomSemitom(sortear: Sortear): Alternativas {
   }
 }
 
-function intervalo(semitons: number, graus: number, nome: string, opcoes: readonly string[], sortear: Sortear, dominado: boolean): Alternativas {
-  const modo = dominado ? sortear(0, 2) : 0
+function intervalo(semitons: number, graus: number, nome: string, opcoes: readonly string[], sortear: Sortear, dominado: boolean, direcao?: DirecaoIntervalo): Alternativas {
+  const modo = direcao ? ['subindo', 'descendo', 'juntas'].indexOf(direcao) : dominado ? sortear(0, 2) : 0
   const candidatas = Array.from({ length: 25 - semitons }, (_, i) => i + 48)
     .filter((nota) => alturasNaturais.includes(nota % 12))
   const grave = candidatas[sortear(0, candidatas.length - 1)]
@@ -66,17 +67,6 @@ function intervalo(semitons: number, graus: number, nome: string, opcoes: readon
     respostaSonora: { rotulo: 'Ouvir a resposta', passos },
     explicacao: `Você ouviu uma ${nome.toLocaleLowerCase('pt-BR')} entre ${nomes.join(' e ')}. A distância é de ${semitons} ${semitons === 1 ? 'semitom' : 'semitons'}. ${apresentacao}`,
   }
-}
-
-const nomesNaturais = ['dó', 'ré', 'mi', 'fá', 'sol', 'lá', 'si']
-const alturasNaturais = [0, 2, 4, 5, 7, 9, 11]
-
-function nomeDoGrau(grau: number, nota: number) {
-  const indice = grau % 7
-  const classe = nota % 12
-  const alteracao = (classe - alturasNaturais[indice] + 18) % 12 - 6
-  const sufixo = alteracao === -1 ? ' bemol' : alteracao === 1 ? ' sustenido' : ''
-  return nomesNaturais[indice] + sufixo
 }
 
 function acorde(sortear: Sortear): Alternativas {
@@ -95,6 +85,19 @@ function acorde(sortear: Sortear): Alternativas {
   }
 }
 
+function qualidade(qualidades: readonly QualidadeAcorde[], sortear: Sortear): Alternativas {
+  const sorteada = qualidades[sortear(0, qualidades.length - 1)]
+  const classe = sortear(0, 11)
+  const notas = notasDoAcorde(48 + classe, sorteada)
+  const passos = [{ notas, duracao: 1.4 }, ...notas.map((nota, i) => ({ notas: [nota], tempo: 1.7 + i * 0.3, duracao: 0.4 }))]
+  const nomes = nomesDoAcorde(classe, sorteada)
+  return {
+    opcoes: qualidades.map((id) => qualidadesAcorde[id].nome), resposta: qualidadesAcorde[sorteada].nome,
+    exemplo: { rotulo: 'Ouvir o acorde', passos }, respostaSonora: { rotulo: 'Ouvir de novo', passos },
+    explicacao: `Você ouviu ${cifraDoAcorde(classe, sorteada)}: ${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}.`,
+  }
+}
+
 export function prepararEscolha(pratica: PraticaEscolha, semente: number, dominado = false): EscolhaPreparada {
   const sortear = sorteador(semente)
   let preparada: EscolhaPreparada
@@ -102,7 +105,8 @@ export function prepararEscolha(pratica: PraticaEscolha, semente: number, domina
     const { variacao, ...base } = pratica
     const resultado = variacao.tipo === 'altura' ? altura(sortear)
       : variacao.tipo === 'tom-semitom' ? tomSemitom(sortear)
-      : variacao.tipo === 'intervalo' ? intervalo(variacao.semitons, variacao.graus, variacao.nome, variacao.opcoes, sortear, dominado)
+      : variacao.tipo === 'intervalo' ? intervalo(variacao.semitons, variacao.graus, variacao.nome, variacao.opcoes, sortear, dominado, variacao.direcao)
+      : variacao.tipo === 'qualidade' ? qualidade(variacao.qualidades, sortear)
       : acorde(sortear)
     preparada = { ...base, ...resultado }
   } else preparada = pratica

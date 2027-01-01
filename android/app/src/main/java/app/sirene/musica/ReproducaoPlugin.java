@@ -31,7 +31,7 @@ public class ReproducaoPlugin extends Plugin {
     @PluginMethod
     public void atualizar(PluginCall chamada) {
         EstadoReproducao estado = new EstadoReproducao(
-            chamada.getString("titulo", "Sirène"),
+            chamada.getString("titulo", "Sirene"),
             chamada.getString("artista", ""),
             chamada.getString("album", ""),
             Boolean.TRUE.equals(chamada.getBoolean("tocando", false)),

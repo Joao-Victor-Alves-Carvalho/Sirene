@@ -65,7 +65,7 @@ public class AppTest {
             if (orientacao.equals("retrato")) aparelho.setOrientationPortrait();
             else aparelho.setOrientationLandscape();
             SystemClock.sleep(1500);
-            for (String pagina : new String[] { "inicio", "estudo", "tocar", "caderno", "voz", "acervo", "ajustes" }) {
+            for (String pagina : new String[] { "inicio", "estudo", "pratica", "repertorio", "tocar", "caderno", "voz", "acervo", "ajustes" }) {
                 js("location.hash = '" + pagina + "'");
                 SystemClock.sleep(900);
                 fotografar(orientacao + "-" + pagina);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="azul_profundo">#14213D</color>
-    <color name="ouro">#C9A227</color>
-    <color name="fundo">#F5F0E6</color>
+    <color name="placa">#336994</color>
+    <color name="destaque">#336994</color>
+    <color name="fundo">#FAF6ED</color>
 </resources>

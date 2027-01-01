@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { habilidadesFundamentos, licoesFundamentos } from '../content/fundamentos'
+import { licoesDoPercurso, percursos } from '../content/percursos'
 import { validarConteudo } from '../content/validar'
 import { campoCompartilhado, destinoCompartilhamento, formatosAudio } from './formatosAudio'
 import { formatosPartitura, identificarFormatoPartitura } from './partituraImportada'
@@ -11,7 +13,7 @@ import { recursosBeta } from './beta'
 import { somNota, sonsMetronomo } from './sintese'
 import { iconesPwa, modoAtualizacaoPwa } from '../../vite.config'
 
-describe('Padrões do Sirène', () => {
+describe('Padrões do Sirene', () => {
   it('usa a mesma versão SemVer no pacote e no lockfile', () => {
     const pacote = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
     const lock = JSON.parse(readFileSync(new URL('../../package-lock.json', import.meta.url), 'utf8'))
@@ -33,6 +35,23 @@ describe('Padrões do Sirène', () => {
       expect(arquivo.readUInt32BE(16)).toBe(tamanho)
       expect(arquivo.readUInt32BE(20)).toBe(tamanho)
     }
+  })
+
+  it('usa a identidade oficial sem alterar os arquivos do Renaissance nem a identidade do PWA', () => {
+    const raiz = new URL('../../public/renaissance/', import.meta.url)
+    const trava = JSON.parse(readFileSync(new URL('renaissance.lock.json', raiz), 'utf8'))
+    expect(trava.aplicativo).toBe('sirene')
+    for (const [arquivo, resumo] of Object.entries(trava.arquivos)) {
+      expect(createHash('sha256').update(readFileSync(new URL(arquivo, raiz))).digest('hex'), arquivo).toBe(resumo)
+    }
+    const simbolo = readFileSync(new URL('marca/simbolo.svg', raiz), 'utf8')
+    const desenho = / d="([^"]+)"/.exec(simbolo)![1]
+    expect(readFileSync(new URL('../screens/Simbolo.tsx', import.meta.url), 'utf8')).toContain(desenho)
+    const parcial = JSON.parse(readFileSync(new URL('marca/manifest.partial.json', raiz), 'utf8'))
+    expect(iconesPwa).toEqual(parcial.icons.map((icone: { src: string }) => ({ ...icone, src: `renaissance/marca/${icone.src}` })))
+    const config = readFileSync(new URL('../../vite.config.ts', import.meta.url), 'utf8')
+    expect(config).toMatch(/id: '\.\/',[\s\S]*start_url: '\.\/',\s*scope: '\.\/'/)
+    for (const cor of [parcial.theme_color, parcial.background_color]) expect(config).toContain(cor)
   })
 
   it('instala novas versões automaticamente e mantém os dois acionamentos do Deploy', () => {
@@ -79,7 +98,8 @@ describe('Padrões do Sirène', () => {
       'sétima menor': [10], 'sétima maior': [11], 'oitava justa': [12],
     }
     const fundamentais = new Map([['dó', 0], ['ré', 2], ['mi', 4], ['fá', 5], ['sol', 7], ['lá', 9], ['si', 11]])
-    const exemplos = licoesFundamentos.flatMap(({ paginas }) => paginas.flatMap(({ exemplos }) => exemplos ?? []))
+    // No violão, “quarta corda” não é intervalo. Os acordes de lá são conferidos em percursos.test.ts.
+    const exemplos = percursos.filter(({ id }) => id !== 'violao').flatMap(licoesDoPercurso).flatMap(({ paginas }) => paginas.flatMap(({ exemplos }) => exemplos ?? []))
     for (const exemplo of exemplos) {
       const { rotulo, passos } = exemplo
       const notas = passos.flatMap((passo) => passo.notas)

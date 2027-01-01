@@ -20,6 +20,7 @@ interface Propriedades {
   telaCheiaAtiva: boolean
   progressoesAtivas: boolean
   importarPartituraAtivo: boolean
+  musicaInicial?: string
   partituraRecebida?: File
   aoAbrirPartitura: () => void
   pedirPersistencia: () => Promise<void>
@@ -337,7 +338,7 @@ function PraticarTrecho({
 }
 
 export function Tocar(propriedades: Propriedades) {
-  const [musicaId, definirMusica] = useState(repertorioTocar[0].id)
+  const [musicaId, definirMusica] = useState(propriedades.musicaInicial ?? repertorioTocar[0].id)
   const [indice, definirIndice] = useState(0)
   const [locais, definirLocais] = useState<MusicaTocar[]>([])
   const [aviso, definirAviso] = useState('')
@@ -386,7 +387,6 @@ export function Tocar(propriedades: Propriedades) {
 
   return (
     <div className="tocar">
-      {!propriedades.telaCheiaAtiva && <a className="acao voltar-tocar" href="#estudo">Voltar a Estudo</a>}
       <h1>Tocar <small className="beta">beta</small></h1>
       {propriedades.importarPartituraAtivo && <ImportarPartitura recebida={propriedades.partituraRecebida} aoAbrirRecebida={propriedades.aoAbrirPartitura} pedirPersistencia={propriedades.pedirPersistencia} aoImportar={(nova) => {
         definirLocais((lista) => [...lista.filter(({ id }) => id !== nova.id), nova])
@@ -396,7 +396,7 @@ export function Tocar(propriedades: Propriedades) {
         <div><h2>{musica.titulo}</h2><p>{musica.compositor ?? 'Música do aparelho'}</p></div>
         <label className="campo">Música
           <select value={musica.id} disabled={excluindo} onChange={(e) => selecionar(e.currentTarget.value)}>
-            <optgroup label="Catálogo do Sirène">
+            <optgroup label="Catálogo do Sirene">
               {repertorioTocar.map(({ id, titulo }) => <option value={id} key={id}>{titulo}</option>)}
             </optgroup>
             {propriedades.progressoesAtivas && <optgroup label="Progressões de acordes (beta)">

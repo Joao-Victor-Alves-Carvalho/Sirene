@@ -1,4 +1,4 @@
-# Plano do Sirène
+# Plano do Sirene
 
 A [visão fundadora](VISAO.md) descreve a direção de longo prazo. Este plano registra o que foi aprovado para a fase atual.
 
@@ -65,6 +65,10 @@ As progressões I–IV–V–I, I–V–vi–IV e ii–V–I são exercícios ge
 
 O APK abre o mesmo app da web, com o Galaxy Tab S6 Lite como referência. Os plugins próprios cobrem o que a WebView não oferece: teclado MIDI USB sem pedido de permissão, reprodução com a tela apagada e controles na tela bloqueada, arquivos recebidos por Compartilhar ou Abrir com, backup pelo seletor do sistema e tela acesa durante a prática. No tablet, a navegação fica na lateral e a prática ocupa a tela inteira.
 
+## Etapa 7 — Percursos, prática livre e repertório
+
+O Sirene passa a fazer parte do ecossistema Renaissance, com a identidade oficial. O Estudo ganha percursos independentes de teclado, violão e teoria. A Prática reúne as ferramentas sem metas. O Repertório registra composições, partes, andamento e dificuldades. A progressão está em [PEDAGOGIA.md](PEDAGOGIA.md), e a preparação para o Serenity, em [REFERENCIAS-SERENITY.md](REFERENCIAS-SERENITY.md).
+
 ## Histórico de decisões
 
 - **PWA em vez de app nativo nesta fase.** Um único build cobre iPhone e Android, pode ser instalado pela tela inicial e funciona offline depois do primeiro carregamento. O GitHub Pages publica os arquivos estáticos sem exigir backend.
@@ -92,7 +96,11 @@ O APK abre o mesmo app da web, com o Galaxy Tab S6 Lite como referência. Os plu
 - **Cantar e Eco.** Cantar reaproveita as melodias do Tocar e as partituras importadas, transpostas para a extensão salva ou para uma faixa inicial. A linha da voz aparece sobre as notas. Em espera, a melodia avança quando a nota é encontrada. O modo com tempo abre depois de duas vezes completas e o canto de memória, depois de duas com tempo. O Eco toca frases de duas a cinco notas para cantar de ouvido. A oitava é livre, a tolerância é de meio caminho até a nota vizinha e a escuta para enquanto o app toca referências. O acompanhamento só soa quando a pessoa informa que está de fones. O app avalia altura e tempo e não julga técnica nem timbre.
 - **Trilha de Voz.** Os guias cobrem respiração, postura, aquecimento, afinação e saúde vocal. Sirene, vibração de lábios e escala soam com referências geradas no aparelho e adaptadas à extensão vocal salva. A trilha é beta e pode ser usada sem abrir o microfone.
 - **Início guiado.** A primeira abertura oferece pontos de partida. Uma sessão curta combina a revisão mais antiga, a próxima lição com prática inédita e uma atividade de voz quando habilitada. O mapa separa reconhecimento de execução e mantém resultados próprios à Pauta e à Cascata. As descrições indicam domínio e revisão sem usar pontos ou percentuais.
-- **App Android com Capacitor.** O João pediu um APK para o tablet. O Capacitor reaproveita todo o app da web e mantém o PWA nos celulares. A versão 8 acompanha o Node 22 do projeto. Os plugins são próprios e pequenos porque os existentes não juntam MIDI, segundo plano e arquivos do jeito que o Sirène precisa.
+- **App Android com Capacitor.** O João pediu um APK para o tablet. O Capacitor reaproveita todo o app da web e mantém o PWA nos celulares. A versão 8 acompanha o Node 22 do projeto. Os plugins são próprios e pequenos porque os existentes não juntam MIDI, segundo plano e arquivos do jeito que o Sirene precisa.
 - **Dados do app Android.** O APK e o PWA guardam dados separados no mesmo aparelho. O backup JSON leva o progresso de um para o outro. A assinatura do APK precisa ser sempre a mesma, porque o Android só atualiza por cima quando ela confere.
 - **Atualização do APK.** Ajustes consulta a versão publicada no GitHub só quando o João pede, e a instalação passa pelo Android.
 - **Caderno.** Letras e cifras coladas pelo João ficam no IndexedDB do aparelho e fora do backup. A transposição muda só as linhas formadas por acordes.
+- **Cinco lugares na barra.** Início, Estudo, Prática, Repertório e Ajustes. Voz e Tocar ficam em Prática, Caderno e Acervo ficam em Repertório, e no tablet os quatro continuam na lateral. Os endereços antigos abrem as mesmas telas. Com um dos recursos novos desligado, Voz ou Acervo volta à barra.
+- **Repertório dentro do progresso.** As fichas são texto e cabem no backup. Os arquivos ligados a elas continuam no IndexedDB e fora dele. A edição mais recente de uma ficha vence na mesclagem, as anotações se somam e o que foi apagado permanece apagado.
+- **Laço de áudio.** Metrônomo e improviso agendam um compasso por vez no relógio do Web Audio. O andamento novo vale no compasso seguinte.
+- **Identidade por cópia.** Os arquivos do Renaissance ficam em `public/renaissance/`, com os hashes conferidos em teste. O app não depende da rede nem do outro repositório para abrir.

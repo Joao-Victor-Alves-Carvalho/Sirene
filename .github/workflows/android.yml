@@ -120,4 +120,4 @@ jobs:
           (cd android && ./gradlew --no-daemon :app:assembleRelease)
           rm "$SIRENE_KEYSTORE"
           cp android/app/build/outputs/apk/release/app-release.apk sirene.apk
-          gh release create "${{ steps.versao.outputs.nome }}" sirene.apk --title "Sirène ${{ steps.versao.outputs.nome }}" --generate-notes
+          gh release create "${{ steps.versao.outputs.nome }}" sirene.apk --title "Sirene ${{ steps.versao.outputs.nome }}" --generate-notes

@@ -330,7 +330,7 @@ export function Cantar({ extensao, importarAtivo, tentativas, registrar, medirEx
               definirMusica(e.currentTarget.value)
               definirIndice(0)
             }}>
-              <optgroup label="Catálogo do Sirène">
+              <optgroup label="Catálogo do Sirene">
                 {catalogo.map(({ id, titulo }) => <option key={id} value={id}>{titulo}</option>)}
               </optgroup>
               {locais.length > 0 && <optgroup label="Minhas partituras">

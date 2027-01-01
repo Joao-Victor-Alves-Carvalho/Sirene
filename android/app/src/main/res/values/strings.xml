@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sirène</string>
+    <string name="app_name">Sirene</string>
     <string name="canal_reproducao">Reprodução do Acervo</string>
     <string name="acao_anterior">Faixa anterior</string>
     <string name="acao_tocar">Reproduzir</string>

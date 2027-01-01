@@ -69,7 +69,7 @@ export function interpretarArquivoMidi(bytes: Uint8Array): PartituraParaImportar
     }
     return lerPistas(eventos, indice, divisao)
   })
-  if (!pistas.length) throw new Error('Esse MIDI não tem notas melódicas que o Sirène possa usar.')
+  if (!pistas.length) throw new Error('Esse MIDI não tem notas melódicas que o Sirene possa usar.')
 
   return { pistas, bpm: Math.min(300, Math.max(25, Math.round(60_000_000 / tempo.valor))), pulsosPorCompasso: compasso.valor }
 }

@@ -5,6 +5,9 @@ mkdir -p telas
 trap 'adb logcat -d > telas/logcat.txt || true' EXIT
 adb shell wm size 1200x2000
 adb shell wm density 240
+# O aviso de travamento de outro app, como o launcher, cobre o Sirene e recebe os toques do teste.
+# Sem o aviso, o Android encerra quem travou. Se for o Sirene, o teste continua falhando.
+adb shell settings put global hide_error_dialogs 1
 adb install -g apk/outputs/apk/debug/app-debug.apk
 adb install -g apk/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 # Compilar antes evita que a primeira abertura dispute processador com o fim da inicialização.

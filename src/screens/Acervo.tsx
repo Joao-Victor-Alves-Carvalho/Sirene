@@ -234,7 +234,7 @@ export function Acervo({ loteRecebido, visivel, pausarParaVoz, reprodutorNovo, c
           </label>
         </details>
         {compartilhamentoAtivo && <p>
-          {noAndroid ? 'Você' : 'No Android com o Sirène instalado, você'} também pode selecionar uma música no gerenciador de arquivos e usar <strong>Compartilhar → Sirène</strong> <small className="beta">beta</small>.
+          {noAndroid ? 'Você' : 'No Android com o Sirene instalado, você'} também pode selecionar uma música no gerenciador de arquivos e usar <strong>Compartilhar → Sirene</strong> <small className="beta">beta</small>.
         </p>}
         {!compartilhamentoAtivo && retornoCompartilhamento === 'recebido' && <p role="status">
           Áudios recebidos. Ative o recebimento em Ajustes para importá-los.

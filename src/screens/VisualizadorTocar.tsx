@@ -41,7 +41,7 @@ function PautaDaMusica({ ataques, indice, cores }: { ataques: readonly AtaqueToc
         {[21, 29, 37, 45, 53, 92, 100, 108, 116, 124].map((y) => <path key={y} d={`M12 ${y}H417`} />)}
       </g>
       <path d="M31 65c12 5 8-13 3-31-6-21 5-30 8-21 7 13-23 27-19 40 4 12 19 3 15-6-2-6-9-6-10-1" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M22 106c0-16 20-17 19-3-1 10-9 16-18 20m26-23h1m-1 8h1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M22 106c0-16 20-17 19-3-1 10-9 16-18 20m26-27h1m-1 8h1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
       {indice < ataques.length && <rect x={x(indice - janela) - 15} y={topo + 8} width="31" height={base - topo - 16} rx="5" className="cursor-pauta" />}
       {visiveis.map(({ notas, pulso }, i) => (
         <g key={pulso}>

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { importarProgresso, mergeProgress, normalizeProgress, registrarTentativa } from './progresso'
 
+const repertorio = { pecas: [], registros: [], removidos: {} }
+
 describe('Progresso', () => {
   it('acrescenta a versão e os padrões ao formato inicial sem perder campos', () => {
     const antigo = {
@@ -11,22 +13,24 @@ describe('Progresso', () => {
     }
     expect(normalizeProgress(antigo)).toEqual({
       ...antigo,
-      versao: 3,
+      versao: 4,
       tentativas: [],
+      repertorio,
       ajustes: { ...antigo.ajustes, betas: {} },
     })
   })
 
   it('recupera preferências padrão e conserva ajustes desconhecidos', () => {
     expect(normalizeProgress({ versao: 2, ajustes: { tema: 'outro', betas: { escuta: false } } })).toEqual({
-      versao: 3,
+      versao: 4,
       habilidades: {},
       tentativas: [],
+      repertorio,
       ajustes: { tema: 'sistema', betas: { escuta: false } },
     })
   })
 
-  it('faz ida e volta em JSON e rejeita arquivos sem dados do Sirène', () => {
+  it('faz ida e volta em JSON e rejeita arquivos sem dados do Sirene', () => {
     const dados = normalizeProgress(null)
     expect(importarProgresso(JSON.stringify(dados))).toEqual(dados)
     expect(() => importarProgresso('{"assunto":"outro app"}')).toThrow()
@@ -63,7 +67,8 @@ describe('Mesclagem de backups', () => {
     const atual = { versao: 3, habilidades: { 'voz.afinacao': { tentativas: 3 } }, ajustes: { tema: 'escuro', betas: { escuta: false } } }
     const outro = { versao: 1, habilidades: { 'voz.afinacao': { faixa: 'confortável' }, 'teoria.notas': { dominio: 0.2 } }, ajustes: { betas: { acervo: false } } }
     expect(mergeProgress(atual, outro)).toEqual({
-      versao: 3,
+      versao: 4,
+      repertorio,
       habilidades: { 'voz.afinacao': { tentativas: 3, faixa: 'confortável' }, 'teoria.notas': { dominio: 0.2 } },
       tentativas: [],
       ajustes: { tema: 'escuro', betas: { escuta: false, acervo: false } },

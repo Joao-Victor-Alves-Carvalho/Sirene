@@ -3,6 +3,7 @@ import { repertorioTocar } from '../content/repertorioTocar'
 import { montarMapa } from './mapaHabilidades'
 import { montarSessao } from './sessaoInicio'
 import type { Tentativa } from './aprendizado'
+import { unirRepertorios } from './repertorioPessoal'
 
 const DIA = 86_400_000
 const recursos = { estudo: true, sustentacao: true, trilhaVoz: true, tocar: true, acervo: true }
@@ -66,5 +67,24 @@ describe('Início guiado', () => {
       ['Lê na Pauta', 'Ainda não praticada'],
       ['Pauta e Cascata juntas', 'Ainda não praticada'],
     ])
+  })
+
+  it('segue o percurso escolhido e lembra a música em estudo há mais tempo sem prática', () => {
+    const peca = (numero: number, titulo: string, estado: string) => ({
+      id: `00000000-0000-4000-8000-00000000000${numero}`, titulo, estado, criadaEm: numero, atualizadaEm: numero,
+    })
+    const repertorio = unirRepertorios({
+      pecas: [peca(1, 'Praticada ontem', 'estudando'), peca(2, 'Esquecida', 'revisar'), peca(3, 'Guardada', 'na-fila')],
+      registros: [{ id: '00000000-0000-4000-8000-000000000011', aparelhoId: '00000000-1000-4000-8000-000000000001', em: DIA, pecaId: peca(1, '', '').id }],
+    })
+    const etapas = montarSessao([], 2 * DIA, { ...recursos, percurso: 'violao', repertorio })
+    expect(etapas.map(({ destino }) => destino)).toEqual(['#estudo/violao-conhecer', `#repertorio/${peca(2, '', '').id}`, '#voz/sustentar'])
+  })
+
+  it('separa o mapa por percurso e mostra da prática livre só o que já foi experimentado', () => {
+    const dados = [tentativa({ habilidade: 'ritmo.livre-colcheias', modalidade: 'executar' }, 1), tentativa({ habilidade: 'ouvido.intervalo.3m' }, 2)]
+    const mapa = montarMapa(dados, DIA, { estudo: true, percursos: true, livre: true, sustentacao: false, musicas: [], cascata: true })
+    expect(mapa.map(({ id }) => id)).toEqual(['Teoria musical', 'Teclado', 'Violão', 'Prática livre'])
+    expect(mapa[3].entradas.map(({ nome }) => nome)).toEqual(['Ritmo: colcheias'])
   })
 })
